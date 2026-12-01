@@ -8,13 +8,29 @@
     <p>Manage your personal details and farm information.</p>
   </div>
   <div class="dashboard-content">
-    <div class="card">
-      <p><strong>Username:</strong> {{ user.username }}</p>
-      <p><strong>Email:</strong> {{ user.email|default:"-" }}</p>
-      <p><strong>Role:</strong> {{ user.role }}</p>
-      <p><strong>Location:</strong> {{ user.location|default:"-" }}</p>
-      <p><strong>Phone:</strong> {{ user.phone_number|default:"-" }}</p>
-      <p><strong>Bio:</strong> {{ user.bio|default:"-" }}</p>
+    <div class="card profile-card">
+      <div class="profile-header">
+        {% if user.profile_picture and user.profile_picture.name != "default-pics.png" %}
+          <img src="{{ user.profile_picture.url }}" alt="{{ user.username }} profile picture" class="profile-avatar">
+        {% else %}
+          <div class="profile-avatar profile-avatar-fallback" aria-label="No profile picture">
+            {{ user.username|first|upper }}
+          </div>
+        {% endif %}
+        <div>
+          <h2>{{ user.get_full_name|default:user.username }}</h2>
+          <p class="muted">{{ user.get_role_display }}</p>
+        </div>
+      </div>
+
+      <div class="profile-details">
+        <p><strong>Username:</strong> {{ user.username }}</p>
+        <p><strong>Email:</strong> {{ user.email|default:"-" }}</p>
+        <p><strong>Location:</strong> {{ user.location|default:"-" }}</p>
+        <p><strong>Phone:</strong> {{ user.phone_number|default:"-" }}</p>
+        <p><strong>Bio:</strong> {{ user.bio|default:"-" }}</p>
+      </div>
+
       <a class="btn" href="{% url 'accounts:profile_update' %}">Edit profile</a>
     </div>
   </div>
