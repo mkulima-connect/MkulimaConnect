@@ -1,6 +1,7 @@
 ﻿from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from .models import Subscription
@@ -17,10 +18,10 @@ def subscribe(request):
 def activate_subscription(request):
     plan = request.POST.get("plan", Subscription.PLAN_BASIC)
     if plan not in dict(Subscription.PLAN_CHOICES):
-        messages.error(request, "Invalid plan.")
+        messages.error(request, _("Invalid plan."))
         return redirect("subscriptions:subscribe")
     Subscription.objects.filter(user=request.user, active=True).update(active=False)
     sub = Subscription(user=request.user, plan=plan)
     sub.activate(plan=plan)
-    messages.success(request, f"{sub.get_plan_display()} subscription activated.")
+    messages.success(request, _("%(plan)s subscription activated.") % {"plan": sub.get_plan_display()})
     return redirect("subscriptions:subscribe")

@@ -1,21 +1,21 @@
 ﻿{% extends "base.html" %}
-{% load static %}
-{% block title %}Products{% endblock %}
+{% load i18n static %}
+{% block title %}{% trans "Products" %}{% endblock %}
 {% block content %}
 <section class="welcome">
-  <img src="{% static 'images/home-template.png' %}" alt="Welcome to MkulimaConnect" class="welcome-image">
+  <img src="{% static 'images/home-template.png' %}" alt="{% trans "Welcome to MkulimaConnect" %}" class="welcome-image">
   <div class="welcome-actions">
-    <p>Fresh produce directly from farmers near you.</p>
+    <p>{% trans "Fresh produce directly from farmers near you." %}</p>
     {% if user.is_authenticated %}
-      <a class="btn" href="#products">Browse products</a>
+      <a class="btn" href="#products">{% trans "Browse products" %}</a>
     {% else %}
       <a class="btn" href="{% url 'accounts:signup' %}">Sign Up</a>
     {% endif %}
   </div>
 </section>
 <div class="card">
-  <h2>Marketplace</h2>
-  <p class="muted">Browse products from farmers.</p>
+  <h2>{% trans "Marketplace" %}</h2>
+  <p class="muted">{% trans "Browse products from farmers." %}</p>
 </div>
 <div id="products" class="grid">
   {% for product in products %}
@@ -23,10 +23,10 @@
     <h3><a href="{% url 'products:product_detail' product.pk %}">{{ product.name }}</a></h3>
     <p>{{ product.description|truncatewords:20 }}</p>
     <p><strong>{{ product.price }} TZS</strong> · {{ product.location }}</p>
-    <p class="muted">By {{ product.farmer.username }}</p>
+    <p class="muted">{% trans "By" %} {{ product.farmer.username }}</p>
   </div>
   {% empty %}
-  <div class="card">No products yet.</div>
+  <div class="card">{% trans "No products yet." %}</div>
   {% endfor %}
 </div>
 {% endblock %}

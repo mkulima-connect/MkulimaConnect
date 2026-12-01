@@ -15,6 +15,7 @@ from django.views.decorators.http import require_POST
 
 from orders.models import Order
 from .models import Transaction
+from django.utils.translation import gettext as _
 from .services import PaymentGatewayService
 
 
@@ -43,13 +44,13 @@ def _sync_order_from_transaction(tx: Transaction):
 def initiate_payment(request, order_id):
     order = get_object_or_404(Order.objects.select_related("product"), id=order_id, buyer=request.user)
     if not order.is_payable:
-        messages.error(request, "This order is not payable.")
+        messages.error(request, _("This order is not payable."))
         return redirect("orders:order_detail", order_id=order.id)
 
     account_number = request.POST.get("account_number", "").strip()
     provider = request.POST.get("provider", "manual").strip() or "manual"
     if not account_number:
-        messages.error(request, "Account number is required.")
+        messages.error(request, _("Account number is required."))
         return redirect("orders:order_detail", order_id=order.id)
 
     response = PaymentGatewayService.send_payment(
@@ -61,7 +62,7 @@ def initiate_payment(request, order_id):
         additional_properties={"order_id": order.id, "product_id": order.product_id},
     )
     if not response.get("ok"):
-        messages.warning(request, response.get("message") or "Payment gateway unavailable.")
+        messages.warning(request, response.get("message") or _("Payment gateway unavailable."))
         return redirect("orders:order_detail", order_id=order.id)
 
     tx = Transaction.objects.create(
@@ -75,7 +76,7 @@ def initiate_payment(request, order_id):
         raw_response=response,
     )
     _sync_order_from_transaction(tx)
-    messages.info(request, "Payment initiated.")
+    messages.info(request, _("Payment initiated."))
     return redirect("orders:order_detail", order_id=order.id)
 
 

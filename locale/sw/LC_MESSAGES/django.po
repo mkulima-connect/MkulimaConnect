@@ -51,3 +51,306 @@ msgstr "Mazao mabichi, moja kwa moja kutoka shambani."
 
 msgid "Join MkulimaConnect to buy and sell directly with farmers near you."
 msgstr "Jiunge na MkulimaConnect kununua na kuuza moja kwa moja na wakulima walio karibu nawe."
+
+msgid "Login"
+msgstr "Ingia"
+
+msgid "Welcome back"
+msgstr "Karibu tena"
+
+msgid "Log in to manage your orders, track payments, and keep trading with farmers near you."
+msgstr "Ingia ili kudhibiti oda zako, kufuatilia malipo, na kuendelea kufanya biashara na wakulima walio karibu nawe."
+
+msgid "Order fresh produce in minutes"
+msgstr "Agiza mazao mabichi ndani ya dakika chache"
+
+msgid "Follow your orders and payments"
+msgstr "Fuatilia oda na malipo yako"
+
+msgid "Connect directly with farmers"
+msgstr "Wasiliana moja kwa moja na wakulima"
+
+msgid "No account?"
+msgstr "Huna akaunti?"
+
+msgid "Sign up"
+msgstr "Jisajili"
+
+msgid "Join MkulimaConnect"
+msgstr "Jiunge na MkulimaConnect"
+
+msgid "Create your account to connect directly with farmers and discover fresh produce near you."
+msgstr "Fungua akaunti yako ili kuungana moja kwa moja na wakulima na kugundua mazao mabichi karibu nawe."
+
+msgid "Direct farmer-to-buyer marketplace"
+msgstr "Soko la moja kwa moja kutoka kwa mkulima hadi mnunuzi"
+
+msgid "Fresh crops from local farms"
+msgstr "Mazao mabichi kutoka mashamba ya karibu"
+
+msgid "Simple ordering and payments"
+msgstr "Uagizaji na malipo rahisi"
+
+msgid "Create account"
+msgstr "Fungua akaunti"
+
+msgid "Already have an account?"
+msgstr "Tayari una akaunti?"
+
+msgid "Account"
+msgstr "Akaunti"
+
+msgid "My Profile"
+msgstr "Wasifu Wangu"
+
+msgid "Manage your personal details and farm information."
+msgstr "Dhibiti taarifa zako binafsi na taarifa za shamba."
+
+msgid "No profile picture"
+msgstr "Hakuna picha ya wasifu"
+
+msgid "Username"
+msgstr "Jina la mtumiaji"
+
+msgid "Email"
+msgstr "Barua pepe"
+
+msgid "Location"
+msgstr "Eneo"
+
+msgid "Phone"
+msgstr "Simu"
+
+msgid "Bio"
+msgstr "Wasifu mfupi"
+
+msgid "Edit profile"
+msgstr "Hariri wasifu"
+
+msgid "Edit Profile"
+msgstr "Hariri Wasifu"
+
+msgid "Save"
+msgstr "Hifadhi"
+
+msgid "My Orders"
+msgstr "Oda Zangu"
+
+msgid "Track your purchases and sales in one place."
+msgstr "Fuatilia manunuzi na mauzo yako mahali pamoja."
+
+msgid "Purchases"
+msgstr "Manunuzi"
+
+msgid "Sales"
+msgstr "Mauzo"
+
+msgid "No purchases."
+msgstr "Hakuna manunuzi."
+
+msgid "No sales."
+msgstr "Hakuna mauzo."
+
+msgid "My Payments"
+msgstr "Malipo Yangu"
+
+msgid "Review your transactions and payment status."
+msgstr "Kagua miamala yako na hali ya malipo."
+
+msgid "Order"
+msgstr "Oda"
+
+msgid "No transactions."
+msgstr "Hakuna miamala."
+
+msgid "Subscribe"
+msgstr "Jiandikishe"
+
+msgid "Subscriptions"
+msgstr "Usajili"
+
+msgid "Choose a plan that fits how you trade."
+msgstr "Chagua mpango unaokufaa katika biashara yako."
+
+msgid "Current plan"
+msgstr "Mpango wa sasa"
+
+msgid "expires"
+msgstr "unaisha"
+
+msgid "No active subscription."
+msgstr "Hakuna usajili unaoendelea."
+
+msgid "Choose plan"
+msgstr "Chagua mpango"
+
+msgid "Basic ? 30 days"
+msgstr "Msingi ? siku 30"
+
+msgid "Premium ? 30 days"
+msgstr "Premium ? siku 30"
+
+msgid "Activate"
+msgstr "Washa"
+
+msgid "Farmers"
+msgstr "Wakulima"
+
+msgid "List your produce and connect with buyers nearby."
+msgstr "Orodhesha mazao yako na uungane na wanunuzi walio karibu."
+
+msgid "Save product"
+msgstr "Hifadhi bidhaa"
+
+msgid "Products"
+msgstr "Bidhaa"
+
+msgid "Fresh produce directly from farmers near you."
+msgstr "Mazao mabichi moja kwa moja kutoka kwa wakulima karibu nawe."
+
+msgid "Browse products"
+msgstr "Vinjari bidhaa"
+
+msgid "Marketplace"
+msgstr "Soko"
+
+msgid "Browse products from farmers."
+msgstr "Vinjari bidhaa kutoka kwa wakulima."
+
+msgid "By"
+msgstr "Na"
+
+msgid "No products yet."
+msgstr "Bado hakuna bidhaa."
+
+msgid "Product"
+msgstr "Bidhaa"
+
+msgid "Buyer"
+msgstr "Mnunuzi"
+
+msgid "Farmer"
+msgstr "Mkulima"
+
+msgid "Quantity"
+msgstr "Kiasi"
+
+msgid "Total"
+msgstr "Jumla"
+
+msgid "Status"
+msgstr "Hali"
+
+msgid "Reference"
+msgstr "Rejea"
+
+msgid "Payment"
+msgstr "Malipo"
+
+msgid "Online payment gateway is currently suspended. You can keep the order pending until gateway setup is enabled."
+msgstr "Lango la malipo ya mtandaoni limesimamishwa kwa sasa. Unaweza kuiacha oda ikisubiri hadi usanidi wa lango uwezeshwe."
+
+msgid "Provider"
+msgstr "Mtoa huduma"
+
+msgid "Account / Phone number"
+msgstr "Nambari ya akaunti / Simu"
+
+msgid "Check Payment Gateway"
+msgstr "Angalia Lango la Malipo"
+
+msgid "Cancel Order"
+msgstr "Ghairi Oda"
+
+msgid "Transactions"
+msgstr "Miamala"
+
+msgid "No transactions yet."
+msgstr "Bado hakuna miamala."
+
+msgid "Price"
+msgstr "Bei"
+
+msgid "Category"
+msgstr "Kategoria"
+
+msgid "Available"
+msgstr "Inapatikana"
+
+msgid "Place Order"
+msgstr "Weka Oda"
+
+msgid "Chat about this product"
+msgstr "Piga gumzo kuhusu bidhaa hii"
+
+msgid "Reviews"
+msgstr "Maoni"
+
+msgid "No reviews yet."
+msgstr "Bado hakuna maoni."
+
+msgid "Add review"
+msgstr "Ongeza maoni"
+
+msgid "Submit"
+msgstr "Wasilisha"
+
+msgid "Chat"
+msgstr "Gumzo"
+
+msgid "Type message..."
+msgstr "Andika ujumbe..."
+
+msgid "Send"
+msgstr "Tuma"
+
+msgid "Confirm Order"
+msgstr "Thibitisha Oda"
+
+msgid "User Profile"
+msgstr "Wasifu wa Mtumiaji"
+
+msgid "Role"
+msgstr "Jukumu"
+
+msgid "Review submitted."
+msgstr "Maoni yamewasilishwa."
+
+msgid "Product created."
+msgstr "Bidhaa imetengenezwa."
+
+msgid "This order is not payable."
+msgstr "Oda hii haiwezi kulipiwa."
+
+msgid "Account number is required."
+msgstr "Nambari ya akaunti inahitajika."
+
+msgid "Payment gateway unavailable."
+msgstr "Lango la malipo halipatikani."
+
+msgid "Payment initiated."
+msgstr "Malipo yameanzishwa."
+
+msgid "Invalid plan."
+msgstr "Mpango si sahihi."
+
+msgid "%(plan)s subscription activated."
+msgstr "Usajili wa %(plan)s umewezeshwa."
+
+msgid "You cannot order your own product."
+msgstr "Huwezi kuagiza bidhaa yako mwenyewe."
+
+msgid "Requested quantity exceeds available stock."
+msgstr "Kiasi kilichoombwa kinazidi hisa iliyopo."
+
+msgid "Order placed. Proceed to payment."
+msgstr "Oda imewekwa. Endelea na malipo."
+
+msgid "You do not have access to this order."
+msgstr "Huna ruhusa ya kuona oda hii."
+
+msgid "Only pending orders can be cancelled."
+msgstr "Oda zinazosubiri tu ndizo zinaweza kughairiwa."
+
+msgid "Order cancelled."
+msgstr "Oda imeghairiwa."

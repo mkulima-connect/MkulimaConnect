@@ -1,27 +1,27 @@
 ﻿{% extends "base.html" %}
-{% load static %}
-{% block title %}Join MkulimaConnect{% endblock %}
+{% load i18n static %}
+{% block title %}{% trans "Join MkulimaConnect" %}{% endblock %}
 {% block content %}
 <section class="auth-page">
   <div class="auth-card">
     <div class="auth-intro">
       <img src="{% static 'images/logo.png' %}" alt="MkulimaConnect" class="auth-logo">
-      <h1>Join MkulimaConnect</h1>
-      <p>Create your account to connect directly with farmers and discover fresh produce near you.</p>
+      <h1>{% trans "Join MkulimaConnect" %}</h1>
+      <p>{% trans "Create your account to connect directly with farmers and discover fresh produce near you." %}</p>
       <ul class="auth-highlights">
-        <li>Direct farmer-to-buyer marketplace</li>
-        <li>Fresh crops from local farms</li>
-        <li>Simple ordering and payments</li>
+        <li>{% trans "Direct farmer-to-buyer marketplace" %}</li>
+        <li>{% trans "Fresh crops from local farms" %}</li>
+        <li>{% trans "Simple ordering and payments" %}</li>
       </ul>
     </div>
     <div class="auth-form">
-      <h2>Create account</h2>
+      <h2>{% trans "Create account" %}</h2>
       <form method="post">
         {% csrf_token %}
         {{ form.as_p }}
-        <button class="btn" type="submit">Sign up</button>
+        <button class="btn" type="submit">{% trans "Sign up" %}</button>
       </form>
-      <p class="muted">Already have an account? <a href="{% url 'accounts:login' %}">Login</a></p>
+      <p class="muted">{% trans "Already have an account?" %} <a href="{% url 'accounts:login' %}">{% trans "Login" %}</a></p>
     </div>
   </div>
 </section>

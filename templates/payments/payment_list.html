@@ -1,17 +1,18 @@
 ﻿{% extends "base.html" %}
-{% block title %}Payments{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Payments" %}{% endblock %}
 {% block content %}
 <section class="dashboard-page payments-page">
   <div class="dashboard-banner">
-    <span class="dashboard-kicker">Payments</span>
-    <h1>My Payments</h1>
-    <p>Review your transactions and payment status.</p>
+    <span class="dashboard-kicker">{% trans "Payments" %}</span>
+    <h1>{% trans "My Payments" %}</h1>
+    <p>{% trans "Review your transactions and payment status." %}</p>
   </div>
   <div class="dashboard-content">
     <div class="card">
       {% for tx in transactions %}
-        <p>{{ tx.transaction_id }} - {{ tx.status }} - {{ tx.amount }} {{ tx.currency }} {% if tx.order_id %}(Order <a href="{% url 'orders:order_detail' tx.order_id %}">#{{ tx.order_id }}</a>){% endif %}</p>
-      {% empty %}<p class="muted">No transactions.</p>{% endfor %}
+        <p>{{ tx.transaction_id }} - {{ tx.status }} - {{ tx.amount }} {{ tx.currency }} {% if tx.order_id %}({% trans "Order" %} <a href="{% url 'orders:order_detail' tx.order_id %}">#{{ tx.order_id }}</a>){% endif %}</p>
+      {% empty %}<p class="muted">{% trans "No transactions." %}</p>{% endfor %}
     </div>
   </div>
 </section>

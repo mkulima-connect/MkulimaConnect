@@ -1,12 +1,13 @@
 ﻿{% extends "base.html" %}
-{% block title %}Chat{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Chat" %}{% endblock %}
 {% block content %}
 <div class="card">
-  <h1>Chat: {{ room_name }}</h1>
+  <h1>{% trans "Chat" %}: {{ room_name }}</h1>
   <pre id="log" style="height:240px;overflow:auto;background:#f4f4f4;padding:1rem;">{% for m in chat_messages %}[{{ m.timestamp|date:"H:i" }}] {{ m.sender.username }}: {{ m.content }}
 {% endfor %}</pre>
-  <input id="message-input" placeholder="Type message...">
-  <button class="btn-primary" id="send">Send</button>
+  <input id="message-input" placeholder="{% trans "Type message..." %}">
+  <button class="btn-primary" id="send">{% trans "Send" %}</button>
 </div>
 <script>
 const roomName = "{{ room_name }}";

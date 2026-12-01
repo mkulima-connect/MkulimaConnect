@@ -1,11 +1,12 @@
 ﻿{% extends "base.html" %}
-{% block title %}Profile{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Profile" %}{% endblock %}
 {% block content %}
 <section class="dashboard-page profile-page">
   <div class="dashboard-banner">
-    <span class="dashboard-kicker">Account</span>
-    <h1>My Profile</h1>
-    <p>Manage your personal details and farm information.</p>
+    <span class="dashboard-kicker">{% trans "Account" %}</span>
+    <h1>{% trans "My Profile" %}</h1>
+    <p>{% trans "Manage your personal details and farm information." %}</p>
   </div>
   <div class="dashboard-content">
     <div class="card profile-card">
@@ -13,7 +14,7 @@
         {% if user.profile_picture and user.profile_picture.name != "default-pics.png" %}
           <img src="{{ user.profile_picture.url }}" alt="{{ user.username }} profile picture" class="profile-avatar">
         {% else %}
-          <div class="profile-avatar profile-avatar-fallback" aria-label="No profile picture">
+          <div class="profile-avatar profile-avatar-fallback" aria-label="{% trans "No profile picture" %}">
             {{ user.username|first|upper }}
           </div>
         {% endif %}
@@ -24,14 +25,14 @@
       </div>
 
       <div class="profile-details">
-        <p><strong>Username:</strong> {{ user.username }}</p>
-        <p><strong>Email:</strong> {{ user.email|default:"-" }}</p>
-        <p><strong>Location:</strong> {{ user.location|default:"-" }}</p>
-        <p><strong>Phone:</strong> {{ user.phone_number|default:"-" }}</p>
-        <p><strong>Bio:</strong> {{ user.bio|default:"-" }}</p>
+        <p><strong>{% trans "Username" %}:</strong> {{ user.username }}</p>
+        <p><strong>{% trans "Email" %}:</strong> {{ user.email|default:"-" }}</p>
+        <p><strong>{% trans "Location" %}:</strong> {{ user.location|default:"-" }}</p>
+        <p><strong>{% trans "Phone" %}:</strong> {{ user.phone_number|default:"-" }}</p>
+        <p><strong>{% trans "Bio" %}:</strong> {{ user.bio|default:"-" }}</p>
       </div>
 
-      <a class="btn" href="{% url 'accounts:profile_update' %}">Edit profile</a>
+      <a class="btn" href="{% url 'accounts:profile_update' %}">{% trans "Edit profile" %}</a>
     </div>
   </div>
 </section>
