@@ -8,6 +8,7 @@ from products import views as product_views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("i18n/", include("django.conf.urls.i18n")),
     path("accounts/", include("accounts.urls")),
     path("products/", include("products.urls")),
     path("orders/", include("orders.urls")),
