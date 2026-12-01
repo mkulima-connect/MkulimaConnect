@@ -1,8 +1,20 @@
 ﻿{% extends "base.html" %}
 {% block title %}Post Product{% endblock %}
 {% block content %}
-<div class="card">
-  <h1>Post Product</h1>
-  <form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button class="btn-primary" type="submit">Save</button></form>
-</div>
+<section class="dashboard-page post-product-page">
+  <div class="dashboard-banner">
+    <span class="dashboard-kicker">Farmers</span>
+    <h1>Post Product</h1>
+    <p>List your produce and connect with buyers nearby.</p>
+  </div>
+  <div class="dashboard-content">
+    <div class="card">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn" type="submit">Save product</button>
+      </form>
+    </div>
+  </div>
+</section>
 {% endblock %}

@@ -1,14 +1,22 @@
 ﻿{% extends "base.html" %}
 {% block title %}Profile{% endblock %}
 {% block content %}
-<div class="card">
-  <h1>My Profile</h1>
-  <p><strong>Username:</strong> {{ user.username }}</p>
-  <p><strong>Email:</strong> {{ user.email|default:"-" }}</p>
-  <p><strong>Role:</strong> {{ user.role }}</p>
-  <p><strong>Location:</strong> {{ user.location|default:"-" }}</p>
-  <p><strong>Phone:</strong> {{ user.phone_number|default:"-" }}</p>
-  <p><strong>Bio:</strong> {{ user.bio|default:"-" }}</p>
-  <a class="btn" href="{% url 'accounts:profile_update' %}">Edit profile</a>
-</div>
+<section class="dashboard-page profile-page">
+  <div class="dashboard-banner">
+    <span class="dashboard-kicker">Account</span>
+    <h1>My Profile</h1>
+    <p>Manage your personal details and farm information.</p>
+  </div>
+  <div class="dashboard-content">
+    <div class="card">
+      <p><strong>Username:</strong> {{ user.username }}</p>
+      <p><strong>Email:</strong> {{ user.email|default:"-" }}</p>
+      <p><strong>Role:</strong> {{ user.role }}</p>
+      <p><strong>Location:</strong> {{ user.location|default:"-" }}</p>
+      <p><strong>Phone:</strong> {{ user.phone_number|default:"-" }}</p>
+      <p><strong>Bio:</strong> {{ user.bio|default:"-" }}</p>
+      <a class="btn" href="{% url 'accounts:profile_update' %}">Edit profile</a>
+    </div>
+  </div>
+</section>
 {% endblock %}
