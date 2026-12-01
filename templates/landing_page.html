@@ -1,9 +1,18 @@
 ﻿{% extends "base.html" %}
-{% block title %}MkulimaConnect{% endblock %}
+{% load static %}
+{% block title %}Welcome to MkulimaConnect{% endblock %}
 {% block content %}
-<div class="card">
-  <h1>MkulimaConnect</h1>
-  <p>Connect farmers and buyers in a streamlined marketplace.</p>
-  <p><a class="btn" href="{% url 'products:product_list' %}">Browse products</a></p>
-</div>
+<section class="landing-page">
+  <div class="landing-card">
+    <img src="{% static 'images/home-template.png' %}" alt="Welcome to MkulimaConnect" class="landing-image">
+    <div class="landing-actions">
+      <div>
+        <span class="dashboard-kicker">Welcome</span>
+        <h1>Fresh produce, straight from the farm.</h1>
+        <p>Join MkulimaConnect to buy and sell directly with farmers near you.</p>
+      </div>
+      <a class="btn" href="{% url 'accounts:signup' %}">Sign Up</a>
+    </div>
+  </div>
+</section>
 {% endblock %}

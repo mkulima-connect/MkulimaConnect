@@ -7,6 +7,10 @@ from .forms import ProductForm, ReviewForm
 from .models import Product
 
 
+def landing(request):
+    return render(request, "landing_page.html")
+
+
 def product_list(request):
     products = Product.objects.select_related("farmer").all().order_by("-created_at")
     return render(request, "products/product_list.html", {"products": products})

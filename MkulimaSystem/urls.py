@@ -1,7 +1,9 @@
-﻿from django.contrib import admin
-from django.urls import path, include
-from django.conf import settings
+﻿from django.conf import settings
 from django.conf.urls.static import static
+from django.contrib import admin
+from django.urls import include, path
+
+from products import views as product_views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -11,7 +13,7 @@ urlpatterns = [
     path("payments/", include("payments.urls")),
     path("chat/", include("chat.urls")),
     path("subscriptions/", include("subscriptions.urls")),
-    path("", include("products.urls", namespace="products_home")),
+    path("", product_views.landing, name="landing"),
 ]
 
 if settings.DEBUG:
