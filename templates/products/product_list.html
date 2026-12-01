@@ -1,10 +1,13 @@
 ﻿{% extends "base.html" %}
+{% load static %}
 {% block title %}Products{% endblock %}
 {% block content %}
-<section class="hero">
-  <h1>Fresh from the farm.</h1>
-  <p>Connect directly with farmers and find quality produce near you.</p>
-  <p><a class="btn" href="#products">Browse products</a></p>
+<section class="welcome">
+  <img src="{% static 'images/home-template.png' %}" alt="Welcome to MkulimaConnect" class="welcome-image">
+  <div class="welcome-actions">
+    <p>Fresh produce directly from farmers near you.</p>
+    <a class="btn" href="#products">Browse products</a>
+  </div>
 </section>
 <div class="card">
   <h2>Marketplace</h2>

@@ -157,6 +157,45 @@ form p { margin-bottom: .8rem; }
 
 .hero .btn:hover { background: #eef7ee; }
 
+.welcome {
+  margin-bottom: 1.25rem;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--white);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .16);
+}
+
+.welcome-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1920 / 1000;
+  object-fit: cover;
+}
+
+.welcome-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem 1.25rem;
+  background: linear-gradient(90deg, var(--green), var(--green-dark));
+  color: var(--white);
+}
+
+.welcome-actions p {
+  margin: 0;
+  color: rgba(255, 255, 255, .92);
+}
+
+.welcome-actions .btn {
+  background: var(--white);
+  color: var(--green-dark);
+}
+
+.welcome-actions .btn:hover { background: #eef7ee; }
+
 @media (max-width: 720px) {
   .nav {
     align-items: flex-start;
@@ -168,5 +207,7 @@ form p { margin-bottom: .8rem; }
   .brand-logo { height: 38px; }
   .nav-links { gap: .35rem .9rem; }
   .hero { padding: 2rem 1.25rem; }
+  .welcome-image { aspect-ratio: auto; }
+  .welcome-actions { padding: 1rem; }
   body { background-attachment: scroll; }
 }
