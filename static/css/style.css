@@ -1,1 +1,172 @@
-﻿body { font-family: system-ui, Arial, sans-serif; }
+﻿:root {
+  --green: #395B37;
+  --green-light: #4F8A48;
+  --green-dark: #244027;
+  --bg: #f6faf6;
+  --ink: #223;
+  --muted: #667;
+  --white: #fff;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  font-family: system-ui, Arial, sans-serif;
+  color: var(--ink);
+  background-color: var(--bg);
+  /* Temporary site-wide texture. When site-background.jpg is provided,
+     add an image layer pointing to images/site-background.jpg here. */
+  background-image: linear-gradient(rgba(246, 250, 246, .96), rgba(246, 250, 246, .96));
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+.container { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+
+.site-header {
+  background: var(--green);
+  color: var(--white);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, .18);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 72px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.brand { display: flex; align-items: center; text-decoration: none; }
+
+.brand-logo {
+  display: block;
+  height: 46px;
+  width: auto;
+  max-width: 220px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .28));
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+}
+
+.nav-links a {
+  color: var(--white);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: .94rem;
+}
+
+.nav-links a:hover { text-decoration: underline; }
+
+.logout-form { display: inline; margin: 0; }
+.logout-form .btn { padding: .4rem .75rem; font-size: .9rem; }
+
+.card {
+  background: var(--white);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+  margin-bottom: 1rem;
+}
+
+.btn,
+button.btn-primary {
+  display: inline-block;
+  background: var(--green-light);
+  color: var(--white);
+  border: none;
+  padding: .6rem 1rem;
+  border-radius: 6px;
+  text-decoration: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.btn:hover,
+button.btn-primary:hover { background: var(--green); }
+
+input, textarea, select {
+  width: 100%;
+  padding: .6rem;
+  border: 1px solid #ccd;
+  border-radius: 6px;
+  font: inherit;
+}
+
+form p { margin-bottom: .8rem; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.muted { color: var(--muted); }
+
+.msg { padding: .5rem .75rem; border-radius: 6px; margin-bottom: .5rem; }
+.msg.success { background: #e8f5e9; }
+.msg.error { background: #fdecea; }
+.msg.info { background: #eef5ff; }
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  padding: 3rem 2rem;
+  margin-bottom: 1.25rem;
+  color: var(--white);
+  background-color: var(--green-dark);
+  /* Temporary hero artwork. When hero-farm.jpg is provided,
+     add an image layer pointing to images/hero-farm.jpg here. */
+  background-image:
+    linear-gradient(90deg, rgba(24, 62, 29, .92), rgba(24, 62, 29, .42)),
+    radial-gradient(circle at 78% 28%, rgba(255, 255, 255, .20), transparent 45%);
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .16);
+}
+
+.hero h1 {
+  margin: 0 0 .5rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.1;
+}
+
+.hero p {
+  max-width: 640px;
+  margin: 0 0 1.25rem;
+  font-size: 1.08rem;
+  color: rgba(255, 255, 255, .92);
+}
+
+.hero .btn {
+  background: var(--white);
+  color: var(--green-dark);
+}
+
+.hero .btn:hover { background: #eef7ee; }
+
+@media (max-width: 720px) {
+  .nav {
+    align-items: flex-start;
+    flex-direction: column;
+    padding-top: .75rem;
+    padding-bottom: .75rem;
+  }
+
+  .brand-logo { height: 38px; }
+  .nav-links { gap: .35rem .9rem; }
+  .hero { padding: 2rem 1.25rem; }
+  body { background-attachment: scroll; }
+}

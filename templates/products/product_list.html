@@ -1,11 +1,16 @@
 ﻿{% extends "base.html" %}
 {% block title %}Products{% endblock %}
 {% block content %}
+<section class="hero">
+  <h1>Fresh from the farm.</h1>
+  <p>Connect directly with farmers and find quality produce near you.</p>
+  <p><a class="btn" href="#products">Browse products</a></p>
+</section>
 <div class="card">
-  <h1>Marketplace</h1>
+  <h2>Marketplace</h2>
   <p class="muted">Browse products from farmers.</p>
 </div>
-<div class="grid">
+<div id="products" class="grid">
   {% for product in products %}
   <div class="card">
     <h3><a href="{% url 'products:product_detail' product.pk %}">{{ product.name }}</a></h3>
