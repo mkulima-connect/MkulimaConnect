@@ -211,6 +211,12 @@ form p { margin-bottom: .8rem; }
   background-position: center;
 }
 
+.auth-page.login-page {
+  background-image:
+    linear-gradient(135deg, rgba(12, 42, 24, .90), rgba(12, 42, 24, .42)),
+    url("../images/login-background.png");
+}
+
 .auth-card {
   width: min(960px, 100%);
   display: grid;
