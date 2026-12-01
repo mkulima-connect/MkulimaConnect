@@ -354,3 +354,156 @@ msgstr "Oda zinazosubiri tu ndizo zinaweza kughairiwa."
 
 msgid "Order cancelled."
 msgstr "Oda imeghairiwa."
+
+msgid "role"
+msgstr "Jukumu"
+
+msgid "email"
+msgstr "Barua pepe"
+
+msgid "username"
+msgstr "Jina la mtumiaji"
+
+msgid "middle name"
+msgstr "Jina la kati"
+
+msgid "bio"
+msgstr "Wasifu mfupi"
+
+msgid "crops grown"
+msgstr "Mazao yanayolimwa"
+
+msgid "favorite crops"
+msgstr "Mazao unayopendelea"
+
+msgid "farm size"
+msgstr "Ukubwa wa shamba"
+
+msgid "phone number"
+msgstr "Nambari ya simu"
+
+msgid "profile picture"
+msgstr "Picha ya wasifu"
+
+msgid "image"
+msgstr "Picha"
+
+msgid "name"
+msgstr "Jina"
+
+msgid "description"
+msgstr "Maelezo"
+
+msgid "price"
+msgstr "Bei"
+
+msgid "category"
+msgstr "Kategoria"
+
+msgid "quantity"
+msgstr "Kiasi"
+
+msgid "rating"
+msgstr "Ukadiriaji"
+
+msgid "comment"
+msgstr "Maoni"
+
+msgid "First name"
+msgstr "Jina la kwanza"
+
+msgid "Middle name"
+msgstr "Jina la kati"
+
+msgid "Last name"
+msgstr "Jina la mwisho"
+
+msgid "Crops grown"
+msgstr "Mazao yanayolimwa"
+
+msgid "Favorite crops"
+msgstr "Mazao unayopendelea"
+
+msgid "Farm size"
+msgstr "Ukubwa wa shamba"
+
+msgid "Phone number"
+msgstr "Nambari ya simu"
+
+msgid "Profile picture"
+msgstr "Picha ya wasifu"
+
+msgid "Product Name"
+msgstr "Jina la Bidhaa"
+
+msgid "Description"
+msgstr "Maelezo"
+
+msgid "Price (TZS)"
+msgstr "Bei (TZS)"
+
+msgid "Crop Image"
+msgstr "Picha ya zao"
+
+msgid "Price must be greater than zero."
+msgstr "Bei lazima iwe kubwa kuliko sifuri."
+
+msgid "Quantity cannot be negative."
+msgstr "Kiasi hakiwezi kuwa hasi."
+
+msgid "Very Poor"
+msgstr "Mbaya sana"
+
+msgid "Poor"
+msgstr "Mbaya"
+
+msgid "Satisfied"
+msgstr "Nimeridhika"
+
+msgid "Good"
+msgstr "Nzuri"
+
+msgid "Best"
+msgstr "Bora"
+
+msgid "Rating"
+msgstr "Ukadiriaji"
+
+msgid "Comment"
+msgstr "Maoni"
+
+msgid "Pending"
+msgstr "Inasubiri"
+
+msgid "Paid"
+msgstr "Imelipwa"
+
+msgid "Cancelled"
+msgstr "Imeghairiwa"
+
+msgid "Completed"
+msgstr "Imekamilika"
+
+msgid "total price"
+msgstr "Jumla ya bei"
+
+msgid "status"
+msgstr "Hali"
+
+msgid "amount"
+msgstr "Kiasi cha pesa"
+
+msgid "currency"
+msgstr "Sarafu"
+
+msgid "Basic"
+msgstr "Msingi"
+
+msgid "Premium"
+msgstr "Premium"
+
+msgid "plan"
+msgstr "Mpango"
+
+msgid "active"
+msgstr "Inatumika"

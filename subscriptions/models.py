@@ -3,14 +3,15 @@
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 
 class Subscription(models.Model):
     PLAN_BASIC = "basic"
     PLAN_PREMIUM = "premium"
     PLAN_CHOICES = [
-        (PLAN_BASIC, "Basic"),
-        (PLAN_PREMIUM, "Premium"),
+        (PLAN_BASIC, _("Basic")),
+        (PLAN_PREMIUM, _("Premium")),
     ]
     PLAN_DURATIONS = {
         PLAN_BASIC: timedelta(days=30),
@@ -18,8 +19,8 @@ class Subscription(models.Model):
     }
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="subscriptions")
-    plan = models.CharField(max_length=20, choices=PLAN_CHOICES, default=PLAN_BASIC)
-    active = models.BooleanField(default=True)
+    plan = models.CharField(_("plan"), max_length=20, choices=PLAN_CHOICES, default=PLAN_BASIC)
+    active = models.BooleanField(_("active"), default=True)
     started_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField(null=True, blank=True)
 
