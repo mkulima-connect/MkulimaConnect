@@ -16,7 +16,6 @@
         <img src="{% static 'images/logo.png' %}" alt="MkulimaConnect" class="brand-logo">
       </a>
       <div class="nav-links">
-        <a href="{% url 'products:product_list' %}">Products</a>
         {% if user.is_authenticated %}
           <a href="{% url 'orders:order_list' %}">Orders</a>
           <a href="{% url 'payments:payment_list' %}">Payments</a>
@@ -25,7 +24,6 @@
           <a href="{% url 'products:product_create' %}">Post Product</a>
           <form action="{% url 'accounts:logout' %}" method="post" class="logout-form">{% csrf_token %}<button class="btn" type="submit">Logout</button></form>
         {% else %}
-          <a href="{% url 'accounts:login' %}">Login</a>
           <a href="{% url 'accounts:signup' %}">Sign Up</a>
         {% endif %}
       </div>
