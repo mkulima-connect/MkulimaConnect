@@ -12,3 +12,8 @@ class LandingTests(SimpleTestCase):
 
     def test_landing_url_name(self):
         self.assertEqual(reverse("landing"), "/")
+
+    def test_logo_is_not_clickable(self):
+        response = self.client.get("/")
+        self.assertContains(response, '<span class="brand"')
+        self.assertNotContains(response, '<a class="brand"')

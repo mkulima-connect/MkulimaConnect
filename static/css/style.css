@@ -42,7 +42,7 @@ body {
   padding-bottom: 0;
 }
 
-.brand { display: flex; align-items: center; text-decoration: none; }
+.brand { display: flex; align-items: center; text-decoration: none; cursor: default; }
 
 .brand-logo {
   display: block;

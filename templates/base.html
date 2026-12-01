@@ -12,9 +12,9 @@
 <body>
   <header class="site-header">
     <nav class="container nav">
-      <a class="brand" href="{% url 'landing' %}" aria-label="MkulimaConnect home">
+      <span class="brand" aria-label="MkulimaConnect">
         <img src="{% static 'images/logo.png' %}" alt="MkulimaConnect" class="brand-logo">
-      </a>
+      </span>
       <div class="nav-links">
         {% if user.is_authenticated %}
           <a href="{% url 'orders:order_list' %}">Orders</a>
