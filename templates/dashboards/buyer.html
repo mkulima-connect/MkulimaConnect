@@ -22,6 +22,11 @@
       <div class="dashboard-stat"><span>{% trans "Purchase value" %}</span><strong>{{ stats.spend_total|floatformat:2 }} TZS</strong></div>
     </div>
 
+    <div class="dashboard-actions">
+      <a class="btn" href="{% url 'chat:inbox' %}">{% trans "Negotiations" %}</a>
+      <a class="btn" href="{% url 'products:product_list' %}">{% trans "Browse marketplace" %}</a>
+    </div>
+
     <div class="dashboard-grid">
       <div class="card">
         <div class="card-heading">
