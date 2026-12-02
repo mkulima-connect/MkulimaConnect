@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ supplier.business_name|default:supplier.username }}{% endblock %}
+{% block content %}
+<section class="dashboard-page">
+  <div class="dashboard-banner supplier-banner">
+    <div class="supplier-heading">
+      {% if supplier.profile_picture and supplier.profile_picture.name != "default-pics.png" %}
+        <img src="{{ supplier.profile_picture.url }}" alt="{{ supplier.business_name|default:supplier.username }}" class="supplier-avatar large">
+      {% else %}
+        <div class="supplier-avatar supplier-avatar-fallback large">{{ supplier.business_name|default:supplier.username|first|upper }}</div>
+      {% endif %}
+      <div>
+        <span class="dashboard-kicker">{% trans "Supplier profile" %}</span>
+        <h1>{{ supplier.business_name|default:supplier.username }}</h1>
+        <p>{{ supplier.get_role_display }}{% if supplier.region %} · {{ supplier.region }}{% endif %}{% if supplier.location %} · {{ supplier.location }}{% endif %}</p>
+        {% if supplier.is_verified %}
+          <span class="status-badge verified">{% trans "Verified supplier" %}</span>
+        {% else %}
+          <span class="status-badge pending">{% trans "Verification pending" %}</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-content">
+    <div class="card">
+      <h2>{% trans "About this supplier" %}</h2>
+      {% if supplier.bio %}<p>{{ supplier.bio }}</p>{% else %}<p class="muted">{% trans "No supplier description has been added yet." %}</p>{% endif %}
+      <dl class="offer-details wide">
+        {% if supplier.business_type %}<div><dt>{% trans "Business type" %}</dt><dd>{{ supplier.get_business_type_display }}</dd></div>{% endif %}
+        {% if supplier.region %}<div><dt>{% trans "Region" %}</dt><dd>{{ supplier.region }}</dd></div>{% endif %}
+        {% if supplier.location %}<div><dt>{% trans "Location" %}</dt><dd>{{ supplier.location }}</dd></div>{% endif %}
+        {% if supplier.farm_size %}<div><dt>{% trans "Farm size" %}</dt><dd>{{ supplier.farm_size }}</dd></div>{% endif %}
+        {% if supplier.crops_grown %}<div><dt>{% trans "Crops grown" %}</dt><dd>{{ supplier.crops_grown }}</dd></div>{% endif %}
+      </dl>
+    </div>
+
+    <div class="card">
+      <div class="card-heading">
+        <h2>{% trans "Active offers" %}</h2>
+        <a class="text-link" href="{% url 'products:product_list' %}">{% trans "Back to marketplace" %}</a>
+      </div>
+      <div class="grid compact-grid">
+        {% for product in products %}
+          <article class="card offer-card compact">
+            <div class="offer-heading">
+              <h3><a href="{% url 'products:product_detail' product.pk %}">{{ product.name }}</a></h3>
+              {% if product.grade %}<span class="offer-grade">{{ product.get_grade_display }}</span>{% endif %}
+            </div>
+            <p class="offer-price">{{ product.price }} TZS <span class="muted">/ {{ product.get_unit_display }}</span></p>
+            <p class="muted">{% trans "Minimum order" %}: {{ product.min_order_quantity }} {{ product.get_unit_display }}</p>
+            <p class="muted">{% trans "Available" %}: {{ product.quantity }} {{ product.get_unit_display }} · {{ product.location }}</p>
+          </article>
+        {% empty %}
+          <p class="muted">{% trans "This supplier has no active offers right now." %}</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

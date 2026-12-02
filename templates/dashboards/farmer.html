@@ -31,7 +31,7 @@
         {% for product in offers %}
           <p class="dashboard-list-item">
             <a href="{% url 'products:product_detail' product.pk %}">{{ product.name }}</a>
-            <span class="muted">{{ product.price }} TZS · {{ product.quantity }} {% trans "available" %}</span>
+            <span class="muted">{{ product.price }} TZS / {{ product.get_unit_display }} · {% trans "Minimum order" %} {{ product.min_order_quantity }} · {{ product.quantity }} {% trans "available" %}</span>
           </p>
         {% empty %}
           <p class="muted">{% trans "You have not posted any produce yet." %}</p>

@@ -1,5 +1,9 @@
-﻿from decimal import Decimal
+﻿from datetime import timedelta
+from decimal import Decimal
+
 from django.urls import reverse
+from django.utils import timezone
+
 from orders.models import Order
 from products.models import Product
 from tests import ModelTestMixin
@@ -31,6 +35,55 @@ class OrderTests(ModelTestMixin):
         res = self.client.post(reverse("orders:place_order", args=[self.product.id]), {"quantity": 99}, follow=True)
         self.assertEqual(Order.objects.count(), 0)
         self.assertEqual(res.status_code, 200)
+
+    def test_order_must_meet_minimum_quantity(self):
+        self.product.unit = Product.UNIT_BAG
+        self.product.min_order_quantity = 3
+        self.product.save()
+        self.client.force_login(self.buyer)
+
+        res = self.client.post(
+            reverse("orders:place_order", args=[self.product.id]),
+            {"quantity": 2},
+            follow=True,
+        )
+        self.assertEqual(Order.objects.count(), 0)
+        self.assertContains(res, "Minimum order quantity for this offer is 3")
+
+        res = self.client.post(
+            reverse("orders:place_order", args=[self.product.id]),
+            {"quantity": 3},
+        )
+        self.assertEqual(res.status_code, 302)
+        order = Order.objects.get(buyer=self.buyer)
+        self.assertEqual(order.quantity, 3)
+        self.assertEqual(order.total_price, Decimal("4500.00"))
+
+    def test_cannot_order_expired_offer(self):
+        self.product.available_until = timezone.localdate() - timedelta(days=1)
+        self.product.save()
+        self.client.force_login(self.buyer)
+        response = self.client.post(
+            reverse("orders:place_order", args=[self.product.id]),
+            {"quantity": 1},
+            follow=True,
+        )
+        self.assertEqual(Order.objects.count(), 0)
+        self.assertContains(response, "This offer is not currently available.")
+
+    def test_wholesale_details_render_on_product_page(self):
+        self.product.unit = Product.UNIT_CRATE
+        self.product.min_order_quantity = 4
+        self.product.packaging = "20 kg crates"
+        self.product.delivery_terms = "Delivery included within Mbeya"
+        self.product.save()
+        self.client.force_login(self.buyer)
+
+        response = self.client.get(reverse("products:product_detail", args=[self.product.id]))
+        self.assertContains(response, "20 kg crates")
+        self.assertContains(response, "Delivery included within Mbeya")
+        self.assertContains(response, 'min="4"')
+        self.assertContains(response, 'value="4"')
 
     def test_order_detail_permissions(self):
         order = Order.objects.create(buyer=self.buyer, farmer=self.farmer, product=self.product, quantity=1, total_price=Decimal("1500.00"), external_id="ORD-1")

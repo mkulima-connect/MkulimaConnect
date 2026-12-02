@@ -19,17 +19,37 @@ def place_order(request, pk):
     if product.farmer_id == request.user.id:
         messages.error(request, _("You cannot order your own product."))
         return redirect("products:product_detail", pk=pk)
+    if not product.is_available:
+        messages.error(request, _("This offer is not currently available."))
+        return redirect("products:product_detail", pk=pk)
     try:
         quantity = int(request.POST.get("quantity", 1))
     except (TypeError, ValueError):
         quantity = 1
     quantity = max(1, quantity)
+    if quantity < product.min_order_quantity:
+        messages.error(
+            request,
+            _("Minimum order quantity for this offer is %(quantity)s %(unit)s.")
+            % {"quantity": product.min_order_quantity, "unit": product.get_unit_display()},
+        )
+        return redirect("products:product_detail", pk=pk)
     if quantity > product.quantity:
         messages.error(request, _("Requested quantity exceeds available stock."))
         return redirect("products:product_detail", pk=pk)
 
     with transaction.atomic():
         product = Product.objects.select_for_update().get(id=pk)
+        if not product.is_available:
+            messages.error(request, _("This offer is not currently available."))
+            return redirect("products:product_detail", pk=pk)
+        if quantity < product.min_order_quantity:
+            messages.error(
+                request,
+                _("Minimum order quantity for this offer is %(quantity)s %(unit)s.")
+                % {"quantity": product.min_order_quantity, "unit": product.get_unit_display()},
+            )
+            return redirect("products:product_detail", pk=pk)
         if quantity > product.quantity:
             messages.error(request, _("Requested quantity exceeds available stock."))
             return redirect("products:product_detail", pk=pk)

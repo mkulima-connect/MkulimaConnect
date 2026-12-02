@@ -1,9 +1,36 @@
 ﻿from django.conf import settings
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 
 class Product(models.Model):
+    UNIT_KG = "kg"
+    UNIT_TONNE = "tonne"
+    UNIT_BAG = "bag"
+    UNIT_CRATE = "crate"
+    UNIT_LITRE = "litre"
+    UNIT_PIECE = "piece"
+    UNIT_CHOICES = [
+        (UNIT_KG, _("Kilogram (kg)")),
+        (UNIT_TONNE, _("Tonne")),
+        (UNIT_BAG, _("Bag")),
+        (UNIT_CRATE, _("Crate")),
+        (UNIT_LITRE, _("Litre")),
+        (UNIT_PIECE, _("Piece")),
+    ]
+
+    GRADE_A = "A"
+    GRADE_B = "B"
+    GRADE_C = "C"
+    GRADE_MIXED = "mixed"
+    GRADE_CHOICES = [
+        (GRADE_A, _("Grade A")),
+        (GRADE_B, _("Grade B")),
+        (GRADE_C, _("Grade C")),
+        (GRADE_MIXED, _("Mixed grades")),
+    ]
+
     farmer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='products')
     buyer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='purchases')
     name = models.CharField(_("name"), max_length=255)
@@ -13,6 +40,13 @@ class Product(models.Model):
     location = models.CharField(_("location"), max_length=255)
     category = models.CharField(_("category"), max_length=100, blank=True, default='')
     quantity = models.PositiveIntegerField(_("quantity"), default=1)
+    unit = models.CharField(_("unit"), max_length=10, choices=UNIT_CHOICES, default=UNIT_KG)
+    min_order_quantity = models.PositiveIntegerField(_("minimum order quantity"), default=1)
+    grade = models.CharField(_("grade"), max_length=10, choices=GRADE_CHOICES, blank=True, default='')
+    packaging = models.CharField(_("packaging"), max_length=120, blank=True, default='')
+    delivery_terms = models.CharField(_("delivery terms"), max_length=200, blank=True, default='')
+    payment_terms = models.CharField(_("payment terms"), max_length=200, blank=True, default='')
+    available_until = models.DateField(_("available until"), null=True, blank=True)
     sold = models.BooleanField(default=False)
     sold_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -20,6 +54,25 @@ class Product(models.Model):
 
     def __str__(self):
         return self.name
+
+    @classmethod
+    def available(cls):
+        today = timezone.localdate()
+        return cls.objects.filter(sold=False, quantity__gt=0).filter(
+            models.Q(available_until__isnull=True) | models.Q(available_until__gte=today)
+        )
+
+    @property
+    def is_available(self):
+        if self.sold or self.quantity <= 0:
+            return False
+        if self.available_until and self.available_until < timezone.localdate():
+            return False
+        return True
+
+    @property
+    def minimum_order_value(self):
+        return self.price * self.min_order_quantity
 
 
 class Review(models.Model):

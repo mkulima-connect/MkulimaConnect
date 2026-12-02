@@ -1,13 +1,15 @@
-﻿{% extends "base.html" %}
+{% extends "base.html" %}
 {% load i18n %}
 {% block title %}{% trans "Order" %} #{{ order.id }}{% endblock %}
 {% block content %}
 <div class="card">
   <h1>{% trans "Order" %} #{{ order.id }}</h1>
-  <p><strong>{% trans "Product" %}:</strong> {{ order.product.name }}</p>
+  <p><strong>{% trans "Product" %}:</strong> <a href="{% url 'products:product_detail' order.product.pk %}">{{ order.product.name }}</a></p>
   <p><strong>{% trans "Buyer" %}:</strong> {{ order.buyer.username }}</p>
-  <p><strong>{% trans "Farmer" %}:</strong> {{ order.farmer.username }}</p>
-  <p><strong>{% trans "Quantity" %}:</strong> {{ order.quantity }}</p>
+  <p><strong>{% trans "Farmer" %}:</strong> <a href="{% url 'products:supplier_detail' order.farmer.id %}">{{ order.farmer.business_name|default:order.farmer.username }}</a></p>
+  <p><strong>{% trans "Quantity" %}:</strong> {{ order.quantity }} {{ order.product.get_unit_display }}</p>
+  <p><strong>{% trans "Unit price" %}:</strong> {{ order.product.price }} TZS / {{ order.product.get_unit_display }}</p>
+  <p><strong>{% trans "Minimum order" %}:</strong> {{ order.product.min_order_quantity }} {{ order.product.get_unit_display }}</p>
   <p><strong>{% trans "Total" %}:</strong> {{ order.total_price }} TZS</p>
   <p><strong>{% trans "Status" %}:</strong> {{ order.status }}</p>
   <p><strong>{% trans "Reference" %}:</strong> {{ order.external_id }}</p>

@@ -71,7 +71,7 @@ def farmer_dashboard(request):
 @role_required(["buyer"])
 def buyer_dashboard(request):
     orders = Order.objects.filter(buyer=request.user)
-    offers = Product.objects.filter(sold=False).exclude(farmer=request.user).select_related("farmer").order_by("-created_at")
+    offers = Product.available().exclude(farmer=request.user).select_related("farmer").order_by("-created_at")
     recent_orders = orders.select_related("product", "farmer").order_by("-created_at")[:8]
     spend_total = orders.exclude(status=Order.STATUS_CANCELLED).aggregate(total=Sum("total_price"))["total"] or 0
 

@@ -589,8 +589,8 @@ msgstr "Soko la kibiashara la kilimo"
 msgid "MkulimaConnect connects farmers, cooperatives, and buyers for direct wholesale trade, clear pricing, and in-platform negotiation."
 msgstr "MkulimaConnect inaunganisha wakulima, vyama vya ushirika, na wanunuzi kwa biashara ya jumla ya moja kwa moja, bei wazi, na majadiliano ndani ya jukwaa."
 
-msgid "Farmers ? Buyers ? Cooperatives"
-msgstr "Wakulima ? Wanunuzi ? Vyama vya ushirika"
+msgid "Farmers · Buyers · Cooperatives"
+msgstr "Wakulima · Wanunuzi · Vyama vya ushirika"
 
 msgid "Farm produce supplied directly by growers"
 msgstr "Mazao yaliyotolewa moja kwa moja na wakulima"
@@ -921,3 +921,213 @@ msgstr "Imethibitishwa"
 
 msgid "location"
 msgstr "eneo"
+
+msgid "Wholesale marketplace"
+msgstr "Soko la jumla"
+
+msgid "Source fresh produce in bulk directly from verified farmers, cooperatives, and suppliers."
+msgstr "Pata mazao mapya kwa jumla moja kwa moja kutoka kwa wakulima, vyama vya ushirika, na wasambazaji waliothibitishwa."
+
+msgid "Browse offers"
+msgstr "Vinjari matoleo"
+
+msgid "Compare farm offers by price, minimum order, grade, and location."
+msgstr "Linganisha matoleo ya mashamba kwa bei, oda ya chini, daraja, na eneo."
+
+msgid "Post an offer"
+msgstr "Weka toleo"
+
+msgid "Search"
+msgstr "Tafuta"
+
+msgid "Crop, supplier, or keyword"
+msgstr "Zao, msambazaji, au neno muhimu"
+
+msgid "All categories"
+msgstr "Aina zote"
+
+msgid "All locations"
+msgstr "Maeneo yote"
+
+msgid "Unit"
+msgstr "Kipimo"
+
+msgid "All units"
+msgstr "Vipimo vyote"
+
+msgid "Filter offers"
+msgstr "Chuja matoleo"
+
+msgid "Clear filters"
+msgstr "Ondoa vichujio"
+
+msgid "Minimum order"
+msgstr "Oda ya chini"
+
+msgid "Packaging"
+msgstr "Vifungashio"
+
+msgid "No offers match your filters"
+msgstr "Hakuna matoleo yanayolingana na vichujio vyako"
+
+msgid "Try a different crop, location, or unit."
+msgstr "Jaribu zao, eneo, au kipimo kingine."
+
+msgid "Wholesale offer"
+msgstr "Toleo la jumla"
+
+msgid "Unavailable"
+msgstr "Haipatikani"
+
+msgid "Available quantity"
+msgstr "Kiasi kinachopatikana"
+
+msgid "Delivery terms"
+msgstr "Masharti ya uwasilishaji"
+
+msgid "Payment terms"
+msgstr "Masharti ya malipo"
+
+msgid "Available until"
+msgstr "Inapatikana hadi"
+
+msgid "Order quantity"
+msgstr "Kiasi cha oda"
+
+msgid "Sign up to order this offer or negotiate directly with the supplier."
+msgstr "Jisajili ili kuagiza toleo hili au kujadiliana moja kwa moja na msambazaji."
+
+msgid "This offer is not currently available for ordering."
+msgstr "Toleo hili halipatikani kwa kuagiza kwa sasa."
+
+msgid "Supplied by"
+msgstr "Hutolewa na"
+
+msgid "View supplier profile"
+msgstr "Tazama wasifu wa msambazaji"
+
+msgid "Other offers from this supplier"
+msgstr "Matoleo mengine kutoka kwa msambazaji huyu"
+
+msgid "View all offers"
+msgstr "Tazama matoleo yote"
+
+msgid "Supplier profile"
+msgstr "Wasifu wa msambazaji"
+
+msgid "About this supplier"
+msgstr "Kuhusu msambazaji huyu"
+
+msgid "No supplier description has been added yet."
+msgstr "Bado hakuna maelezo ya msambazaji."
+
+msgid "Back to marketplace"
+msgstr "Rudi sokoni"
+
+msgid "This supplier has no active offers right now."
+msgstr "Msambazaji huyu hana matoleo yanayotumika kwa sasa."
+
+msgid "Publish a wholesale offer with a clear unit, minimum order, and delivery terms."
+msgstr "Chapisha toleo la jumla lenye kipimo, oda ya chini, na masharti ya uwasilishaji yaliyo wazi."
+
+msgid "Unit price"
+msgstr "Bei kwa kipimo"
+
+msgid "Kilogram (kg)"
+msgstr "Kilo (kg)"
+
+msgid "Tonne"
+msgstr "Tani"
+
+msgid "Bag"
+msgstr "Gunia"
+
+msgid "Crate"
+msgstr "Kreti"
+
+msgid "Litre"
+msgstr "Lita"
+
+msgid "Piece"
+msgstr "Kipande"
+
+msgid "Grade A"
+msgstr "Daraja A"
+
+msgid "Grade B"
+msgstr "Daraja B"
+
+msgid "Grade C"
+msgstr "Daraja C"
+
+msgid "Mixed grades"
+msgstr "Madaraja mchanganyiko"
+
+msgid "unit"
+msgstr "kipimo"
+
+msgid "minimum order quantity"
+msgstr "kiwango cha chini cha oda"
+
+msgid "grade"
+msgstr "daraja"
+
+msgid "packaging"
+msgstr "vifungashio"
+
+msgid "delivery terms"
+msgstr "masharti ya uwasilishaji"
+
+msgid "payment terms"
+msgstr "masharti ya malipo"
+
+msgid "available until"
+msgstr "inapatikana hadi"
+
+msgid "Price per unit (TZS)"
+msgstr "Bei kwa kipimo (TZS)"
+
+msgid "Minimum order quantity"
+msgstr "Kiwango cha chini cha oda"
+
+msgid "Grade"
+msgstr "Daraja"
+
+msgid "Price charged for one unit of this offer."
+msgstr "Bei inayotozwa kwa kipimo kimoja cha toleo hili."
+
+msgid "The trading unit buyers use when ordering."
+msgstr "Kipimo cha biashara wanunuzi wanachotumia kuweka oda."
+
+msgid "Smallest quantity a buyer can order."
+msgstr "Kiasi kidogo zaidi mnunuzi anaweza kuagiza."
+
+msgid "Example: 50 kg bags, 20 kg crates, or bulk."
+msgstr "Mfano: magunia ya kilo 50, makreti ya kilo 20, au jumla."
+
+msgid "Example: Delivery included within the region."
+msgstr "Mfano: Uwasilishaji unajumuishwa ndani ya mkoa."
+
+msgid "Example: 50% deposit on confirmation."
+msgstr "Mfano: Amana ya 50% baada ya uthibitisho."
+
+msgid "Optional date when this offer expires."
+msgstr "Tarehe ya hiari ambayo toleo hili linaisha."
+
+msgid "Quantity must be at least one unit."
+msgstr "Kiasi lazima kiwe angalau kipimo kimoja."
+
+msgid "Available until cannot be in the past."
+msgstr "Tarehe ya mwisho haiwezi kuwa ya nyuma."
+
+msgid "Minimum order quantity cannot exceed the available quantity."
+msgstr "Kiwango cha chini cha oda hakiwezi kuzidi kiasi kinachopatikana."
+
+msgid "Minimum order quantity for this offer is %(quantity)s %(unit)s."
+msgstr "Kiwango cha chini cha oda kwa toleo hili ni %(quantity)s %(unit)s."
+
+msgid "%(counter)s offers available"
+msgstr "%(counter)s matoleo yanapatikana"
+
+msgid "This offer is not currently available."
+msgstr "Toleo hili halipatikani kwa sasa."
