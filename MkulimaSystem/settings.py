@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "orders.apps.OrdersConfig",
     "chat.apps.ChatConfig",
     "notifications.apps.NotificationsConfig",
+    "dashboards.apps.DashboardsConfig",
 ]
 
 MIDDLEWARE = [
@@ -136,7 +137,7 @@ if not DEBUG:
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-LOGIN_REDIRECT_URL = "products:product_list"
+LOGIN_REDIRECT_URL = "dashboards:home"
 LOGOUT_REDIRECT_URL = "accounts:login"
 LOGIN_URL = "accounts:login"
 AUTH_USER_MODEL = "accounts.User"

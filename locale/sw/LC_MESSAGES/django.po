@@ -687,3 +687,237 @@ msgstr "Uko tayari kufanya biashara?"
 
 msgid "Create your account to list produce or start sourcing from farms."
 msgstr "Fungua akaunti yako ili kuweka mazao au kuanza kutafuta ugavi kutoka mashambani."
+
+msgid "Dashboard"
+msgstr "Dashibodi"
+
+msgid "Admin"
+msgstr "Msimamizi"
+
+msgid "Individual farmer"
+msgstr "Mkulima binafsi"
+
+msgid "Cooperative"
+msgstr "Chama cha ushirika"
+
+msgid "Supplier"
+msgstr "Msambazaji"
+
+msgid "Aggregator"
+msgstr "Mkusanyaji"
+
+msgid "Buyer company"
+msgstr "Kampuni ya mnunuzi"
+
+msgid "business name"
+msgstr "jina la biashara"
+
+msgid "business type"
+msgstr "aina ya biashara"
+
+msgid "region"
+msgstr "mkoa"
+
+msgid "contact person"
+msgstr "mtu wa mawasiliano"
+
+msgid "registration/license number"
+msgstr "namba ya usajili/leseni"
+
+msgid "verification document"
+msgstr "hati ya uthibitisho"
+
+msgid "verified"
+msgstr "imethibitishwa"
+
+msgid "Farm, cooperative, or company name"
+msgstr "Jina la shamba, chama cha ushirika, au kampuni"
+
+msgid "Business type"
+msgstr "Aina ya biashara"
+
+msgid "Contact person"
+msgstr "Mtu wa mawasiliano"
+
+msgid "Registration/license number"
+msgstr "Namba ya usajili/leseni"
+
+msgid "Region"
+msgstr "Mkoa"
+
+msgid "Verification document"
+msgstr "Hati ya uthibitisho"
+
+msgid "Business name"
+msgstr "Jina la biashara"
+
+msgid "Registration/license"
+msgstr "Usajili/leseni"
+
+msgid "Verification pending"
+msgstr "Uthibitisho unasubiri"
+
+msgid "Verified supplier"
+msgstr "Msambazaji aliyethibitishwa"
+
+msgid "Verified buyer"
+msgstr "Mnunuzi aliyethibitishwa"
+
+msgid "Verified users"
+msgstr "Watumiaji waliothibitishwa"
+
+msgid "View document"
+msgstr "Tazama hati"
+
+msgid "Profile updated."
+msgstr "Wasifu umesasishwa."
+
+msgid "Manage your personal details, business information, and farm profile."
+msgstr "Dhibiti taarifa zako binafsi, taarifa za biashara, na wasifu wa shamba."
+
+msgid "Keep your business information current. Upload a registration or license document for verification."
+msgstr "Weka taarifa zako za biashara sawa na za sasa. Pakia hati ya usajili au leseni kwa uthibitisho."
+
+msgid "Create a professional account to list produce, source from farms, and negotiate directly."
+msgstr "Fungua akaunti ya kitaalamu ili kuweka mazao, kupata ugavi kutoka mashambani, na kujadiliana moja kwa moja."
+
+msgid "Farmer, cooperative, and buyer profiles"
+msgstr "Wasifu wa wakulima, vyama vya ushirika, na wanunuzi"
+
+msgid "Direct farm offers and bulk ordering"
+msgstr "Matoleo ya moja kwa moja ya mashamba na oda za jumla"
+
+msgid "Built-in negotiation and notifications"
+msgstr "Majadiliano na arifa zilizojengewa ndani"
+
+msgid "Log in to manage your offers, orders, and negotiations."
+msgstr "Ingia ili kudhibiti matoleo yako, oda, na majadiliano."
+
+msgid "Review farm offers and place orders"
+msgstr "Kagua matoleo ya mashamba na uweke oda"
+
+msgid "Negotiate directly with farmers"
+msgstr "Jadiliana moja kwa moja na wakulima"
+
+msgid "Stay updated with official notifications"
+msgstr "Endelea kufahamu kupitia arifa rasmi"
+
+msgid "Farmer dashboard"
+msgstr "Dashibodi ya mkulima"
+
+msgid "Farmer workspace"
+msgstr "Nafasi ya kazi ya mkulima"
+
+msgid "Manage your offers, orders, and platform updates."
+msgstr "Dhibiti matoleo yako, oda, na masasisho ya jukwaa."
+
+msgid "Active offers"
+msgstr "Matoleo yanayotumika"
+
+msgid "Open orders"
+msgstr "Oda zilizo wazi"
+
+msgid "Completed orders"
+msgstr "Oda zilizokamilika"
+
+msgid "Sales value"
+msgstr "Thamani ya mauzo"
+
+msgid "My offers"
+msgstr "Matoleo yangu"
+
+msgid "available"
+msgstr "zinapatikana"
+
+msgid "You have not posted any produce yet."
+msgstr "Bado hujaweka mazao yoyote."
+
+msgid "Incoming orders"
+msgstr "Oda zinazoingia"
+
+msgid "View all"
+msgstr "Tazama zote"
+
+msgid "No incoming orders yet."
+msgstr "Bado hakuna oda zinazoingia."
+
+msgid "Latest notifications"
+msgstr "Arifa za hivi karibuni"
+
+msgid "Buyer dashboard"
+msgstr "Dashibodi ya mnunuzi"
+
+msgid "Buyer workspace"
+msgstr "Nafasi ya kazi ya mnunuzi"
+
+msgid "Discover farm offers, track orders, and stay informed."
+msgstr "Gundua matoleo ya mashamba, fuatilia oda, na endelea kufahamu."
+
+msgid "Available offers"
+msgstr "Matoleo yanayopatikana"
+
+msgid "Purchase value"
+msgstr "Thamani ya manunuzi"
+
+msgid "Farm offers"
+msgstr "Matoleo ya mashamba"
+
+msgid "Browse all"
+msgstr "Vinjari zote"
+
+msgid "No farm offers are available yet."
+msgstr "Bado hakuna matoleo ya mashamba."
+
+msgid "My orders"
+msgstr "Oda zangu"
+
+msgid "You have not placed any orders yet."
+msgstr "Bado hujaweka oda yoyote."
+
+msgid "Admin dashboard"
+msgstr "Dashibodi ya msimamizi"
+
+msgid "Platform oversight"
+msgstr "Usimamizi wa jukwaa"
+
+msgid "Review marketplace activity, verify businesses, and publish official updates."
+msgstr "Kagua shughuli za soko, thibitisha biashara, na chapisha masasisho rasmi."
+
+msgid "Users"
+msgstr "Watumiaji"
+
+msgid "Pending verifications"
+msgstr "Uthibitisho unaosubiri"
+
+msgid "Offers"
+msgstr "Matoleo"
+
+msgid "Conversations"
+msgstr "Mazungumzo"
+
+msgid "Manage users"
+msgstr "Dhibiti watumiaji"
+
+msgid "Publish notification"
+msgstr "Chapisha arifa"
+
+msgid "Review conversations"
+msgstr "Kagua mazungumzo"
+
+msgid "No pending verifications."
+msgstr "Hakuna uthibitisho unaosubiri."
+
+msgid "Recent orders"
+msgstr "Oda za hivi karibuni"
+
+msgid "No orders yet."
+msgstr "Bado hakuna oda."
+
+msgid "Recent notifications"
+msgstr "Arifa za hivi karibuni"
+
+msgid "Verified"
+msgstr "Imethibitishwa"
+
+msgid "location"
+msgstr "eneo"

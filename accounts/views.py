@@ -1,6 +1,8 @@
-﻿from django.contrib.auth import login
+﻿from django.contrib import messages
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
+from django.utils.translation import gettext as _
 
 from .forms import CustomUserCreationForm, UserUpdateForm
 
@@ -11,7 +13,7 @@ def signup(request):
         if form.is_valid():
             user = form.save()
             login(request, user)
-            return redirect('products:product_list')
+            return redirect('dashboards:home')
     else:
         form = CustomUserCreationForm()
     return render(request, 'accounts/signup.html', {'form': form})
@@ -28,6 +30,7 @@ def profile_update(request):
         form = UserUpdateForm(request.POST, request.FILES, instance=request.user)
         if form.is_valid():
             form.save()
+            messages.success(request, _("Profile updated."))
             return redirect('accounts:profile')
     else:
         form = UserUpdateForm(instance=request.user)

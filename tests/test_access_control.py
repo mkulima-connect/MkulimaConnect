@@ -9,6 +9,10 @@ class ProtectedTabAccessTests(TestCase):
         "subscriptions:subscribe",
         "accounts:profile",
         "products:product_create",
+        "dashboards:home",
+        "dashboards:farmer",
+        "dashboards:buyer",
+        "dashboards:admin",
     ]
 
     def test_anonymous_user_is_redirected_to_login(self):

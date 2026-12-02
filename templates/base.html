@@ -32,17 +32,22 @@
         </form>
         {% if request.resolver_match.url_name == "landing" %}
           {% if user.is_authenticated %}
+            <a href="{% url 'dashboards:home' %}">{% trans "Dashboard" %}</a>
             <form action="{% url 'accounts:logout' %}" method="post" class="logout-form">{% csrf_token %}<button class="btn" type="submit">{% trans "Logout" %}</button></form>
           {% else %}
             <a href="{% url 'accounts:signup' %}">{% trans "Sign Up" %}</a>
           {% endif %}
         {% elif user.is_authenticated %}
+          <a href="{% url 'dashboards:home' %}">{% trans "Dashboard" %}</a>
           <a href="{% url 'notifications:list' %}">{% trans "Notifications" %}</a>
           <a href="{% url 'orders:order_list' %}">{% trans "Orders" %}</a>
-          <a href="{% url 'payments:payment_list' %}">{% trans "Payments" %}</a>
-          <a href="{% url 'subscriptions:subscribe' %}">{% trans "Subscription" %}</a>
+          {% if user.role == "farmer" %}
+            <a href="{% url 'products:product_create' %}">{% trans "Post Product" %}</a>
+          {% else %}
+            <a href="{% url 'products:product_list' %}">{% trans "Marketplace" %}</a>
+          {% endif %}
+          {% if user.is_staff %}<a href="{% url 'dashboards:admin' %}">{% trans "Admin" %}</a>{% endif %}
           <a href="{% url 'accounts:profile' %}">{% trans "Profile" %}</a>
-          <a href="{% url 'products:product_create' %}">{% trans "Post Product" %}</a>
           <form action="{% url 'accounts:logout' %}" method="post" class="logout-form">{% csrf_token %}<button class="btn" type="submit">{% trans "Logout" %}</button></form>
         {% else %}
           <a href="{% url 'accounts:signup' %}">{% trans "Sign Up" %}</a>

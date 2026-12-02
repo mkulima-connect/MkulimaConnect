@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Admin dashboard" %}{% endblock %}
+{% block content %}
+<section class="dashboard-page">
+  <div class="dashboard-banner">
+    <span class="dashboard-kicker">{% trans "Platform oversight" %}</span>
+    <h1>{% trans "Admin dashboard" %}</h1>
+    <p>{% trans "Review marketplace activity, verify businesses, and publish official updates." %}</p>
+  </div>
+
+  <div class="dashboard-content">
+    <div class="dashboard-stat-grid">
+      <div class="dashboard-stat"><span>{% trans "Users" %}</span><strong>{{ stats.users }}</strong></div>
+      <div class="dashboard-stat"><span>{% trans "Verified users" %}</span><strong>{{ stats.verified_users }}</strong></div>
+      <div class="dashboard-stat"><span>{% trans "Pending verifications" %}</span><strong>{{ stats.pending_verifications }}</strong></div>
+      <div class="dashboard-stat"><span>{% trans "Offers" %}</span><strong>{{ stats.offers }}</strong></div>
+      <div class="dashboard-stat"><span>{% trans "Orders" %}</span><strong>{{ stats.orders }}</strong></div>
+      <div class="dashboard-stat"><span>{% trans "Conversations" %}</span><strong>{{ stats.conversations }}</strong></div>
+    </div>
+
+    <div class="dashboard-actions">
+      <a class="btn" href="{% url 'admin:accounts_user_changelist' %}">{% trans "Manage users" %}</a>
+      <a class="btn" href="{% url 'admin:notifications_notification_add' %}">{% trans "Publish notification" %}</a>
+      <a class="btn" href="{% url 'admin:chat_chatroom_changelist' %}">{% trans "Review conversations" %}</a>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="card">
+        <div class="card-heading">
+          <h2>{% trans "Pending verifications" %}</h2>
+          <a class="text-link" href="{% url 'admin:accounts_user_changelist' %}">{% trans "Manage users" %}</a>
+        </div>
+        {% for pending_user in pending_verifications %}
+          <p class="dashboard-list-item">
+            <a href="{% url 'admin:accounts_user_change' pending_user.id %}">{{ pending_user.username }}</a>
+            <span class="muted">{{ pending_user.get_role_display }}{% if pending_user.business_name %} · {{ pending_user.business_name }}{% endif %}</span>
+          </p>
+        {% empty %}
+          <p class="muted">{% trans "No pending verifications." %}</p>
+        {% endfor %}
+      </div>
+
+      <div class="card">
+        <div class="card-heading">
+          <h2>{% trans "Recent orders" %}</h2>
+          <a class="text-link" href="{% url 'admin:orders_order_changelist' %}">{% trans "View all" %}</a>
+        </div>
+        {% for order in recent_orders %}
+          <p class="dashboard-list-item">
+            <a href="{% url 'admin:orders_order_change' order.id %}">#{{ order.id }} · {{ order.product.name }}</a>
+            <span class="muted">{{ order.buyer.username }} → {{ order.farmer.username }} · {{ order.get_status_display }} · {{ order.total_price }} TZS</span>
+          </p>
+        {% empty %}
+          <p class="muted">{% trans "No orders yet." %}</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-heading">
+        <h2>{% trans "Recent notifications" %}</h2>
+        <a class="text-link" href="{% url 'notifications:list' %}">{% trans "View all" %}</a>
+      </div>
+      {% for n in recent_notifications %}
+        <p class="dashboard-list-item"><strong>{{ n.title }}</strong><span class="muted">{{ n.get_audience_display }} · {{ n.created_at|date:"M d, Y" }}</span></p>
+      {% empty %}
+        <p class="muted">{% trans "No notifications yet." %}</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
