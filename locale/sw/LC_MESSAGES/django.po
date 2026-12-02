@@ -582,3 +582,108 @@ msgstr "Hadhira"
 
 msgid "Please provide a message, image, or video."
 msgstr "Tafadhali toa ujumbe, picha, au video."
+
+msgid "Professional agribusiness marketplace"
+msgstr "Soko la kibiashara la kilimo"
+
+msgid "MkulimaConnect connects farmers, cooperatives, and buyers for direct wholesale trade, clear pricing, and in-platform negotiation."
+msgstr "MkulimaConnect inaunganisha wakulima, vyama vya ushirika, na wanunuzi kwa biashara ya jumla ya moja kwa moja, bei wazi, na majadiliano ndani ya jukwaa."
+
+msgid "Farmers ? Buyers ? Cooperatives"
+msgstr "Wakulima ? Wanunuzi ? Vyama vya ushirika"
+
+msgid "Farm produce supplied directly by growers"
+msgstr "Mazao yaliyotolewa moja kwa moja na wakulima"
+
+msgid "Direct from farm"
+msgstr "Moja kwa moja kutoka shambani"
+
+msgid "Clear prices. Direct talks."
+msgstr "Bei wazi. Mazungumzo ya moja kwa moja."
+
+msgid "Built for agricultural trade"
+msgstr "Imejengwa kwa biashara ya kilimo"
+
+msgid "One platform for farmers and buyers"
+msgstr "Jukwaa moja kwa wakulima na wanunuzi"
+
+msgid "For farmers and cooperatives"
+msgstr "Kwa wakulima na vyama vya ushirika"
+
+msgid "Publish your produce, set your price, and receive orders from buyers looking for reliable supply."
+msgstr "Chapisha mazao yako, weka bei yako, na upokee oda kutoka kwa wanunuzi wanaotafuta ugavi wa kuaminika."
+
+msgid "For buyers"
+msgstr "Kwa wanunuzi"
+
+msgid "Review farm offers, compare locations and quantities, and place orders with a few clicks."
+msgstr "Kagua matoleo ya mashamba, linganisha maeneo na kiasi, na weka oda kwa kubofya mara chache."
+
+msgid "For every deal"
+msgstr "Kwa kila muamala"
+
+msgid "Agree on details in the built-in negotiation chat while administrators keep the marketplace orderly."
+msgstr "Kubaliana juu ya maelezo katika gumzo la majadiliano lililojengewa ndani huku wasimamizi wakidumisha utaratibu wa soko."
+
+msgid "How it works"
+msgstr "Inavyofanya kazi"
+
+msgid "From farm offer to agreed order"
+msgstr "Kutoka toleo la shamba hadi oda iliyokubaliwa"
+
+msgid "Create your account"
+msgstr "Fungua akaunti yako"
+
+msgid "Join as a farmer or buyer and complete your profile."
+msgstr "Jiunge kama mkulima au mnunuzi na ukamilishe wasifu wako."
+
+msgid "List or browse produce"
+msgstr "Weka au angalia mazao"
+
+msgid "Farmers post crops and prices. Buyers review available offers."
+msgstr "Wakulima huweka mazao na bei. Wanunuzi huangalia matoleo yaliyopo."
+
+msgid "Place an order"
+msgstr "Weka oda"
+
+msgid "Buyers choose a product and quantity and send the order."
+msgstr "Wanunuzi huchagua bidhaa na kiasi kisha kutuma oda."
+
+msgid "Negotiate directly"
+msgstr "Jadiliana moja kwa moja"
+
+msgid "Farmers and buyers agree on final details inside the platform."
+msgstr "Wakulima na wanunuzi hukubaliana juu ya maelezo ya mwisho ndani ya jukwaa."
+
+msgid "Stay informed"
+msgstr "Endelea kufahamu"
+
+msgid "Official notifications keep both sides updated."
+msgstr "Arifa rasmi huhakikisha pande zote mbili zinafahamu."
+
+msgid "Why MkulimaConnect"
+msgstr "Kwa nini MkulimaConnect"
+
+msgid "A clearer way to trade agricultural produce"
+msgstr "Njia wazi zaidi ya kufanya biashara ya mazao"
+
+msgid "Designed for wholesale relationships: transparent pricing, direct communication, and one place to manage offers and updates."
+msgstr "Imeundwa kwa uhusiano wa jumla: bei wazi, mawasiliano ya moja kwa moja, na mahali pamoja pa kudhibiti matoleo na masasisho."
+
+msgid "Direct farmer-to-buyer offers"
+msgstr "Matoleo ya moja kwa moja kutoka kwa mkulima hadi mnunuzi"
+
+msgid "Product photos, location, and quantity"
+msgstr "Picha za bidhaa, eneo, na kiasi"
+
+msgid "Built-in negotiation messages"
+msgstr "Ujumbe wa majadiliano uliojengewa ndani"
+
+msgid "Administrator-managed notifications"
+msgstr "Arifa zinazosimamiwa na wasimamizi"
+
+msgid "Ready to trade?"
+msgstr "Uko tayari kufanya biashara?"
+
+msgid "Create your account to list produce or start sourcing from farms."
+msgstr "Fungua akaunti yako ili kuweka mazao au kuanza kutafuta ugavi kutoka mashambani."

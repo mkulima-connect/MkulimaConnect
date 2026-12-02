@@ -30,7 +30,13 @@
             {% endfor %}
           </select>
         </form>
-        {% if user.is_authenticated %}
+        {% if request.resolver_match.url_name == "landing" %}
+          {% if user.is_authenticated %}
+            <form action="{% url 'accounts:logout' %}" method="post" class="logout-form">{% csrf_token %}<button class="btn" type="submit">{% trans "Logout" %}</button></form>
+          {% else %}
+            <a href="{% url 'accounts:signup' %}">{% trans "Sign Up" %}</a>
+          {% endif %}
+        {% elif user.is_authenticated %}
           <a href="{% url 'notifications:list' %}">{% trans "Notifications" %}</a>
           <a href="{% url 'orders:order_list' %}">{% trans "Orders" %}</a>
           <a href="{% url 'payments:payment_list' %}">{% trans "Payments" %}</a>

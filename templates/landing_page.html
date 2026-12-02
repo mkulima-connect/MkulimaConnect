@@ -2,17 +2,104 @@
 {% load i18n static %}
 {% block title %}{% trans "Welcome to MkulimaConnect" %}{% endblock %}
 {% block content %}
-<section class="landing-page">
-  <div class="landing-card">
-    <img src="{% static 'images/home-template.png' %}" alt="Welcome to MkulimaConnect" class="landing-image">
-    <div class="landing-actions">
-      <div>
-        <span class="dashboard-kicker">{% trans "Welcome" %}</span>
+<section class="b2b-landing">
+  <div class="b2b-shell">
+    <header class="b2b-hero">
+      <div class="b2b-hero-copy">
+        <span class="b2b-eyebrow">{% trans "Professional agribusiness marketplace" %}</span>
         <h1>{% trans "Fresh produce, straight from the farm." %}</h1>
-        <p>{% trans "Join MkulimaConnect to buy and sell directly with farmers near you." %}</p>
+        <p>{% trans "MkulimaConnect connects farmers, cooperatives, and buyers for direct wholesale trade, clear pricing, and in-platform negotiation." %}</p>
+        <div class="b2b-hero-actions">
+          <a class="btn btn-large" href="{% url 'accounts:signup' %}">{% trans "Sign Up" %}</a>
+          <span class="b2b-trust">{% trans "Farmers · Buyers · Cooperatives" %}</span>
+        </div>
       </div>
-      <a class="btn" href="{% url 'accounts:signup' %}">{% trans "Sign Up" %}</a>
-    </div>
+      <div class="b2b-hero-visual">
+        <img src="{% static 'images/home-template.png' %}" alt="{% trans 'Farm produce supplied directly by growers' %}">
+        <div class="b2b-visual-caption">
+          <span>{% trans "Direct from farm" %}</span>
+          <strong>{% trans "Clear prices. Direct talks." %}</strong>
+        </div>
+      </div>
+    </header>
+
+    <section class="b2b-section">
+      <div class="b2b-section-heading">
+        <span class="b2b-kicker">{% trans "Built for agricultural trade" %}</span>
+        <h2>{% trans "One platform for farmers and buyers" %}</h2>
+      </div>
+      <div class="b2b-grid">
+        <article class="b2b-card">
+          <span class="b2b-card-icon">01</span>
+          <h3>{% trans "For farmers and cooperatives" %}</h3>
+          <p>{% trans "Publish your produce, set your price, and receive orders from buyers looking for reliable supply." %}</p>
+        </article>
+        <article class="b2b-card">
+          <span class="b2b-card-icon">02</span>
+          <h3>{% trans "For buyers" %}</h3>
+          <p>{% trans "Review farm offers, compare locations and quantities, and place orders with a few clicks." %}</p>
+        </article>
+        <article class="b2b-card">
+          <span class="b2b-card-icon">03</span>
+          <h3>{% trans "For every deal" %}</h3>
+          <p>{% trans "Agree on details in the built-in negotiation chat while administrators keep the marketplace orderly." %}</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="b2b-section b2b-steps">
+      <div class="b2b-section-heading">
+        <span class="b2b-kicker">{% trans "How it works" %}</span>
+        <h2>{% trans "From farm offer to agreed order" %}</h2>
+      </div>
+      <ol class="b2b-steps-grid">
+        <li>
+          <span class="b2b-step-number">1</span>
+          <h3>{% trans "Create your account" %}</h3>
+          <p>{% trans "Join as a farmer or buyer and complete your profile." %}</p>
+        </li>
+        <li>
+          <span class="b2b-step-number">2</span>
+          <h3>{% trans "List or browse produce" %}</h3>
+          <p>{% trans "Farmers post crops and prices. Buyers review available offers." %}</p>
+        </li>
+        <li>
+          <span class="b2b-step-number">3</span>
+          <h3>{% trans "Place an order" %}</h3>
+          <p>{% trans "Buyers choose a product and quantity and send the order." %}</p>
+        </li>
+        <li>
+          <span class="b2b-step-number">4</span>
+          <h3>{% trans "Negotiate directly" %}</h3>
+          <p>{% trans "Farmers and buyers agree on final details inside the platform." %}</p>
+        </li>
+        <li>
+          <span class="b2b-step-number">5</span>
+          <h3>{% trans "Stay informed" %}</h3>
+          <p>{% trans "Official notifications keep both sides updated." %}</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="b2b-section b2b-features">
+      <div class="b2b-feature-panel">
+        <span class="b2b-kicker">{% trans "Why MkulimaConnect" %}</span>
+        <h2>{% trans "A clearer way to trade agricultural produce" %}</h2>
+        <p>{% trans "Designed for wholesale relationships: transparent pricing, direct communication, and one place to manage offers and updates." %}</p>
+        <ul class="b2b-checks">
+          <li>{% trans "Direct farmer-to-buyer offers" %}</li>
+          <li>{% trans "Product photos, location, and quantity" %}</li>
+          <li>{% trans "Built-in negotiation messages" %}</li>
+          <li>{% trans "Administrator-managed notifications" %}</li>
+        </ul>
+      </div>
+      <div class="b2b-cta-card">
+        <span class="b2b-kicker">{% trans "Ready to trade?" %}</span>
+        <h2>{% trans "Join MkulimaConnect" %}</h2>
+        <p>{% trans "Create your account to list produce or start sourcing from farms." %}</p>
+        <a class="btn btn-large" href="{% url 'accounts:signup' %}">{% trans "Sign Up" %}</a>
+      </div>
+    </section>
   </div>
 </section>
 {% endblock %}
