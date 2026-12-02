@@ -1131,3 +1131,9 @@ msgstr "%(counter)s matoleo yanapatikana"
 
 msgid "This offer is not currently available."
 msgstr "Toleo hili halipatikani kwa sasa."
+
+msgid "No wholesale offers yet"
+msgstr "Bado hakuna matoleo ya jumla"
+
+msgid "New farm offers will appear here as soon as suppliers publish them."
+msgstr "Matoleo mapya ya mashamba yataonekana hapa wasambazaji wanapoyachapisha."
