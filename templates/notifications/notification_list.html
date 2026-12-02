@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Notifications" %}{% endblock %}
+{% block content %}
+<section class="dashboard-page notifications-page">
+  <div class="dashboard-banner">
+    <span class="dashboard-kicker">{% trans "Updates" %}</span>
+    <h1>{% trans "Notifications" %}</h1>
+    <p>{% trans "Announcements and updates from MkulimaConnect." %}</p>
+  </div>
+
+  <div class="dashboard-content">
+    {% if is_admin %}
+    <div class="card">
+      <h2>{% trans "Post notification" %}</h2>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn" type="submit">{% trans "Publish" %}</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <div class="notification-list">
+      {% for n in notifications %}
+      <article class="card notification-card">
+        <div class="notification-meta">
+          <span class="notification-audience">{{ n.get_audience_display }}</span>
+          <span class="muted">{{ n.created_at|date:"M d, Y H:i" }}</span>
+        </div>
+        <h2>{{ n.title }}</h2>
+        {% if n.message %}<p>{{ n.message|linebreaksbr }}</p>{% endif %}
+        {% if n.image %}
+          <img src="{{ n.image.url }}" alt="{{ n.title }}" class="notification-media">
+        {% endif %}
+        {% if n.video %}
+          <video controls class="notification-media">
+            <source src="{{ n.video.url }}">
+            {% trans "Your browser does not support the video tag." %}
+          </video>
+        {% endif %}
+      </article>
+      {% empty %}
+      <div class="card"><p class="muted">{% trans "No notifications yet." %}</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

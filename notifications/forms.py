@@ -1,0 +1,26 @@
+from django import forms
+from django.utils.translation import gettext_lazy as _
+
+from .models import Notification
+
+
+class NotificationForm(forms.ModelForm):
+    class Meta:
+        model = Notification
+        fields = ["title", "message", "image", "video", "audience"]
+        labels = {
+            "title": _("Title"),
+            "message": _("Message"),
+            "image": _("Image"),
+            "video": _("Video"),
+            "audience": _("Audience"),
+        }
+        widgets = {
+            "message": forms.Textarea(attrs={"rows": 4}),
+        }
+
+    def clean(self):
+        cleaned = super().clean()
+        if not cleaned.get("message") and not cleaned.get("image") and not cleaned.get("video"):
+            raise forms.ValidationError(_("Please provide a message, image, or video."))
+        return cleaned

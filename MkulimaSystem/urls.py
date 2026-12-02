@@ -15,6 +15,7 @@ urlpatterns = [
     path("payments/", include("payments.urls")),
     path("chat/", include("chat.urls")),
     path("subscriptions/", include("subscriptions.urls")),
+    path("notifications/", include("notifications.urls")),
     path("", product_views.landing, name="landing"),
 ]
 

@@ -1,0 +1,44 @@
+from django.conf import settings
+from django.db import models
+from django.utils.translation import gettext_lazy as _
+
+
+class Notification(models.Model):
+    AUDIENCE_ALL = "all"
+    AUDIENCE_FARMERS = "farmers"
+    AUDIENCE_BUYERS = "buyers"
+    AUDIENCE_CHOICES = [
+        (AUDIENCE_ALL, _("All users")),
+        (AUDIENCE_FARMERS, _("Farmers")),
+        (AUDIENCE_BUYERS, _("Buyers")),
+    ]
+
+    title = models.CharField(_("title"), max_length=200)
+    message = models.TextField(_("message"))
+    image = models.ImageField(_("image"), upload_to="notifications/images/", blank=True, null=True)
+    video = models.FileField(_("video"), upload_to="notifications/videos/", blank=True, null=True)
+    audience = models.CharField(_("audience"), max_length=20, choices=AUDIENCE_CHOICES, default=AUDIENCE_ALL)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="created_notifications",
+        verbose_name=_("created by"),
+    )
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = _("notification")
+        verbose_name_plural = _("notifications")
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def is_video(self):
+        if not self.video:
+            return False
+        name = (self.video.name or "").lower()
+        return name.endswith((".mp4", ".webm", ".ogg", ".mov", ".m4v"))

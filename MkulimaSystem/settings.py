@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "subscriptions.apps.SubscriptionsConfig",
     "orders.apps.OrdersConfig",
     "chat.apps.ChatConfig",
+    "notifications.apps.NotificationsConfig",
 ]
 
 MIDDLEWARE = [

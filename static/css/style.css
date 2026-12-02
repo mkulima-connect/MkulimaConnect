@@ -409,6 +409,42 @@ form p { margin-bottom: .8rem; }
   background-image: linear-gradient(135deg, rgba(14, 48, 24, .88), rgba(14, 48, 24, .44)), url("../images/post-product-background.png");
 }
 
+.notifications-page {
+  background-image: linear-gradient(135deg, rgba(20, 58, 44, .88), rgba(20, 58, 44, .44)), url("../images/profile-background.png");
+}
+
+.notification-list { display: grid; gap: 1rem; }
+
+.notification-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: .5rem;
+}
+
+.notification-audience {
+  display: inline-block;
+  padding: .2rem .6rem;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 700;
+  background: #e8f5e9;
+  color: var(--green-dark);
+}
+
+.notification-card h2 { margin-bottom: .5rem; }
+
+.notification-media {
+  display: block;
+  width: 100%;
+  max-height: 480px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-top: .75rem;
+  background: #000;
+}
+
 .dashboard-banner {
   width: min(960px, 100%);
   margin: 0 auto 1.5rem;

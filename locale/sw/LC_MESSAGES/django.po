@@ -507,3 +507,78 @@ msgstr "Mpango"
 
 msgid "active"
 msgstr "Inatumika"
+
+msgid "Notifications"
+msgstr "Arifa"
+
+msgid "Updates"
+msgstr "Masasisho"
+
+msgid "Announcements and updates from MkulimaConnect."
+msgstr "Matangazo na masasisho kutoka MkulimaConnect."
+
+msgid "Post notification"
+msgstr "Tuma arifa"
+
+msgid "Publish"
+msgstr "Chapisha"
+
+msgid "Your browser does not support the video tag."
+msgstr "Kivinjari chako hakiungi mkono lebo ya video."
+
+msgid "No notifications yet."
+msgstr "Bado hakuna arifa."
+
+msgid "You do not have permission to post notifications."
+msgstr "Huna ruhusa ya kutuma arifa."
+
+msgid "Notification posted."
+msgstr "Arifa imetumwa."
+
+msgid "All users"
+msgstr "Watumiaji wote"
+
+msgid "Buyers"
+msgstr "Wanunuzi"
+
+msgid "title"
+msgstr "Kichwa"
+
+msgid "message"
+msgstr "Ujumbe"
+
+msgid "video"
+msgstr "Video"
+
+msgid "audience"
+msgstr "Hadhira"
+
+msgid "created by"
+msgstr "Imetengenezwa na"
+
+msgid "created at"
+msgstr "Imetengenezwa tarehe"
+
+msgid "notification"
+msgstr "Arifa"
+
+msgid "notifications"
+msgstr "Arifa"
+
+msgid "Title"
+msgstr "Kichwa"
+
+msgid "Message"
+msgstr "Ujumbe"
+
+msgid "Image"
+msgstr "Picha"
+
+msgid "Video"
+msgstr "Video"
+
+msgid "Audience"
+msgstr "Hadhira"
+
+msgid "Please provide a message, image, or video."
+msgstr "Tafadhali toa ujumbe, picha, au video."
