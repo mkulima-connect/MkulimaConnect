@@ -47,6 +47,36 @@ class ChatTests(ModelTestMixin):
         res = self.client.get(reverse("chat:room", args=[room.id]))
         self.assertEqual(res.status_code, 403)
 
+    def test_non_participant_cannot_message_or_offer(self):
+        room = self._room()
+        self.client.force_login(self.other)
+        message_res = self.client.post(
+            reverse("chat:send_message", args=[room.id]), {"message": "Intruder"}
+        )
+        offer_res = self.client.post(
+            reverse("chat:create_offer", args=[room.id]),
+            {"unit_price": "700.00", "quantity": 10},
+        )
+        self.assertEqual(message_res.status_code, 403)
+        self.assertEqual(offer_res.status_code, 403)
+        self.assertEqual(Message.objects.count(), 0)
+        self.assertEqual(NegotiationOffer.objects.count(), 0)
+
+    def test_staff_cannot_send_messages_or_offers(self):
+        room = self._room()
+        self.client.force_login(self.staff)
+        message_res = self.client.post(
+            reverse("chat:send_message", args=[room.id]), {"message": "Oversight message"}
+        )
+        offer_res = self.client.post(
+            reverse("chat:create_offer", args=[room.id]),
+            {"unit_price": "700.00", "quantity": 10},
+        )
+        self.assertEqual(message_res.status_code, 403)
+        self.assertEqual(offer_res.status_code, 403)
+        self.assertEqual(Message.objects.count(), 0)
+        self.assertEqual(NegotiationOffer.objects.count(), 0)
+
     def test_staff_can_open_oversight_view(self):
         room = self._room()
         self.client.force_login(self.staff)
