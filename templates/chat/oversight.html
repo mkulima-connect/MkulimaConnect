@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Negotiation oversight" %}{% endblock %}
+{% block content %}
+<div class="card-heading page-heading">
+  <div>
+    <span class="dashboard-kicker">{% trans "Super admin oversight" %}</span>
+    <h1>{% trans "Negotiation oversight" %}</h1>
+    <p class="muted">{% trans "Monitor marketplace conversations, offers, and agreed terms. Oversight is read-only for messages and offers." %}</p>
+  </div>
+  <a class="btn" href="{% url 'dashboards:admin' %}">{% trans "Admin dashboard" %}</a>
+</div>
+
+<div class="oversight-stats">
+  <div class="card stat-card"><span class="muted">{% trans "Total negotiations" %}</span><strong>{{ total_rooms }}</strong></div>
+  {% for label, count in status_stats %}
+    <div class="card stat-card"><span class="muted">{{ label }}</span><strong>{{ count }}</strong></div>
+  {% endfor %}
+</div>
+
+<form method="get" class="filter-bar compact-filter">
+  <label>{% trans "Search" %}
+    <input type="search" name="q" value="{{ query }}" placeholder="{% trans 'Product or business' %}">
+  </label>
+  <label>{% trans "Status" %}
+    <select name="status">
+      <option value="">{% trans "All statuses" %}</option>
+      {% for value, label in status_choices %}
+        <option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button class="btn-primary" type="submit">{% trans "Filter" %}</button>
+</form>
+
+{% if rooms %}
+<div class="negotiation-list">
+  {% for room in rooms %}
+    <article class="card negotiation-row">
+      <div>
+        <h2><a href="{% url 'chat:room' room.pk %}">{{ room.product.name|default:room.name }}</a></h2>
+        <p class="muted">
+          {% trans "Buyer" %}: {{ room.buyer.business_name|default:room.buyer.username }}
+          &middot;
+          {% trans "Supplier" %}: {{ room.farmer.business_name|default:room.farmer.username }}
+          &middot; {{ room.updated_at|date:"M d, H:i" }}
+        </p>
+        {% if room.last_message %}<p class="muted">{{ room.last_message|truncatechars:100 }}</p>{% endif %}
+        {% if room.admin_note %}<p class="oversight-note">{{ room.admin_note|truncatechars:140 }}</p>{% endif %}
+      </div>
+      <div class="negotiation-row-meta">
+        <span class="status-badge {{ room.status }}">{{ room.get_status_display }}</span>
+        {% if room.has_agreed_terms %}
+          <span class="offer-price">{{ room.agreed_total }} TZS</span>
+        {% endif %}
+        <span class="muted">{{ room.offer_count }} {% trans "offers" %} &middot; {{ room.message_count }} {% trans "messages" %}</span>
+        <a class="btn" href="{% url 'chat:room' room.pk %}">{% trans "Review" %}</a>
+      </div>
+    </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty-state">
+  <h2>{% trans "No negotiations found" %}</h2>
+  <p class="muted">{% trans "Negotiations will appear here as buyers and suppliers start talking." %}</p>
+</div>
+{% endif %}
+{% endblock %}

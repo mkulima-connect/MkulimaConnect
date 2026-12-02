@@ -3,8 +3,10 @@
 from asgiref.sync import async_to_sync
 from channels.generic.websocket import WebsocketConsumer
 from django.contrib.auth.models import AnonymousUser
+from django.core.exceptions import PermissionDenied
 
-from .models import ChatRoom, Message
+from . import services
+from .models import ChatRoom
 
 
 class ChatConsumer(WebsocketConsumer):
@@ -13,9 +15,20 @@ class ChatConsumer(WebsocketConsumer):
         if isinstance(user, AnonymousUser) or not user.is_authenticated:
             self.close()
             return
+
         self.room_name = self.scope["url_route"]["kwargs"]["room_name"]
+        try:
+            room = ChatRoom.objects.select_related("buyer", "farmer").get(name=self.room_name)
+        except ChatRoom.DoesNotExist:
+            self.close()
+            return
+
+        if not room.can_access(user):
+            self.close()
+            return
+
+        self.room_id = room.pk
         self.room_group_name = f"chat_{self.room_name}"
-        ChatRoom.objects.get_or_create(name=self.room_name)
         async_to_sync(self.channel_layer.group_add)(self.room_group_name, self.channel_name)
         self.accept()
 
@@ -31,24 +44,33 @@ class ChatConsumer(WebsocketConsumer):
             data = json.loads(text_data)
         except json.JSONDecodeError:
             return
-        message_content = (data.get("message") or "").strip()
-        if not message_content:
+        content = (data.get("message") or "").strip()
+        if not content:
             return
-        chat_room, _ = ChatRoom.objects.get_or_create(name=self.room_name)
-        new_message = Message.objects.create(chat_room=chat_room, sender=user, content=message_content[:2000])
+
+        try:
+            room = ChatRoom.objects.get(pk=self.room_id)
+            message = services.send_message(room, user, content)
+        except (ChatRoom.DoesNotExist, services.NegotiationError, PermissionDenied):
+            return
+
         async_to_sync(self.channel_layer.group_send)(
             self.room_group_name,
             {
                 "type": "chat_message",
-                "message": new_message.content,
-                "sender": user.username,
-                "timestamp": new_message.timestamp.strftime("%H:%M"),
+                "message": message.content,
+                "sender": message.sender.username,
+                "timestamp": message.timestamp.strftime("%H:%M"),
             },
         )
 
     def chat_message(self, event):
-        self.send(text_data=json.dumps({
-            "message": event["message"],
-            "sender": event["sender"],
-            "timestamp": event["timestamp"],
-        }))
+        self.send(
+            text_data=json.dumps(
+                {
+                    "message": event["message"],
+                    "sender": event["sender"],
+                    "timestamp": event["timestamp"],
+                }
+            )
+        )

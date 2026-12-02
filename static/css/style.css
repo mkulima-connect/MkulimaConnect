@@ -1116,3 +1116,220 @@ form p { margin-bottom: .8rem; }
   .offer-title-row { align-items: flex-start; flex-direction: column; }
   .supplier-heading { align-items: flex-start; }
 }
+
+/* Negotiations */
+.page-heading {
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.page-heading h1 { margin: .25rem 0 .35rem; }
+.page-heading p { margin: 0; max-width: 720px; }
+
+.negotiation-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.negotiation-header h1 { margin: .25rem 0 .35rem; }
+.negotiation-header h1 a { color: var(--green-dark); text-decoration: none; }
+.negotiation-header h1 a:hover { text-decoration: underline; }
+.negotiation-header p { margin: 0; }
+
+.negotiation-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6rem;
+}
+
+.negotiation-actions form { margin: 0; }
+
+.oversight-banner {
+  border-left: 4px solid var(--green-light);
+  background: #f3f8f3;
+}
+
+.oversight-banner p { margin: .35rem 0 0; }
+
+.negotiation-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.negotiation-side { position: sticky; top: 1rem; }
+.negotiation-side h2 { margin-top: 0; }
+.negotiation-side h3 { margin-bottom: .4rem; }
+
+.chat-log {
+  height: 340px;
+  overflow-y: auto;
+  padding: .9rem;
+  border: 1px solid #e3ece3;
+  border-radius: 10px;
+  background: #f9fcf9;
+}
+
+.chat-line {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  margin: 0 0 .7rem;
+  padding: .55rem .75rem;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
+}
+
+.chat-line.mine {
+  background: #e8f4e8;
+  margin-left: 2.5rem;
+}
+
+.chat-meta {
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 700;
+}
+
+.chat-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.chat-form {
+  display: flex;
+  gap: .6rem;
+  margin-top: .8rem;
+}
+
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  padding: .65rem .8rem;
+  border: 1px solid #d8e2d8;
+  border-radius: 9px;
+}
+
+.stacked-form p { margin-bottom: .7rem; }
+.stacked-form label { display: block; margin-bottom: .25rem; font-weight: 600; }
+.stacked-form input,
+.stacked-form textarea { width: 100%; }
+
+.agreed-terms {
+  margin: .8rem 0;
+  padding: .85rem;
+  border-radius: 10px;
+  background: #eaf5ea;
+  border: 1px solid #cfe5cf;
+}
+
+.agreed-terms h3 { margin-top: 0; }
+.agreed-terms p { margin: .25rem 0; }
+
+.negotiation-list {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+}
+
+.negotiation-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.negotiation-row h2 { margin: 0 0 .3rem; font-size: 1.2rem; }
+.negotiation-row h2 a { color: var(--green-dark); text-decoration: none; }
+.negotiation-row h2 a:hover { text-decoration: underline; }
+.negotiation-row p { margin: .2rem 0; }
+
+.negotiation-row-meta {
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: .35rem;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.negotiation-row-meta .status-badge { margin-top: 0; }
+
+.offer-history { display: flex; flex-direction: column; gap: .65rem; }
+
+.offer-history-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .8rem;
+  border: 1px solid #e7efe7;
+  border-radius: 10px;
+  background: #fbfdfb;
+}
+
+.offer-history-item p { margin: .2rem 0; }
+
+.offer-history-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem;
+  flex-shrink: 0;
+}
+
+.offer-history-actions .status-badge { margin-top: 0; }
+.offer-history-actions form { margin: 0; }
+
+.oversight-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: .65rem;
+  margin-bottom: 1rem;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+  padding: .8rem 1rem;
+}
+
+.stat-card strong { font-size: 1.5rem; color: var(--green-dark); }
+
+.oversight-note {
+  padding: .4rem .6rem;
+  border-left: 3px solid var(--green-light);
+  background: #f3f8f3;
+  font-size: .9rem;
+}
+
+.compact-filter {
+  grid-template-columns: minmax(200px, 2fr) minmax(150px, 1fr) auto;
+  margin-bottom: 1rem;
+}
+
+.status-badge.open { background: #e3f0ff; color: #1d4f91; }
+.status-badge.accepted { background: #dff3df; color: var(--green-dark); }
+.status-badge.declined { background: #fde4e4; color: #8a1f1f; }
+.status-badge.withdrawn { background: #eee; color: #555; }
+.status-badge.closed { background: #e6e6e6; color: #333; }
+.status-badge.paid { background: #dff3df; color: var(--green-dark); }
+.status-badge.completed { background: #dff3df; color: var(--green-dark); }
+.status-badge.cancelled { background: #fde4e4; color: #8a1f1f; }
+
+@media (max-width: 900px) {
+  .negotiation-layout { grid-template-columns: 1fr; }
+  .negotiation-side { position: static; }
+}
+
+@media (max-width: 640px) {
+  .negotiation-row,
+  .offer-history-item,
+  .negotiation-header { flex-direction: column; }
+  .negotiation-row-meta { align-items: flex-start; text-align: left; }
+  .chat-line.mine { margin-left: 0; }
+}

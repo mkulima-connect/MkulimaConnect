@@ -1137,3 +1137,273 @@ msgstr "Bado hakuna matoleo ya jumla"
 
 msgid "New farm offers will appear here as soon as suppliers publish them."
 msgstr "Matoleo mapya ya mashamba yataonekana hapa wasambazaji wanapoyachapisha."
+
+msgid "Open"
+msgstr "Wazi"
+
+msgid "Accepted"
+msgstr "Imekubaliwa"
+
+msgid "Declined"
+msgstr "Imekataliwa"
+
+msgid "Closed"
+msgstr "Imefungwa"
+
+msgid "product"
+msgstr "bidhaa"
+
+msgid "buyer"
+msgstr "mnunuzi"
+
+msgid "farmer"
+msgstr "mkulima"
+
+msgid "agreed unit price"
+msgstr "bei ya kitengo iliyokubaliwa"
+
+msgid "agreed quantity"
+msgstr "kiasi kilichokubaliwa"
+
+msgid "order"
+msgstr "oda"
+
+msgid "admin note"
+msgstr "maelezo ya msimamizi"
+
+msgid "negotiation"
+msgstr "majadiliano"
+
+msgid "negotiations"
+msgstr "majadiliano"
+
+msgid "Withdrawn"
+msgstr "Imeondolewa"
+
+msgid "proposed by"
+msgstr "imependekezwa na"
+
+msgid "unit price"
+msgstr "bei ya kitengo"
+
+msgid "note"
+msgstr "maelezo"
+
+msgid "negotiation offer"
+msgstr "pendekezo la majadiliano"
+
+msgid "negotiation offers"
+msgstr "mapendekezo ya majadiliano"
+
+msgid "sender"
+msgstr "mtumaji"
+
+msgid "content"
+msgstr "maudhui"
+
+msgid "Your unit price (TZS)"
+msgstr "Bei yako ya kitengo (TZS)"
+
+msgid "Message to the other party"
+msgstr "Ujumbe kwa upande mwingine"
+
+msgid "Propose the price you are willing to trade at."
+msgstr "Pendekeza bei unayoweza kufanyia biashara."
+
+msgid "Must meet the offer's minimum order quantity."
+msgstr "Lazima ikidhi oda ya chini ya toleo."
+
+msgid "Optional note explaining your offer."
+msgstr "Maelezo ya hiari kuelezea pendekezo lako."
+
+msgid "Internal oversight note"
+msgstr "Maelezo ya ndani ya usimamizi"
+
+msgid "Staff accounts cannot start negotiations."
+msgstr "Akaunti za wafanyakazi haziwezi kuanzisha majadiliano."
+
+msgid "You cannot negotiate on your own offer."
+msgstr "Huwezi kujadiliana kuhusu toleo lako mwenyewe."
+
+msgid "This negotiation is not linked to an offer."
+msgstr "Majadiliano haya hayahusiani na toleo."
+
+msgid "Enter a valid unit price."
+msgstr "Weka bei sahihi ya kitengo."
+
+msgid "Unit price must be greater than zero."
+msgstr "Bei ya kitengo lazima iwe kubwa kuliko sifuri."
+
+msgid "Enter a valid quantity."
+msgstr "Weka kiasi sahihi."
+
+msgid "Quantity must be at least one."
+msgstr "Kiasi lazima kiwe kimoja au zaidi."
+
+msgid "The minimum order quantity for this offer is %(quantity)s %(unit)s."
+msgstr "Oda ya chini ya toleo hili ni %(quantity)s %(unit)s."
+
+msgid "The requested quantity exceeds the available stock."
+msgstr "Kiasi kilichoombwa kinazidi stock iliyopo."
+
+msgid "This negotiation is no longer open for new offers."
+msgstr "Majadiliano haya hayakubali mapendekezo mapya."
+
+msgid "You cannot accept your own offer."
+msgstr "Huwezi kukubali pendekezo lako mwenyewe."
+
+msgid "This negotiation is no longer open."
+msgstr "Majadiliano haya hayafunguliwi tena."
+
+msgid "This offer is no longer pending."
+msgstr "Pendekezo hili halisubiri tena."
+
+msgid "This negotiation is already closed."
+msgstr "Majadiliano haya tayari yamefungwa."
+
+msgid "This negotiation is closed."
+msgstr "Majadiliano haya yamefungwa."
+
+msgid "Enter a message before sending."
+msgstr "Weka ujumbe kabla ya kutuma."
+
+msgid "You do not have permission to access this page."
+msgstr "Huna ruhusa ya kufikia ukurasa huu."
+
+msgid "You do not have access to this negotiation."
+msgstr "Huna ruhusa ya kufikia majadiliano haya."
+
+msgid "Offer sent."
+msgstr "Pendekezo limetumwa."
+
+msgid "Offer accepted. Order #%(order_id)s has been created."
+msgstr "Pendekezo limekubaliwa. Oda #%(order_id)s imeundwa."
+
+msgid "Offer withdrawn."
+msgstr "Pendekezo limeondolewa."
+
+msgid "Offer declined."
+msgstr "Pendekezo limekataliwa."
+
+msgid "Negotiation closed."
+msgstr "Majadiliano yamefungwa."
+
+msgid "Oversight note saved."
+msgstr "Maelezo ya usimamizi yamehifadhiwa."
+
+msgid "Negotiations"
+msgstr "Majadiliano"
+
+msgid "In-platform negotiation"
+msgstr "Majadiliano ndani ya jukwaa"
+
+msgid "Discuss terms, agree on a price, and convert agreements into orders."
+msgstr "Jadili masharti, kubaliana bei, na kubadilisha makubaliano kuwa oda."
+
+msgid "offers"
+msgstr "mapendekezo"
+
+msgid "messages"
+msgstr "jumbe"
+
+msgid "No negotiations yet"
+msgstr "Bado hakuna majadiliano"
+
+msgid "Open a wholesale offer and choose Negotiate to start a conversation with the supplier."
+msgstr "Fungua toleo la jumla na uchague Jadiliana kuanza mazungumzo na msambazaji."
+
+msgid "Browse marketplace"
+msgstr "Vinjari soko"
+
+msgid "Negotiation oversight"
+msgstr "Usimamizi wa majadiliano"
+
+msgid "Super admin oversight"
+msgstr "Usimamizi wa msimamizi mkuu"
+
+msgid "Monitor marketplace conversations, offers, and agreed terms. Oversight is read-only for messages and offers."
+msgstr "Fuatilia mazungumzo ya soko, mapendekezo, na masharti yaliyokubaliwa. Usimamizi ni wa kusoma pekee kwa jumbe na mapendekezo."
+
+msgid "Total negotiations"
+msgstr "Jumla ya majadiliano"
+
+msgid "Product or business"
+msgstr "Bidhaa au biashara"
+
+msgid "All statuses"
+msgstr "Hali zote"
+
+msgid "Filter"
+msgstr "Chuja"
+
+msgid "Review"
+msgstr "Pitia"
+
+msgid "No negotiations found"
+msgstr "Hakuna majadiliano yaliyopatikana"
+
+msgid "Negotiations will appear here as buyers and suppliers start talking."
+msgstr "Majadiliano yataonekana hapa wanunuzi na wasambazaji wanapoanza kuzungumza."
+
+msgid "Negotiation"
+msgstr "Majadiliano"
+
+msgid "Close negotiation"
+msgstr "Funga majadiliano"
+
+msgid "Oversight view"
+msgstr "Mwonekano wa usimamizi"
+
+msgid "You are viewing this negotiation as an administrator. Messages and offers cannot be changed from this view."
+msgstr "Unatazama majadiliano haya kama msimamizi. Jumbe na mapendekezo hayawezi kubadilishwa kutoka hapa."
+
+msgid "Messages"
+msgstr "Jumbe"
+
+msgid "No messages yet. Start the negotiation."
+msgstr "Bado hakuna jumbe. Anza majadiliano."
+
+msgid "Offer terms"
+msgstr "Masharti ya toleo"
+
+msgid "List price"
+msgstr "Bei ya orodha"
+
+msgid "Agreed terms"
+msgstr "Masharti yaliyokubaliwa"
+
+msgid "View order"
+msgstr "Tazama oda"
+
+msgid "Make an offer"
+msgstr "Toa pendekezo"
+
+msgid "Send offer"
+msgstr "Tuma pendekezo"
+
+msgid "Oversight note"
+msgstr "Maelezo ya usimamizi"
+
+msgid "Save note"
+msgstr "Hifadhi maelezo"
+
+msgid "Offer history"
+msgstr "Historia ya mapendekezo"
+
+msgid "Proposed by"
+msgstr "Imependekezwa na"
+
+msgid "Accept"
+msgstr "Kubali"
+
+msgid "Decline"
+msgstr "Kataa"
+
+msgid "Withdraw"
+msgstr "Ondoa"
+
+msgid "Negotiate with supplier"
+msgstr "Jadiliana na msambazaji"
+
+msgid "Review negotiations"
+msgstr "Pitia majadiliano"

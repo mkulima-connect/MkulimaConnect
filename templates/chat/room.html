@@ -1,24 +1,198 @@
 {% extends "base.html" %}
 {% load i18n %}
-{% block title %}{% trans "Chat" %}{% endblock %}
+{% block title %}{% trans "Negotiation" %}{% endblock %}
 {% block content %}
-<div class="card">
-  <h1>{% trans "Chat" %}: {{ room_name }}</h1>
-  <pre id="log" style="height:240px;overflow:auto;background:#f4f4f4;padding:1rem;">{% for m in chat_messages %}[{{ m.timestamp|date:"H:i" }}] {{ m.sender.username }}: {{ m.content }}
-{% endfor %}</pre>
-  <input id="message-input" placeholder="{% trans "Type message..." %}">
-  <button class="btn-primary" id="send">{% trans "Send" %}</button>
+<div class="negotiation-header">
+  <div>
+    <span class="dashboard-kicker">{% trans "Negotiation" %}</span>
+    <h1>
+      {% if room.product %}
+        <a href="{% url 'products:product_detail' room.product.pk %}">{{ room.product.name }}</a>
+      {% else %}
+        {{ room.name }}
+      {% endif %}
+    </h1>
+    <p class="muted">
+      {% trans "Buyer" %}: {{ room.buyer.business_name|default:room.buyer.username }}
+      &middot;
+      {% trans "Supplier" %}: {{ room.farmer.business_name|default:room.farmer.username }}
+    </p>
+  </div>
+  <div class="negotiation-actions">
+    <span class="status-badge {{ room.status }}">{{ room.get_status_display }}</span>
+    {% if is_participant and room.status != "closed" %}
+      <form method="post" action="{% url 'chat:close_negotiation' room.pk %}">
+        {% csrf_token %}
+        <button class="btn" type="submit">{% trans "Close negotiation" %}</button>
+      </form>
+    {% endif %}
+  </div>
 </div>
+
+{% if is_oversight %}
+  <div class="card oversight-banner">
+    <strong>{% trans "Oversight view" %}</strong>
+    <p class="muted">{% trans "You are viewing this negotiation as an administrator. Messages and offers cannot be changed from this view." %}</p>
+  </div>
+{% endif %}
+
+<div class="negotiation-layout">
+  <section class="card">
+    <div class="card-heading">
+      <h2>{% trans "Messages" %}</h2>
+      <span class="muted">{{ chat_messages|length }} {% trans "messages" %}</span>
+    </div>
+    <div id="log" class="chat-log" data-room-name="{{ room.name }}">
+      {% for m in chat_messages %}
+        <p class="chat-line{% if m.sender_id == user.id %} mine{% endif %}">
+          <span class="chat-meta">{{ m.timestamp|date:"M d, H:i" }} &middot; {{ m.sender.business_name|default:m.sender.username }}</span>
+          <span class="chat-body">{{ m.content }}</span>
+        </p>
+      {% empty %}
+        <p class="muted" id="empty-log">{% trans "No messages yet. Start the negotiation." %}</p>
+      {% endfor %}
+    </div>
+
+    {% if can_participate %}
+      <form id="message-form" method="post" action="{% url 'chat:send_message' room.pk %}" class="chat-form">
+        {% csrf_token %}
+        <input id="message-input" name="message" autocomplete="off" placeholder="{% trans 'Type message...' %}">
+        <button class="btn-primary" id="send" type="submit">{% trans "Send" %}</button>
+      </form>
+    {% elif room.status == "closed" %}
+      <p class="muted">{% trans "This negotiation is closed." %}</p>
+    {% endif %}
+  </section>
+
+  <aside class="card negotiation-side">
+    <h2>{% trans "Offer terms" %}</h2>
+    {% if room.product %}
+      <dl class="offer-details">
+        <div><dt>{% trans "List price" %}</dt><dd>{{ room.product.price }} TZS / {{ room.product.get_unit_display }}</dd></div>
+        <div><dt>{% trans "Minimum order" %}</dt><dd>{{ room.product.min_order_quantity }} {{ room.product.get_unit_display }}</dd></div>
+        <div><dt>{% trans "Available" %}</dt><dd>{{ room.product.quantity }} {{ room.product.get_unit_display }}</dd></div>
+      </dl>
+    {% endif %}
+
+    {% if room.has_agreed_terms %}
+      <div class="agreed-terms">
+        <h3>{% trans "Agreed terms" %}</h3>
+        <p>{{ room.agreed_price }} TZS / {{ room.product.get_unit_display }} &times; {{ room.agreed_quantity }}</p>
+        <p><strong>{% trans "Total" %}: {{ room.agreed_total }} TZS</strong></p>
+        {% if room.order %}
+          <a class="btn-primary" href="{% url 'orders:order_detail' room.order.pk %}">{% trans "View order" %} #{{ room.order.pk }}</a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if can_participate and offer_form %}
+      <h3>{% trans "Make an offer" %}</h3>
+      <form method="post" action="{% url 'chat:create_offer' room.pk %}" class="stacked-form">
+        {% csrf_token %}
+        {{ offer_form.as_p }}
+        <button class="btn-primary" type="submit">{% trans "Send offer" %}</button>
+      </form>
+    {% endif %}
+
+    {% if is_oversight and admin_note_form %}
+      <h3>{% trans "Oversight note" %}</h3>
+      <form method="post" action="{% url 'chat:update_admin_note' room.pk %}" class="stacked-form">
+        {% csrf_token %}
+        {{ admin_note_form.as_p }}
+        <button class="btn-primary" type="submit">{% trans "Save note" %}</button>
+      </form>
+    {% endif %}
+  </aside>
+</div>
+
+{% if offers %}
+<div class="card">
+  <h2>{% trans "Offer history" %}</h2>
+  <div class="offer-history">
+    {% for offer in offers %}
+      <article class="offer-history-item">
+        <div>
+          <strong>{{ offer.unit_price }} TZS</strong> &times; {{ offer.quantity }}
+          <span class="muted">= {{ offer.total_price }} TZS</span>
+          <p class="muted">
+            {% trans "Proposed by" %} {{ offer.proposed_by.business_name|default:offer.proposed_by.username }}
+            &middot; {{ offer.created_at|date:"M d, H:i" }}
+          </p>
+          {% if offer.note %}<p>{{ offer.note }}</p>{% endif %}
+        </div>
+        <div class="offer-history-actions">
+          <span class="status-badge {{ offer.status }}">{{ offer.get_status_display }}</span>
+          {% if can_participate and offer.status == "pending" and offer.proposed_by_id != user.id %}
+            <form method="post" action="{% url 'chat:accept_offer' room.pk offer.pk %}">
+              {% csrf_token %}
+              <button class="btn-primary" type="submit">{% trans "Accept" %}</button>
+            </form>
+            <form method="post" action="{% url 'chat:reject_offer' room.pk offer.pk %}">
+              {% csrf_token %}
+              <button class="btn" type="submit">{% trans "Decline" %}</button>
+            </form>
+          {% elif can_participate and offer.status == "pending" and offer.proposed_by_id == user.id %}
+            <form method="post" action="{% url 'chat:reject_offer' room.pk offer.pk %}">
+              {% csrf_token %}
+              <button class="btn" type="submit">{% trans "Withdraw" %}</button>
+            </form>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if can_participate %}
 <script>
-const roomName = "{{ room_name }}";
-const wsScheme = window.location.protocol === "https:" ? "wss" : "ws";
-const chatSocket = new WebSocket(wsScheme + "://" + window.location.host + "/ws/chat/" + roomName + "/");
-chatSocket.onmessage = (e) => { const d = JSON.parse(e.data); document.getElementById('log').textContent += `[${d.timestamp||''}] ${d.sender}: ${d.message}\n`; };
-document.getElementById('send').onclick = () => {
-  const input = document.getElementById('message-input');
-  if (!input.value.trim()) return;
-  chatSocket.send(JSON.stringify({message: input.value}));
-  input.value = '';
-};
+(function () {
+  const log = document.getElementById("log");
+  const form = document.getElementById("message-form");
+  const input = document.getElementById("message-input");
+  const roomName = log.dataset.roomName;
+  const scheme = window.location.protocol === "https:" ? "wss" : "ws";
+  let socket = null;
+
+  function appendLine(sender, message, timestamp) {
+    const empty = document.getElementById("empty-log");
+    if (empty) empty.remove();
+    const line = document.createElement("p");
+    line.className = "chat-line";
+    const meta = document.createElement("span");
+    meta.className = "chat-meta";
+    meta.textContent = (timestamp ? timestamp + " · " : "") + sender;
+    const body = document.createElement("span");
+    body.className = "chat-body";
+    body.textContent = message;
+    line.appendChild(meta);
+    line.appendChild(body);
+    log.appendChild(line);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  try {
+    socket = new WebSocket(scheme + "://" + window.location.host + "/ws/chat/" + roomName + "/");
+    socket.onmessage = function (event) {
+      try {
+        const data = JSON.parse(event.data);
+        appendLine(data.sender, data.message, data.timestamp || "");
+      } catch (err) { /* ignore malformed frames */ }
+    };
+  } catch (err) {
+    socket = null;
+  }
+
+  form.addEventListener("submit", function (event) {
+    if (socket && socket.readyState === WebSocket.OPEN && input.value.trim()) {
+      event.preventDefault();
+      socket.send(JSON.stringify({message: input.value}));
+      input.value = "";
+      input.focus();
+    }
+  });
+  log.scrollTop = log.scrollHeight;
+})();
 </script>
+{% endif %}
 {% endblock %}

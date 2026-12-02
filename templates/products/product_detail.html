@@ -36,7 +36,7 @@
         </label>
         <button class="btn-primary" type="submit">{% trans "Place Order" %}</button>
       </form>
-      <p><a class="btn" href="{% url 'chat:room' product.id %}">{% trans "Chat about this product" %}</a></p>
+      <p><a class="btn" href="{% url 'chat:start' product.pk %}">{% trans "Negotiate with supplier" %}</a></p>
     {% elif not user.is_authenticated %}
       <div class="offer-cta">
         <p>{% trans "Sign up to order this offer or negotiate directly with the supplier." %}</p>

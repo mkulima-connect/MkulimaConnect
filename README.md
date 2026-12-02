@@ -27,9 +27,10 @@
    - Farmers can post crop details (title, price, location, image).  
    - Buyers can browse and filter listings.
 
-3. **Real-Time Chat**  
-   - WebSocket-based messaging system using Django Channels.  
-   - Instant communication between buyers and farmers.
+3. **Secure Negotiation & Messaging**  
+   - Buyer and supplier negotiate price and quantity inside a participant-bound room.  
+   - Structured offers can be accepted to create an order automatically.  
+   - Staff can review negotiations and leave internal oversight notes.
 
 4. **Payments & Subscriptions**  
    - Payment gateway integration (suspended by default; configurable when ready).  
@@ -132,9 +133,10 @@ flowchart LR
    - Go to `/products/` to see all posted products.  
    - Click on any product to view details and start a chat with the farmer.
 
-5. **Chat:**  
-   - Real-time chat is accessible via `/chat/room/<room_name>/`.  
-   - Initiate chat sessions based on product or user preferences.
+5. **Negotiation:**  
+   - Open an offer and choose **Negotiate with supplier** to start a room.  
+   - Track all negotiations at `/chat/`; staff oversight is at `/chat/oversight/`.  
+   - Messages are also saved when WebSockets are unavailable (HTTP fallback).
 
 6. **Subscription & Payments:**  
    - Subscribe at `/subscriptions/subscribe/`.  
@@ -209,7 +211,7 @@ python manage.py test
 - **products/tests.py**: Tests for product listing, creation, and detail views.  
 - **payments/tests.py**: Tests for AzamPay integration and transaction logic.  
 - **subscriptions/tests.py**: Tests for subscription creation and expiration.  
-- **chat/tests.py**: Tests for WebSocket connections and chat functionality.
+- **tests/test_chat.py**: Tests for participant access, offers, order creation, and oversight.
 
 ---
 
