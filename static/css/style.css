@@ -899,6 +899,13 @@ form p { margin-bottom: .8rem; }
 .fulfilment-steps li.done .fulfilment-dot { background: var(--green); }
 .fulfilment-steps li.current .fulfilment-dot { box-shadow: 0 0 0 4px rgba(47, 133, 90, .18); }
 
+.offer-rating {
+  color: #b7791f;
+  font-size: .92rem;
+  font-weight: 700;
+  margin: .25rem 0;
+}
+
 .dashboard-list-item {
   display: flex;
   flex-direction: column;

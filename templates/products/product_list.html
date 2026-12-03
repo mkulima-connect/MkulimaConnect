@@ -77,6 +77,9 @@
       {% if product.grade %}<span class="offer-grade">{{ product.get_grade_display }}</span>{% endif %}
     </div>
     <p>{{ product.description|truncatewords:20 }}</p>
+    {% if product.review_count %}
+      <p class="offer-rating">★ {{ product.average_rating|floatformat:1 }} · {{ product.review_count }} {% trans "reviews" %}</p>
+    {% endif %}
     <p class="offer-price">{{ product.price }} TZS <span class="muted">/ {{ product.get_unit_display }}</span></p>
     <dl class="offer-details">
       <div><dt>{% trans "Minimum order" %}</dt><dd>{{ product.min_order_quantity }} {{ product.get_unit_display }}</dd></div>

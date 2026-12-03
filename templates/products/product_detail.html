@@ -10,6 +10,9 @@
       {% if product.grade %}<span class="offer-grade">{{ product.get_grade_display }}</span>{% endif %}
       {% if not product.is_available %}<span class="status-badge pending">{% trans "Unavailable" %}</span>{% endif %}
     </div>
+    {% if review_count %}
+      <p class="offer-rating">★ {{ average_rating|floatformat:1 }} <span class="muted">· {{ review_count }} {% trans "reviews" %}</span></p>
+    {% endif %}
     {% if product.image %}
       <img src="{{ product.image.url }}" alt="{{ product.name }}" class="offer-detail-image">
     {% endif %}
@@ -98,14 +101,26 @@
 
 <div class="card">
   <h2>{% trans "Reviews" %}</h2>
+  <p class="muted">{% trans "Reviews are written by buyers with a delivered order." %}</p>
+  {% if review_count %}
+    <p class="offer-rating">★ {{ average_rating|floatformat:1 }} · {{ review_count }} {% trans "reviews" %}</p>
+  {% endif %}
   {% for review in reviews %}
     <p><strong>{{ review.user.username }}</strong>: {{ review.rating }}★ - {{ review.comment }}</p>
   {% empty %}
     <p class="muted">{% trans "No reviews yet." %}</p>
   {% endfor %}
-  {% if user.is_authenticated %}
-  <h3>{% trans "Add review" %}</h3>
-  <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn-primary" type="submit">{% trans "Submit" %}</button></form>
+  {% if can_review %}
+    <h3>{% trans "Add review" %}</h3>
+    <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn-primary" type="submit">{% trans "Submit" %}</button></form>
+  {% elif user.is_authenticated %}
+    {% if has_reviewed %}
+      <p class="muted">{% trans "You have already reviewed this offer." %}</p>
+    {% else %}
+      <p class="muted">{% trans "Only buyers with a delivered order can review this offer." %}</p>
+    {% endif %}
+  {% else %}
+    <p class="muted">{% trans "Sign in as a buyer with a delivered order to leave a review." %}</p>
   {% endif %}
 </div>
 {% endblock %}

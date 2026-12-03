@@ -82,5 +82,14 @@ class Review(models.Model):
     comment = models.CharField(_("comment"), max_length=255)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["product", "user"],
+                name="unique_review_per_product_user",
+            )
+        ]
+
     def __str__(self):
         return f"{self.product.name} - {self.rating}"

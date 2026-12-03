@@ -1,15 +1,27 @@
 ﻿from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from django.db.models import Q
+from django.db.models import Avg, Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 
 from accounts.decorators import role_required
+from orders.models import Order
 from .forms import ProductForm, ReviewForm
-from .models import Product
+from .models import Product, Review
 
 User = get_user_model()
+
+
+def _can_review(user, product):
+    if not user.is_authenticated or getattr(user, "role", "") != "buyer":
+        return False
+    return Order.objects.filter(
+        Q(status=Order.STATUS_COMPLETED)
+        | Q(status=Order.STATUS_PAID, fulfilment_status=Order.FULFILMENT_DELIVERED),
+        buyer=user,
+        product=product,
+    ).exists()
 
 
 def landing(request):
@@ -17,7 +29,12 @@ def landing(request):
 
 
 def product_list(request):
-    products = Product.available().select_related("farmer").order_by("-created_at")
+    products = (
+        Product.available()
+        .select_related("farmer")
+        .annotate(average_rating=Avg("reviews__rating"), review_count=Count("reviews"))
+        .order_by("-created_at")
+    )
 
     query = (request.GET.get("q") or "").strip()
     category = (request.GET.get("category") or "").strip()
@@ -73,14 +90,24 @@ def product_list(request):
 
 def product_detail(request, pk):
     product = get_object_or_404(Product.objects.select_related("farmer"), pk=pk)
-    reviews = product.reviews.select_related("user").all().order_by("-created_at")
+    reviews = product.reviews.select_related("user").all()
+    rating_summary = reviews.aggregate(average=Avg("rating"), count=Count("id"))
+    has_reviewed = request.user.is_authenticated and reviews.filter(user=request.user).exists()
+    can_review = _can_review(request.user, product) and not has_reviewed
     supplier_offers = (
         Product.available()
         .filter(farmer=product.farmer)
         .exclude(pk=product.pk)
         .order_by("-created_at")[:4]
     )
+    form = ReviewForm()
     if request.method == "POST" and request.user.is_authenticated:
+        if not _can_review(request.user, product):
+            messages.error(request, _("Only buyers with a delivered order can review this offer."))
+            return redirect("products:product_detail", pk=pk)
+        if has_reviewed:
+            messages.info(request, _("You have already reviewed this offer."))
+            return redirect("products:product_detail", pk=pk)
         form = ReviewForm(request.POST)
         if form.is_valid():
             review = form.save(commit=False)
@@ -89,11 +116,13 @@ def product_detail(request, pk):
             review.save()
             messages.success(request, _("Review submitted."))
             return redirect("products:product_detail", pk=pk)
-    else:
-        form = ReviewForm()
     context = {
         "product": product,
         "reviews": reviews,
+        "average_rating": rating_summary["average"],
+        "review_count": rating_summary["count"],
+        "can_review": can_review,
+        "has_reviewed": has_reviewed,
         "form": form,
         "supplier_offers": supplier_offers,
     }
@@ -108,10 +137,18 @@ def supplier_detail(request, pk):
         .select_related("farmer")
         .order_by("-created_at")
     )
+    reviews = Review.objects.filter(product__farmer=supplier).select_related("user", "product")
+    rating_summary = reviews.aggregate(average=Avg("rating"), count=Count("id"))
     return render(
         request,
         "products/supplier_detail.html",
-        {"supplier": supplier, "products": products},
+        {
+            "supplier": supplier,
+            "products": products,
+            "reviews": reviews[:5],
+            "average_rating": rating_summary["average"],
+            "review_count": rating_summary["count"],
+        },
     )
 
 

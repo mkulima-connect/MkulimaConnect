@@ -1632,3 +1632,21 @@ msgstr "Malipo yamepokelewa. Sasisha utoaji na weka oda kamilika mara itakapowas
 
 msgid "Updated"
 msgstr "Imesasishwa"
+
+msgid "reviews"
+msgstr "maoni"
+
+msgid "Reviews are written by buyers with a delivered order."
+msgstr "Maoni huandikwa na wanunuzi walio na oda iliyowasilishwa."
+
+msgid "Only buyers with a delivered order can review this offer."
+msgstr "Ni wanunuzi walio na oda iliyowasilishwa pekee wanaweza kutoa maoni kuhusu ofa hii."
+
+msgid "You have already reviewed this offer."
+msgstr "Tayari umetoa maoni kuhusu ofa hii."
+
+msgid "Sign in as a buyer with a delivered order to leave a review."
+msgstr "Ingia kama mnunuzi aliye na oda iliyowasilishwa ili kuacha maoni."
+
+msgid "Buyer reviews"
+msgstr "Maoni ya wanunuzi"

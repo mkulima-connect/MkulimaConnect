@@ -4,7 +4,8 @@ from decimal import Decimal
 from django.urls import reverse
 from django.utils import timezone
 
-from products.models import Product
+from orders.models import Order
+from products.models import Product, Review
 from tests import ModelTestMixin
 
 
@@ -147,3 +148,99 @@ class ProductTests(ModelTestMixin):
         self.assertContains(response, "Soko la jumla")
         self.assertContains(response, "Oda ya chini")
         self.assertContains(response, "Vipimo vyote")
+
+    def _completed_order(self, status=Order.STATUS_COMPLETED, fulfilment=Order.FULFILMENT_DELIVERED):
+        return Order.objects.create(
+            buyer=self.buyer,
+            farmer=self.farmer,
+            product=self.product,
+            quantity=1,
+            total_price=Decimal("1000.00"),
+            external_id=f"ORD-REVIEW-{status}-{fulfilment}",
+            status=status,
+            fulfilment_status=fulfilment,
+        )
+
+    def _review_post(self, rating="5", comment="Best"):
+        return self.client.post(
+            reverse("products:product_detail", args=[self.product.id]),
+            {"rating": rating, "comment": comment},
+        )
+
+    def test_buyer_with_delivered_order_can_review(self):
+        self._completed_order()
+        self.client.force_login(self.buyer)
+
+        response = self._review_post()
+        self.assertEqual(response.status_code, 302)
+        review = Review.objects.get(product=self.product, user=self.buyer)
+        self.assertEqual(review.rating, 5)
+        self.assertEqual(review.comment, "Best")
+
+    def test_paid_and_delivered_order_can_review(self):
+        self._completed_order(status=Order.STATUS_PAID, fulfilment=Order.FULFILMENT_DELIVERED)
+        self.client.force_login(self.buyer)
+
+        self.assertEqual(self._review_post().status_code, 302)
+        self.assertTrue(Review.objects.filter(product=self.product, user=self.buyer).exists())
+
+    def test_order_without_delivery_cannot_review(self):
+        self._completed_order(status=Order.STATUS_PAID, fulfilment=Order.FULFILMENT_SHIPPED)
+        self.client.force_login(self.buyer)
+
+        response = self._review_post()
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(Review.objects.filter(product=self.product, user=self.buyer).exists())
+
+    def test_buyer_without_order_cannot_review(self):
+        self.client.force_login(self.buyer)
+
+        response = self._review_post()
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(Review.objects.filter(product=self.product, user=self.buyer).exists())
+
+    def test_farmer_cannot_review_offer(self):
+        self._completed_order()
+        self.client.force_login(self.farmer)
+
+        self._review_post()
+        self.assertFalse(Review.objects.filter(product=self.product, user=self.farmer).exists())
+
+    def test_buyer_can_only_review_once(self):
+        self._completed_order()
+        self.client.force_login(self.buyer)
+
+        self._review_post(rating="5", comment="Best")
+        self._review_post(rating="1", comment="Very Poor")
+
+        reviews = Review.objects.filter(product=self.product, user=self.buyer)
+        self.assertEqual(reviews.count(), 1)
+        self.assertEqual(reviews.first().rating, 5)
+
+    def test_review_sets_product_rating_summary(self):
+        self._completed_order()
+        self.client.force_login(self.buyer)
+        self._review_post()
+
+        response = self.client.get(reverse("products:product_detail", args=[self.product.id]))
+        self.assertContains(response, "★ 5.0")
+        self.assertContains(response, "1")
+
+        self.client.logout()
+        response = self.client.get(reverse("products:product_list"))
+        self.assertContains(response, "offer-rating")
+
+    def test_supplier_profile_shows_reviews_and_rating(self):
+        self._completed_order()
+        self.client.force_login(self.buyer)
+        self._review_post()
+
+        self.client.logout()
+        response = self.client.get(reverse("products:supplier_detail", args=[self.farmer.id]))
+        self.assertContains(response, "Buyer reviews")
+        self.assertContains(response, "★ 5.0")
+        self.assertContains(response, "Best")
+
+    def test_reviews_appear_in_admin(self):
+        review = Review.objects.create(product=self.product, user=self.buyer, rating=4, comment="Good")
+        self.assertEqual(str(review), "Maize - 4")
