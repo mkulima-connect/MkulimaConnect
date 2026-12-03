@@ -1509,3 +1509,66 @@ msgstr "Weka kama Imekamilika"
 
 msgid "No actions are available for this order."
 msgstr "Hakuna vitendo vinavyopatikana kwa oda hii."
+
+msgid "Analytics & reports"
+msgstr "Takwimu na ripoti"
+
+msgid "Track marketplace activity, sales performance, and order history."
+msgstr "Fuatilia shughuli za soko, utendaji wa mauzo, na historia ya oda."
+
+msgid "Paid sales"
+msgstr "Mauzo yaliyolipwa"
+
+msgid "Paid orders"
+msgstr "Oda zilizolipwa"
+
+msgid "Average order"
+msgstr "Wastani wa oda"
+
+msgid "Reserved orders"
+msgstr "Oda zilizohifadhiwa"
+
+msgid "Successful payments"
+msgstr "Malipo yaliyofanikiwa"
+
+msgid "Export all orders (CSV)"
+msgstr "Pakua oda zote (CSV)"
+
+msgid "Export paid orders (CSV)"
+msgstr "Pakua oda zilizolipwa (CSV)"
+
+msgid "Manage orders"
+msgstr "Simamia oda"
+
+msgid "Back to dashboard"
+msgstr "Rudi kwenye dashibodi"
+
+msgid "Orders by status"
+msgstr "Oda kwa hali"
+
+msgid "Last 14 days"
+msgstr "Siku 14 zilizopita"
+
+msgid "Top offers"
+msgstr "Ofa bora"
+
+msgid "Offer"
+msgstr "Ofa"
+
+msgid "No offer activity yet."
+msgstr "Hakuna shughuli ya ofa bado."
+
+msgid "Top suppliers"
+msgstr "Wasambazaji bora"
+
+msgid "No supplier activity yet."
+msgstr "Hakuna shughuli ya msambazaji bado."
+
+msgid "Top buyers"
+msgstr "Wanunuzi bora"
+
+msgid "Paid spend"
+msgstr "Matumizi yaliyolipwa"
+
+msgid "No buyer activity yet."
+msgstr "Hakuna shughuli ya mnunuzi bado."

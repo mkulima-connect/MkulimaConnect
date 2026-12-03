@@ -1,5 +1,6 @@
 from django.urls import reverse
 
+from orders.models import Order
 from products.models import Product
 from tests import ModelTestMixin
 
@@ -127,3 +128,62 @@ class DashboardTests(ModelTestMixin):
         self.client.post("/i18n/setlang/", {"language": "sw", "next": reverse("dashboards:farmer")})
         response = self.client.get(reverse("dashboards:farmer"))
         self.assertContains(response, "Dashibodi ya mkulima")
+
+    def _order(self, external_id, status=Order.STATUS_PENDING, total="1000.00"):
+        return Order.objects.create(
+            buyer=self.buyer,
+            farmer=self.farmer,
+            product=self.product,
+            quantity=1,
+            total_price=total,
+            external_id=external_id,
+            status=status,
+        )
+
+    def test_reports_require_staff(self):
+        self.assertIn("/accounts/login/", self.client.get(reverse("dashboards:reports")).url)
+        self.assertIn("/accounts/login/", self.client.get(reverse("dashboards:order_report_csv")).url)
+
+        self.client.force_login(self.buyer)
+        self.assertEqual(self.client.get(reverse("dashboards:reports")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("dashboards:order_report_csv")).status_code, 403)
+
+    def test_reports_show_sales_metrics(self):
+        self._order("ORD-REPORT-1", status=Order.STATUS_PAID, total="2000.00")
+        self.client.force_login(self.staff)
+
+        response = self.client.get(reverse("dashboards:reports"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Paid sales")
+        self.assertContains(response, "2000.00 TZS")
+        self.assertContains(response, "Top suppliers")
+        self.assertContains(response, "Maize")
+
+    def test_order_csv_export(self):
+        self._order("ORD-CSV-1", status=Order.STATUS_PAID, total="2000.00")
+        self.client.force_login(self.staff)
+
+        response = self.client.get(reverse("dashboards:order_report_csv"))
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response["Content-Type"].startswith("text/csv"))
+        self.assertIn("attachment;", response["Content-Disposition"])
+
+        body = response.content.decode()
+        self.assertIn("Order ID", body)
+        self.assertIn("ORD-CSV-1", body)
+        self.assertIn("Maize", body)
+        self.assertIn("2000.00", body)
+
+    def test_order_csv_status_filter(self):
+        self._order("ORD-PAID-1", status=Order.STATUS_PAID)
+        self._order("ORD-PENDING-1", status=Order.STATUS_PENDING)
+        self.client.force_login(self.staff)
+
+        body = self.client.get(reverse("dashboards:order_report_csv") + "?status=paid").content.decode()
+        self.assertIn("ORD-PAID-1", body)
+        self.assertNotIn("ORD-PENDING-1", body)
+
+    def test_admin_dashboard_links_to_reports(self):
+        self.client.force_login(self.staff)
+        response = self.client.get(reverse("dashboards:admin"))
+        self.assertContains(response, reverse("dashboards:reports"))

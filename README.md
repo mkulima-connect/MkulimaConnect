@@ -42,8 +42,8 @@
    - Tiered subscription plans (e.g., Basic, Premium) with expiry dates.
 
 6. **Admin Dashboard**
-   - Manage users, products, and transactions.  
-   - View analytics and subscription status.
+   - Manage users, products, and transactions.
+   - Review analytics, top offers/suppliers/buyers, and export orders as CSV.
 
 ---
 

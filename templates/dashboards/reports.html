@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Analytics & reports" %}{% endblock %}
+{% block content %}
+<section class="dashboard-page">
+  <div class="dashboard-banner">
+    <span class="dashboard-kicker">{% trans "Platform oversight" %}</span>
+    <h1>{% trans "Analytics & reports" %}</h1>
+    <p>{% trans "Track marketplace activity, sales performance, and order history." %}</p>
+  </div>
+
+  <div class="dashboard-content">
+    <div class="dashboard-stat-grid">
+      <div class="dashboard-stat"><span>{% trans "Paid sales" %}</span><strong>{{ stats.gross_paid|floatformat:2 }} TZS</strong></div>
+      <div class="dashboard-stat"><span>{% trans "Paid orders" %}</span><strong>{{ stats.paid_orders }}</strong></div>
+      <div class="dashboard-stat"><span>{% trans "Average order" %}</span><strong>{{ stats.average_order|floatformat:2 }} TZS</strong></div>
+      <div class="dashboard-stat"><span>{% trans "Active offers" %}</span><strong>{{ stats.active_offers }}</strong></div>
+      <div class="dashboard-stat"><span>{% trans "Reserved orders" %}</span><strong>{{ stats.reserved_orders }}</strong></div>
+      <div class="dashboard-stat"><span>{% trans "Successful payments" %}</span><strong>{{ stats.successful_payments|floatformat:2 }} TZS</strong></div>
+      <div class="dashboard-stat"><span>{% trans "Pending verifications" %}</span><strong>{{ stats.pending_verifications }}</strong></div>
+      <div class="dashboard-stat"><span>{% trans "Conversations" %}</span><strong>{{ stats.conversations }}</strong></div>
+    </div>
+
+    <div class="dashboard-actions">
+      <a class="btn" href="{% url 'dashboards:order_report_csv' %}">{% trans "Export all orders (CSV)" %}</a>
+      <a class="btn" href="{% url 'dashboards:order_report_csv' %}?status=paid">{% trans "Export paid orders (CSV)" %}</a>
+      <a class="btn" href="{% url 'admin:orders_order_changelist' %}">{% trans "Manage orders" %}</a>
+      <a class="btn" href="{% url 'dashboards:admin' %}">{% trans "Back to dashboard" %}</a>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="card">
+        <div class="card-heading"><h2>{% trans "Orders by status" %}</h2></div>
+        <div class="report-bars">
+          {% for row in status_breakdown %}
+          <div class="report-bar-row">
+            <span>{{ row.label }}</span>
+            <span class="report-bar-track"><span class="report-bar-fill" style="width: {{ row.percent }}%"></span></span>
+            <strong>{{ row.count }}</strong>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-heading"><h2>{% trans "Last 14 days" %}</h2></div>
+        <div class="report-bars">
+          {% for row in daily_activity %}
+          <div class="report-bar-row">
+            <span>{{ row.day|date:"M d" }}</span>
+            <span class="report-bar-track"><span class="report-bar-fill" style="width: {{ row.percent }}%"></span></span>
+            <strong>{{ row.count }}</strong>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="card">
+        <div class="card-heading"><h2>{% trans "Top offers" %}</h2></div>
+        <table class="report-table">
+          <thead>
+            <tr><th>{% trans "Offer" %}</th><th>{% trans "Supplier" %}</th><th class="num">{% trans "Orders" %}</th></tr>
+          </thead>
+          <tbody>
+            {% for offer in top_offers %}
+            <tr>
+              <td><a href="{% url 'products:product_detail' offer.id %}">{{ offer.name }}</a></td>
+              <td>{{ offer.farmer.business_name|default:offer.farmer.username }}</td>
+              <td class="num">{{ offer.order_count }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="muted">{% trans "No offer activity yet." %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-heading"><h2>{% trans "Top suppliers" %}</h2></div>
+        <table class="report-table">
+          <thead>
+            <tr><th>{% trans "Supplier" %}</th><th class="num">{% trans "Orders" %}</th><th class="num">{% trans "Paid sales" %}</th></tr>
+          </thead>
+          <tbody>
+            {% for supplier in top_suppliers %}
+            <tr>
+              <td>{{ supplier.business_name|default:supplier.username }}</td>
+              <td class="num">{{ supplier.order_count }}</td>
+              <td class="num">{{ supplier.sales_total|default:0|floatformat:2 }} TZS</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="muted">{% trans "No supplier activity yet." %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-heading"><h2>{% trans "Top buyers" %}</h2></div>
+      <table class="report-table">
+        <thead>
+          <tr><th>{% trans "Buyer" %}</th><th class="num">{% trans "Orders" %}</th><th class="num">{% trans "Paid spend" %}</th></tr>
+        </thead>
+        <tbody>
+          {% for buyer in top_buyers %}
+          <tr>
+            <td>{{ buyer.business_name|default:buyer.username }}</td>
+            <td class="num">{{ buyer.order_count }}</td>
+            <td class="num">{{ buyer.spend_total|default:0|floatformat:2 }} TZS</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" class="muted">{% trans "No buyer activity yet." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
