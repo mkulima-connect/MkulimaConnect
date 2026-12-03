@@ -1,11 +1,18 @@
 ﻿from decimal import Decimal
 
+from asgiref.sync import async_to_sync
+from channels.testing import WebsocketCommunicator
+from django.contrib.auth import get_user_model
+from django.test import TransactionTestCase, override_settings
 from django.urls import reverse
 
+from MkulimaSystem.asgi import application
 from chat.models import ChatRoom, Message, NegotiationOffer
 from orders.models import Order
 from products.models import Product
 from tests import ModelTestMixin
+
+User = get_user_model()
 
 
 class ChatTests(ModelTestMixin):
@@ -289,3 +296,89 @@ class ChatTests(ModelTestMixin):
         res = self.client.get(reverse("chat:start", args=[self.product.id]))
         self.assertRedirects(res, reverse("products:product_detail", args=[self.product.id]))
         self.assertEqual(ChatRoom.objects.count(), 0)
+
+from asgiref.sync import async_to_sync
+from channels.testing import WebsocketCommunicator
+from django.contrib.auth import get_user_model
+from django.test import TransactionTestCase, override_settings
+
+from MkulimaSystem.asgi import application
+
+User = get_user_model()
+
+IN_MEMORY_CHANNEL_LAYER = {
+    "default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}
+}
+
+
+@override_settings(CHANNEL_LAYERS=IN_MEMORY_CHANNEL_LAYER)
+class ChatWebsocketTests(TransactionTestCase):
+    def setUp(self):
+        self.farmer = User.objects.create_user(username="wsfarmer", password="pass12345", role="farmer")
+        self.buyer = User.objects.create_user(username="wsbuyer", password="pass12345", role="buyer")
+        self.other = User.objects.create_user(username="wsother", password="pass12345", role="buyer")
+        self.product = Product.objects.create(
+            farmer=self.farmer,
+            name="Sesame",
+            description="White sesame",
+            price=Decimal("1200.00"),
+            location="Lindi",
+            quantity=20,
+        )
+        self.room = ChatRoom.objects.create(product=self.product, buyer=self.buyer, farmer=self.farmer)
+
+    def _session_cookie(self, user):
+        self.client.force_login(user)
+        return self.client.cookies["sessionid"].value
+
+    def _communicator(self, cookie):
+        return WebsocketCommunicator(
+            application,
+            f"/ws/chat/{self.room.name}/",
+            headers=[(b"cookie", f"sessionid={cookie}".encode())],
+        )
+
+    def test_participant_can_connect_and_send(self):
+        cookie = self._session_cookie(self.buyer)
+
+        async def _run():
+            communicator = self._communicator(cookie)
+            connected, _ = await communicator.connect()
+            self.assertTrue(connected)
+            await communicator.send_json_to({"message": "Is the sesame cleaned?"})
+            payload = await communicator.receive_json_from()
+            await communicator.disconnect()
+            return payload
+
+        payload = async_to_sync(_run)()
+        self.assertEqual(payload["sender"], "wsbuyer")
+        self.assertEqual(payload["message"], "Is the sesame cleaned?")
+        self.assertEqual(Message.objects.filter(chat_room=self.room).count(), 1)
+
+    def test_non_participant_cannot_connect(self):
+        cookie = self._session_cookie(self.other)
+
+        async def _run():
+            communicator = self._communicator(cookie)
+            connected, _ = await communicator.connect()
+            await communicator.disconnect()
+            return connected
+
+        self.assertFalse(async_to_sync(_run)())
+
+    def test_closed_room_rejects_messages(self):
+        self.room.status = ChatRoom.STATUS_CLOSED
+        self.room.save(update_fields=["status"])
+        cookie = self._session_cookie(self.buyer)
+
+        async def _run():
+            communicator = self._communicator(cookie)
+            connected, _ = await communicator.connect()
+            self.assertTrue(connected)
+            await communicator.send_json_to({"message": "Late message"})
+            nothing_received = await communicator.receive_nothing(timeout=1)
+            await communicator.disconnect()
+            return nothing_received
+
+        self.assertTrue(async_to_sync(_run)())
+        self.assertEqual(Message.objects.filter(chat_room=self.room).count(), 0)
