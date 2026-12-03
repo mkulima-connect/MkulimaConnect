@@ -19,6 +19,7 @@
       <div class="dashboard-stat"><span>{% trans "Active offers" %}</span><strong>{{ stats.offers }}</strong></div>
       <div class="dashboard-stat"><span>{% trans "Open orders" %}</span><strong>{{ stats.open_orders }}</strong></div>
       <div class="dashboard-stat"><span>{% trans "Completed orders" %}</span><strong>{{ stats.completed_orders }}</strong></div>
+      <div class="dashboard-stat"><span>{% trans "Awaiting dispatch" %}</span><strong>{{ stats.awaiting_dispatch }}</strong></div>
       <div class="dashboard-stat"><span>{% trans "Sales value" %}</span><strong>{{ stats.sales_total|floatformat:2 }} TZS</strong></div>
     </div>
 
@@ -61,14 +62,59 @@
 
     <div class="card">
       <div class="card-heading">
-        <h2>{% trans "Latest notifications" %}</h2>
-        <a class="text-link" href="{% url 'notifications:list' %}">{% trans "View all" %}</a>
+        <h2>{% trans "Fulfilment queue" %}</h2>
+        <span class="muted">{% trans "Paid orders waiting to be packed, shipped, or delivered." %}</span>
       </div>
-      {% for n in notifications %}
-        <p class="dashboard-list-item"><strong>{{ n.title }}</strong><span class="muted">{{ n.created_at|date:"M d, Y" }}</span></p>
+      {% for order in fulfilment_queue %}
+        <div class="fulfilment-row">
+          <div>
+            <a href="{% url 'orders:order_detail' order.id %}">#{{ order.id }} · {{ order.product.name }}</a>
+            <span class="muted">{{ order.buyer.username }} · {{ order.quantity }} {{ order.product.get_unit_display }} · {{ order.total_price }} TZS</span>
+          </div>
+          <div class="fulfilment-row-actions">
+            <span class="status-badge">{{ order.get_fulfilment_status_display }}</span>
+            {% with next=order.next_fulfilment %}
+              {% if next %}
+                <form method="post" action="{% url 'orders:update_fulfilment' order.id %}">{% csrf_token %}
+                  <input type="hidden" name="fulfilment_status" value="{{ next.0 }}">
+                  <button class="btn-primary" type="submit">{% trans "Mark as" %} {{ next.1 }}</button>
+                </form>
+              {% endif %}
+            {% endwith %}
+          </div>
+        </div>
       {% empty %}
-        <p class="muted">{% trans "No notifications yet." %}</p>
+        <p class="muted">{% trans "No paid orders are waiting for dispatch." %}</p>
       {% endfor %}
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="card">
+        <div class="card-heading">
+          <h2>{% trans "Recently delivered" %}</h2>
+          <a class="text-link" href="{% url 'orders:order_list' %}">{% trans "View all" %}</a>
+        </div>
+        {% for order in recently_delivered %}
+          <p class="dashboard-list-item">
+            <a href="{% url 'orders:order_detail' order.id %}">#{{ order.id }} · {{ order.product.name }}</a>
+            <span class="muted">{{ order.buyer.username }} · {{ order.fulfilment_updated_at|date:"M d, Y" }}</span>
+          </p>
+        {% empty %}
+          <p class="muted">{% trans "No delivered orders yet." %}</p>
+        {% endfor %}
+      </div>
+
+      <div class="card">
+        <div class="card-heading">
+          <h2>{% trans "Latest notifications" %}</h2>
+          <a class="text-link" href="{% url 'notifications:list' %}">{% trans "View all" %}</a>
+        </div>
+        {% for n in notifications %}
+          <p class="dashboard-list-item"><strong>{{ n.title }}</strong><span class="muted">{{ n.created_at|date:"M d, Y" }}</span></p>
+        {% empty %}
+          <p class="muted">{% trans "No notifications yet." %}</p>
+        {% endfor %}
+      </div>
     </div>
   </div>
 </section>

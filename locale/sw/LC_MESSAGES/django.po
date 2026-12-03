@@ -1704,3 +1704,18 @@ msgstr "%(user)s amefunga majadiliano ya %(product)s."
 
 msgid "The MkulimaConnect team closed the negotiation for %(product)s."
 msgstr "Timu ya MkulimaConnect imefunga majadiliano ya %(product)s."
+
+msgid "Fulfilment queue"
+msgstr "Foleni ya utoaji"
+
+msgid "Paid orders waiting to be packed, shipped, or delivered."
+msgstr "Oda zilizolipwa zinazosubiri kufungwa, kusafirishwa, au kuwasilishwa."
+
+msgid "No paid orders are waiting for dispatch."
+msgstr "Hakuna oda zilizolipwa zinazosubiri kutumwa."
+
+msgid "Recently delivered"
+msgstr "Zilizowasilishwa hivi karibuni"
+
+msgid "No delivered orders yet."
+msgstr "Hakuna oda zilizowasilishwa bado."

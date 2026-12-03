@@ -61,16 +61,33 @@ def farmer_dashboard(request):
     offers = Product.objects.filter(farmer=request.user).order_by("-created_at")
     incoming_orders = orders.select_related("product", "buyer").order_by("-created_at")[:8]
     sales_total = orders.exclude(status=Order.STATUS_CANCELLED).aggregate(total=Sum("total_price"))["total"] or 0
+    fulfilment_queue = (
+        orders.filter(status=Order.STATUS_PAID)
+        .exclude(fulfilment_status=Order.FULFILMENT_DELIVERED)
+        .select_related("product", "buyer")
+        .order_by("created_at")
+    )
+    recently_delivered = (
+        orders.filter(
+            status__in=[Order.STATUS_PAID, Order.STATUS_COMPLETED],
+            fulfilment_status=Order.FULFILMENT_DELIVERED,
+        )
+        .select_related("product", "buyer")
+        .order_by("-fulfilment_updated_at", "-updated_at")[:5]
+    )
 
     context = {
         "offers": offers[:8],
         "incoming_orders": incoming_orders,
+        "fulfilment_queue": fulfilment_queue,
+        "recently_delivered": recently_delivered,
         "notifications": _visible_notifications(request.user),
         "stats": {
             "offers": offers.count(),
             "open_orders": orders.filter(status__in=[Order.STATUS_PENDING, Order.STATUS_PAID]).count(),
             "completed_orders": orders.filter(status=Order.STATUS_COMPLETED).count(),
             "sales_total": sales_total,
+            "awaiting_dispatch": fulfilment_queue.count(),
         },
     }
     return render(request, "dashboards/farmer.html", context)

@@ -28,6 +28,7 @@
    - Buyers browse and filter active offers; stock is reserved when an order is placed.
    - Buyers rate delivered orders; ratings appear on offers and supplier profiles.
    - Paid orders move through packed, shipped, and delivered fulfilment stages.
+   - The farmer dashboard includes a fulfilment queue with one-click stage updates.
 
 3. **Order Notifications**
    - Buyers and suppliers receive direct order updates in the notifications inbox.

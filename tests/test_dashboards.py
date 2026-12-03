@@ -129,7 +129,7 @@ class DashboardTests(ModelTestMixin):
         response = self.client.get(reverse("dashboards:farmer"))
         self.assertContains(response, "Dashibodi ya mkulima")
 
-    def _order(self, external_id, status=Order.STATUS_PENDING, total="1000.00"):
+    def _order(self, external_id, status=Order.STATUS_PENDING, total="1000.00", fulfilment=None):
         return Order.objects.create(
             buyer=self.buyer,
             farmer=self.farmer,
@@ -138,6 +138,7 @@ class DashboardTests(ModelTestMixin):
             total_price=total,
             external_id=external_id,
             status=status,
+            fulfilment_status=fulfilment or Order.FULFILMENT_PENDING,
         )
 
     def test_reports_require_staff(self):
@@ -187,3 +188,41 @@ class DashboardTests(ModelTestMixin):
         self.client.force_login(self.staff)
         response = self.client.get(reverse("dashboards:admin"))
         self.assertContains(response, reverse("dashboards:reports"))
+
+    def test_farmer_fulfilment_queue_lists_paid_undelivered_orders(self):
+        awaiting = self._order("ORD-QUEUE-1", status=Order.STATUS_PAID, fulfilment=Order.FULFILMENT_PENDING)
+        packed = self._order("ORD-QUEUE-2", status=Order.STATUS_PAID, fulfilment=Order.FULFILMENT_PACKED)
+        self._order("ORD-QUEUE-3", status=Order.STATUS_COMPLETED, fulfilment=Order.FULFILMENT_DELIVERED)
+        self._order("ORD-QUEUE-4", status=Order.STATUS_PENDING)
+
+        self.client.force_login(self.farmer)
+        response = self.client.get(reverse("dashboards:farmer"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Fulfilment queue")
+        self.assertContains(response, f"#{awaiting.id}")
+        self.assertContains(response, f"#{packed.id}")
+        self.assertContains(response, "Awaiting dispatch")
+        self.assertContains(response, "Mark as Packed")
+        self.assertContains(response, "Mark as Shipped")
+
+    def test_farmer_dashboard_awaiting_dispatch_count(self):
+        self._order("ORD-COUNT-1", status=Order.STATUS_PAID)
+        self._order("ORD-COUNT-2", status=Order.STATUS_PAID, fulfilment=Order.FULFILMENT_SHIPPED)
+        self._order("ORD-COUNT-3", status=Order.STATUS_COMPLETED, fulfilment=Order.FULFILMENT_DELIVERED)
+
+        self.client.force_login(self.farmer)
+        response = self.client.get(reverse("dashboards:farmer"))
+        self.assertEqual(response.context["stats"]["awaiting_dispatch"], 2)
+        self.assertContains(response, "Recently delivered")
+
+    def test_farmer_dashboard_stage_button_advances_fulfilment(self):
+        order = self._order("ORD-STAGE-1", status=Order.STATUS_PAID)
+        self.client.force_login(self.farmer)
+
+        response = self.client.post(
+            reverse("orders:update_fulfilment", args=[order.id]),
+            {"fulfilment_status": Order.FULFILMENT_PACKED},
+        )
+        self.assertEqual(response.status_code, 302)
+        order.refresh_from_db()
+        self.assertEqual(order.fulfilment_status, Order.FULFILMENT_PACKED)

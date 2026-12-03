@@ -899,6 +899,32 @@ form p { margin-bottom: .8rem; }
 .fulfilment-steps li.done .fulfilment-dot { background: var(--green); }
 .fulfilment-steps li.current .fulfilment-dot { box-shadow: 0 0 0 4px rgba(47, 133, 90, .18); }
 
+.fulfilment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .75rem 0;
+  border-bottom: 1px solid #edf2ed;
+}
+
+.fulfilment-row:last-child { border-bottom: 0; }
+.fulfilment-row > div:first-child { display: grid; gap: .15rem; }
+
+.fulfilment-row-actions {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  flex-wrap: wrap;
+}
+
+.fulfilment-row-actions form { margin: 0; }
+.fulfilment-row-actions .btn-primary { padding: .45rem .8rem; font-size: .82rem; }
+
+@media (max-width: 640px) {
+  .fulfilment-row { align-items: flex-start; flex-direction: column; }
+}
+
 .offer-rating {
   color: #b7791f;
   font-size: .92rem;
