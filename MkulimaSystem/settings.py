@@ -125,6 +125,31 @@ STORAGES = {
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+# Optional object storage (S3, Cloudflare R2, DigitalOcean Spaces, etc.).
+# When a bucket is configured, uploads are stored remotely instead of on the
+# ephemeral application filesystem.
+AWS_ACCESS_KEY_ID = env_get("AWS_ACCESS_KEY_ID", "")
+AWS_SECRET_ACCESS_KEY = env_get("AWS_SECRET_ACCESS_KEY", "")
+AWS_STORAGE_BUCKET_NAME = env_get("AWS_STORAGE_BUCKET_NAME", "")
+AWS_S3_REGION_NAME = env_get("AWS_S3_REGION_NAME", "")
+AWS_S3_ENDPOINT_URL = env_get("AWS_S3_ENDPOINT_URL", "")
+AWS_S3_CUSTOM_DOMAIN = env_get("AWS_S3_CUSTOM_DOMAIN", "")
+if AWS_STORAGE_BUCKET_NAME:
+    _s3_options = {
+        "bucket_name": AWS_STORAGE_BUCKET_NAME,
+        "access_key": AWS_ACCESS_KEY_ID,
+        "secret_key": AWS_SECRET_ACCESS_KEY,
+        "region_name": AWS_S3_REGION_NAME,
+        "endpoint_url": AWS_S3_ENDPOINT_URL,
+        "custom_domain": AWS_S3_CUSTOM_DOMAIN,
+        "querystring_auth": False,
+        "default_acl": None,
+    }
+    STORAGES["default"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {key: value for key, value in _s3_options.items() if value},
+    }
+
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in str(env_get("CSRF_TRUSTED_ORIGINS", "")).split(",") if o.strip()]
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 if not DEBUG:
@@ -147,8 +172,20 @@ PYTHON_GATEWAY_URL = env_get("PYTHON_GATEWAY_URL", "")
 PAYMENT_API_TOKEN = env_get("PAYMENT_API_TOKEN", "")
 PAYMENT_WEBHOOK_SECRET = env_get("PAYMENT_WEBHOOK_SECRET", "")
 
-REDIS_URL = env_get("REDIS_URL", "redis://127.0.0.1:6379/0")
-CHANNEL_LAYERS = {"default": {"BACKEND": "channels_redis.core.RedisChannelLayer", "CONFIG": {"hosts": [REDIS_URL]}}}
+REDIS_URL = env_get("REDIS_URL", "")
+if REDIS_URL:
+    CHANNEL_LAYERS = {
+        "default": {
+            "BACKEND": "channels_redis.core.RedisChannelLayer",
+            "CONFIG": {"hosts": [REDIS_URL]},
+        }
+    }
+else:
+    # Safe single-process default for local development and small deployments.
+    # Configure REDIS_URL for multiple workers or multiple instances.
+    CHANNEL_LAYERS = {
+        "default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}
+    }
 
 EMAIL_BACKEND = env_get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
 EMAIL_HOST = env_get("EMAIL_HOST", "")

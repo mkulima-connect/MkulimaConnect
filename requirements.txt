@@ -42,3 +42,5 @@ zope.interface==7.2
 django-environ==0.11.2
 whitenoise==6.8.2
 dj-database-url==2.3.0
+django-storages==1.14.4
+boto3>=1.35,<2

@@ -24,8 +24,8 @@
    - Secure registration, login, and logout flows.
 
 2. **Product Listings**  
-   - Farmers can post crop details (title, price, location, image).  
-   - Buyers can browse and filter listings.
+   - Farmers publish wholesale offers with price, unit, minimum order, grade, and terms.
+   - Buyers browse and filter active offers; stock is reserved when an order is placed.
 
 3. **Secure Negotiation & Messaging**  
    - Buyer and supplier negotiate price and quantity inside a participant-bound room.  
@@ -50,7 +50,7 @@
 - **Payment Integration:** Gateway adapter (suspended by default)  
 - **Front-End:** Django Templates, HTML5, CSS (Tailwind or Bootstrap recommended), JavaScript  
 - **Real-Time:** Redis (as the Channels layer backend)  
-- **Deployment:** Gunicorn & Nginx (production), Docker (optional)
+- **Deployment:** Daphne (ASGI) with WhiteNoise, Render blueprint included
 
 ---
 
@@ -186,8 +186,16 @@ ALLOWED_HOSTS=127.0.0.1,localhost
 # DB_HOST=
 # DB_PORT=
 
-# Channels/Redis
-REDIS_URL=redis://127.0.0.1:6379/0
+# Channels/Redis (blank = in-memory, single process)
+REDIS_URL=
+
+# Optional S3-compatible media storage
+# AWS_STORAGE_BUCKET_NAME=
+# AWS_ACCESS_KEY_ID=
+# AWS_SECRET_ACCESS_KEY=
+# AWS_S3_REGION_NAME=
+# AWS_S3_ENDPOINT_URL=
+# AWS_S3_CUSTOM_DOMAIN=
 
 # Payments (gateway suspended by default)
 PAYMENT_GATEWAY_ENABLED=False
