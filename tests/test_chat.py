@@ -147,6 +147,17 @@ class ChatTests(ModelTestMixin):
         )
         self.assertEqual(NegotiationOffer.objects.count(), 0)
 
+    def test_offer_total_limit_is_enforced(self):
+        room = self._room()
+        self.client.force_login(self.buyer)
+        res = self.client.post(
+            reverse("chat:create_offer", args=[room.id]),
+            {"unit_price": "90000000.00", "quantity": 10},
+            follow=True,
+        )
+        self.assertEqual(NegotiationOffer.objects.count(), 0)
+        self.assertContains(res, "Order total exceeds the maximum allowed value.")
+
     def test_cannot_accept_own_offer(self):
         room = self._room()
         offer = NegotiationOffer.objects.create(
@@ -182,6 +193,9 @@ class ChatTests(ModelTestMixin):
         self.assertEqual(order.buyer, self.buyer)
         self.assertEqual(order.farmer, self.farmer)
         self.assertEqual(order.total_price, Decimal("7000.00"))
+        self.assertTrue(order.stock_reserved)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.quantity, 30)
 
     def test_accepting_offer_declines_competing_offers(self):
         room = self._room()

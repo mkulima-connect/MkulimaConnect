@@ -24,6 +24,11 @@ class Order(models.Model):
     total_price = models.DecimalField(_("total price"), max_digits=10, decimal_places=2)
     external_id = models.CharField(max_length=100, unique=True)
     status = models.CharField(_("status"), max_length=20, choices=STATUS_CHOICES, default=STATUS_PENDING)
+    stock_reserved = models.BooleanField(
+        _("stock reserved"),
+        default=False,
+        help_text=_("Stock has been deducted for this order and is held until payment or cancellation."),
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

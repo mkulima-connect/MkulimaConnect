@@ -6,6 +6,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from orders import services as order_services
 from orders.models import Order
 from products.models import Product
 
@@ -64,6 +65,9 @@ def _validate_terms(room, unit_price, quantity):
         )
     if qty > product.quantity:
         raise NegotiationError(_("The requested quantity exceeds the available stock."))
+    total_price = (price * qty).quantize(Decimal("0.01"))
+    if total_price > order_services.MAX_ORDER_TOTAL:
+        raise NegotiationError(_("Order total exceeds the maximum allowed value."))
     return price, qty
 
 
@@ -105,6 +109,10 @@ def accept_offer(offer, user):
         product = Product.objects.select_for_update().get(pk=room.product_id)
         if not product.is_available:
             raise NegotiationError(_("This offer is not currently available."))
+        try:
+            order_services.reserve_stock(product, qty)
+        except order_services.OrderError as exc:
+            raise NegotiationError(str(exc))
 
         offer.status = NegotiationOffer.STATUS_ACCEPTED
         offer.save(update_fields=["status", "updated_at"])
@@ -122,6 +130,7 @@ def accept_offer(offer, user):
             total_price=total_price,
             external_id=f"NEG-{uuid.uuid4().hex[:12].upper()}",
             status=Order.STATUS_PENDING,
+            stock_reserved=True,
         )
         room.status = ChatRoom.STATUS_ACCEPTED
         room.agreed_price = price

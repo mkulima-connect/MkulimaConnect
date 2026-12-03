@@ -37,6 +37,65 @@ class PaymentTests(ModelTestMixin):
         self.assertEqual(self.order.status, Order.STATUS_PAID)
         self.assertEqual(self.product.quantity, 8)
 
+    def _place_reserved_order(self, quantity=2):
+        self.client.force_login(self.buyer)
+        self.client.post(reverse("orders:place_order", args=[self.product.id]), {"quantity": quantity})
+        self.product.refresh_from_db()
+        return Order.objects.filter(buyer=self.buyer).latest("created_at")
+
+    def test_payment_success_does_not_double_deduct_reserved_stock(self):
+        order = self._place_reserved_order(2)
+        self.assertEqual(self.product.quantity, 8)
+        tx = Transaction.objects.create(
+            user=self.buyer,
+            order=order,
+            product=self.product,
+            amount=order.total_price,
+            transaction_id="TX-RESERVED-1",
+        )
+        res = self.client.post(
+            reverse("payments:callback"),
+            data='{"externalId":"TX-RESERVED-1","status":"success"}',
+            content_type="application/json",
+        )
+        self.assertEqual(res.status_code, 200)
+        order.refresh_from_db()
+        self.product.refresh_from_db()
+        self.assertEqual(order.status, Order.STATUS_PAID)
+        self.assertFalse(order.stock_reserved)
+        self.assertEqual(self.product.quantity, 8)
+
+        # Repeated gateway callbacks must stay idempotent.
+        self.client.post(
+            reverse("payments:callback"),
+            data='{"externalId":"TX-RESERVED-1","status":"success"}',
+            content_type="application/json",
+        )
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.quantity, 8)
+
+    def test_failed_payment_releases_reserved_stock(self):
+        order = self._place_reserved_order(2)
+        self.assertEqual(self.product.quantity, 8)
+        tx = Transaction.objects.create(
+            user=self.buyer,
+            order=order,
+            product=self.product,
+            amount=order.total_price,
+            transaction_id="TX-RESERVED-2",
+        )
+        res = self.client.post(
+            reverse("payments:callback"),
+            data='{"externalId":"TX-RESERVED-2","status":"failed"}',
+            content_type="application/json",
+        )
+        self.assertEqual(res.status_code, 200)
+        order.refresh_from_db()
+        self.product.refresh_from_db()
+        self.assertEqual(order.status, Order.STATUS_CANCELLED)
+        self.assertFalse(order.stock_reserved)
+        self.assertEqual(self.product.quantity, 10)
+
     @override_settings(PAYMENT_WEBHOOK_SECRET="secret123")
     def test_callback_rejects_bad_secret(self):
         tx = Transaction.objects.create(user=self.buyer, order=self.order, product=self.product, amount=self.order.total_price, transaction_id="TX-2")

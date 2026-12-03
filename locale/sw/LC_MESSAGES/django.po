@@ -1407,3 +1407,21 @@ msgstr "Jadiliana na msambazaji"
 
 msgid "Review negotiations"
 msgstr "Pitia majadiliano"
+
+msgid "stock reserved"
+msgstr "stock imehifadhiwa"
+
+msgid "Stock has been deducted for this order and is held until payment or cancellation."
+msgstr "Stock imetolewa kwa oda hii na imehifadhiwa hadi malipo au kughairiwa."
+
+msgid "Order total exceeds the maximum allowed value."
+msgstr "Jumla ya oda inazidi kiwango cha juu kinachoruhusiwa."
+
+msgid "Success"
+msgstr "Imefanikiwa"
+
+msgid "Failed"
+msgstr "Imeshindwa"
+
+msgid "Stock is reserved for this order until it is paid or cancelled."
+msgstr "Stock imehifadhiwa kwa oda hii hadi itakapolipwa au kughairiwa."

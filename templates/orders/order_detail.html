@@ -11,8 +11,11 @@
   <p><strong>{% trans "Unit price" %}:</strong> {{ order.product.price }} TZS / {{ order.product.get_unit_display }}</p>
   <p><strong>{% trans "Minimum order" %}:</strong> {{ order.product.min_order_quantity }} {{ order.product.get_unit_display }}</p>
   <p><strong>{% trans "Total" %}:</strong> {{ order.total_price }} TZS</p>
-  <p><strong>{% trans "Status" %}:</strong> {{ order.status }}</p>
+  <p><strong>{% trans "Status" %}:</strong> {{ order.get_status_display }}</p>
   <p><strong>{% trans "Reference" %}:</strong> {{ order.external_id }}</p>
+  {% if order.stock_reserved %}
+    <p class="muted">{% trans "Stock is reserved for this order until it is paid or cancelled." %}</p>
+  {% endif %}
 </div>
 
 {% if user.id == order.buyer_id and order.is_payable %}

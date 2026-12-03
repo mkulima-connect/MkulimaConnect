@@ -13,6 +13,7 @@ from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
+from orders import services as order_services
 from orders.models import Order
 from .models import Transaction
 from django.utils.translation import gettext as _
@@ -24,19 +25,12 @@ def _sync_order_from_transaction(tx: Transaction):
         return
     order = tx.order
     if tx.status == Transaction.STATUS_SUCCESS and order.status != Order.STATUS_PAID:
-        order.status = Order.STATUS_PAID
-        order.save(update_fields=["status", "updated_at"])
-        product = order.product
-        if product.quantity >= order.quantity:
-            product.quantity -= order.quantity
-        else:
-            product.quantity = 0
-        if product.quantity == 0:
-            product.sold = True
-        product.save(update_fields=["quantity", "sold", "updated_at"])
+        order_services.mark_order_paid(order)
     elif tx.status in {Transaction.STATUS_FAILED, Transaction.STATUS_CANCELLED} and order.status == Order.STATUS_PENDING:
-        order.status = Order.STATUS_CANCELLED
-        order.save(update_fields=["status", "updated_at"])
+        try:
+            order_services.cancel_order(order)
+        except order_services.OrderError:
+            pass
 
 
 @login_required
@@ -112,6 +106,7 @@ class PaymentCallbackView(View):
             return JsonResponse({"ok": False, "error": "transaction not found"}, status=404)
 
         if tx.status == Transaction.STATUS_SUCCESS:
+            _sync_order_from_transaction(tx)
             return JsonResponse({"ok": True, "status": tx.status, "idempotent": True})
 
         tx.raw_response = payload

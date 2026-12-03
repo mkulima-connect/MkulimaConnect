@@ -25,6 +25,57 @@ class OrderTests(ModelTestMixin):
         self.assertEqual(order.quantity, 2)
         self.assertEqual(order.total_price, Decimal("3000.00"))
 
+    def test_order_placement_reserves_stock(self):
+        self.client.force_login(self.buyer)
+        self.client.post(reverse("orders:place_order", args=[self.product.id]), {"quantity": 2})
+        self.product.refresh_from_db()
+        order = Order.objects.get(buyer=self.buyer)
+        self.assertTrue(order.stock_reserved)
+        self.assertEqual(self.product.quantity, 3)
+
+    def test_cancelling_order_restores_stock(self):
+        self.client.force_login(self.buyer)
+        self.client.post(reverse("orders:place_order", args=[self.product.id]), {"quantity": 2})
+        order = Order.objects.get(buyer=self.buyer)
+        self.client.post(reverse("orders:cancel_order", args=[order.id]))
+        order.refresh_from_db()
+        self.product.refresh_from_db()
+        self.assertEqual(order.status, Order.STATUS_CANCELLED)
+        self.assertFalse(order.stock_reserved)
+        self.assertEqual(self.product.quantity, 5)
+        self.assertFalse(self.product.sold)
+
+    def test_cancelling_sold_out_order_reopens_offer(self):
+        self.client.force_login(self.buyer)
+        self.client.post(reverse("orders:place_order", args=[self.product.id]), {"quantity": 5})
+        self.product.refresh_from_db()
+        self.assertTrue(self.product.sold)
+        order = Order.objects.get(buyer=self.buyer)
+        self.client.post(reverse("orders:cancel_order", args=[order.id]))
+        self.product.refresh_from_db()
+        self.assertFalse(self.product.sold)
+        self.assertEqual(self.product.quantity, 5)
+
+    def test_order_total_limit_is_enforced(self):
+        expensive = Product.objects.create(
+            farmer=self.farmer,
+            name="Premium seed",
+            description="Very expensive",
+            price=Decimal("90000000.00"),
+            location="Arusha",
+            quantity=5,
+        )
+        self.client.force_login(self.buyer)
+        res = self.client.post(
+            reverse("orders:place_order", args=[expensive.id]),
+            {"quantity": 2},
+            follow=True,
+        )
+        self.assertEqual(Order.objects.filter(product=expensive).count(), 0)
+        expensive.refresh_from_db()
+        self.assertEqual(expensive.quantity, 5)
+        self.assertContains(res, "Order total exceeds the maximum allowed value.")
+
     def test_cannot_order_own_product(self):
         self.client.force_login(self.farmer)
         self.client.post(reverse("orders:place_order", args=[self.product.id]), {"quantity": 1}, follow=True)
