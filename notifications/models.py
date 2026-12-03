@@ -15,6 +15,13 @@ class Notification(models.Model):
 
     title = models.CharField(_("title"), max_length=200)
     message = models.TextField(_("message"))
+    link = models.CharField(
+        _("link"),
+        max_length=500,
+        blank=True,
+        default="",
+        help_text=_("Optional internal URL, for example /chat/1/."),
+    )
     image = models.ImageField(_("image"), upload_to="notifications/images/", blank=True, null=True)
     video = models.FileField(_("video"), upload_to="notifications/videos/", blank=True, null=True)
     audience = models.CharField(_("audience"), max_length=20, choices=AUDIENCE_CHOICES, default=AUDIENCE_ALL)

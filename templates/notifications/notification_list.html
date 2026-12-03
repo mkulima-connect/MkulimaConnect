@@ -27,7 +27,7 @@
         <div class="notification-meta">
           <span>
             <span class="notification-audience{% if n.is_direct %} direct{% endif %}">
-              {% if n.is_direct %}{% trans "Order update" %}{% else %}{{ n.get_audience_display }}{% endif %}
+              {% if n.is_direct %}{% trans "Personal update" %}{% else %}{{ n.get_audience_display }}{% endif %}
             </span>
             {% if n.is_direct and not n.is_read %}<span class="notification-audience new">{% trans "New" %}</span>{% endif %}
           </span>
@@ -43,6 +43,9 @@
             <source src="{{ n.video.url }}">
             {% trans "Your browser does not support the video tag." %}
           </video>
+        {% endif %}
+        {% if n.link %}
+          <p><a class="text-link" href="{{ n.link }}">{% trans "Open" %} &rarr;</a></p>
         {% endif %}
       </article>
       {% empty %}

@@ -7,7 +7,9 @@ from django.test import TransactionTestCase, override_settings
 from django.urls import reverse
 
 from MkulimaSystem.asgi import application
+from chat import services
 from chat.models import ChatRoom, Message, NegotiationOffer
+from notifications.models import Notification
 from orders.models import Order
 from products.models import Product
 from tests import ModelTestMixin
@@ -296,6 +298,92 @@ class ChatTests(ModelTestMixin):
         res = self.client.get(reverse("chat:start", args=[self.product.id]))
         self.assertRedirects(res, reverse("products:product_detail", args=[self.product.id]))
         self.assertEqual(ChatRoom.objects.count(), 0)
+
+    def test_message_notifies_counterpart_with_link(self):
+        room = self._room()
+        self.client.force_login(self.buyer)
+        self.client.post(
+            reverse("chat:send_message", args=[room.id]),
+            {"message": "Can you deliver on Friday?"},
+        )
+        notification = Notification.objects.get(recipient=self.farmer)
+        self.assertEqual(notification.title, "New negotiation message")
+        self.assertIn("chatbuyer", notification.message)
+        self.assertIn("Friday", notification.message)
+        self.assertEqual(notification.link, reverse("chat:room", args=[room.id]))
+        self.assertEqual(Notification.objects.filter(recipient=self.buyer).count(), 0)
+
+    def test_offer_notifies_counterpart(self):
+        room = self._room()
+        self.client.force_login(self.buyer)
+        self.client.post(
+            reverse("chat:create_offer", args=[room.id]),
+            {"unit_price": "750.00", "quantity": 10},
+        )
+        notification = Notification.objects.get(recipient=self.farmer)
+        self.assertEqual(notification.title, "New negotiation offer")
+        self.assertIn("750.00", notification.message)
+        self.assertIn("Maize", notification.message)
+
+    def test_accepting_offer_notifies_proposer_with_order_link(self):
+        room = self._room()
+        offer = NegotiationOffer.objects.create(
+            room=room, proposed_by=self.buyer, unit_price=Decimal("700.00"), quantity=10
+        )
+        self.client.force_login(self.farmer)
+        self.client.post(reverse("chat:accept_offer", args=[room.id, offer.id]))
+        order = Order.objects.get()
+        notification = Notification.objects.get(recipient=self.buyer, title="Offer accepted")
+        self.assertIn(f"Order #{order.id}", notification.message)
+        self.assertEqual(notification.link, reverse("orders:order_detail", args=[order.id]))
+
+    def test_declining_offer_notifies_proposer(self):
+        room = self._room()
+        offer = NegotiationOffer.objects.create(
+            room=room, proposed_by=self.buyer, unit_price=Decimal("700.00"), quantity=10
+        )
+        self.client.force_login(self.farmer)
+        self.client.post(reverse("chat:reject_offer", args=[room.id, offer.id]))
+        notification = Notification.objects.get(recipient=self.buyer)
+        self.assertEqual(notification.title, "Offer declined")
+        self.assertIn("chatfarmer", notification.message)
+
+    def test_withdrawing_offer_notifies_counterpart(self):
+        room = self._room()
+        offer = NegotiationOffer.objects.create(
+            room=room, proposed_by=self.buyer, unit_price=Decimal("700.00"), quantity=10
+        )
+        self.client.force_login(self.buyer)
+        self.client.post(reverse("chat:reject_offer", args=[room.id, offer.id]))
+        notification = Notification.objects.get(recipient=self.farmer)
+        self.assertEqual(notification.title, "Offer withdrawn")
+
+    def test_closing_negotiation_notifies_counterpart(self):
+        room = self._room()
+        self.client.force_login(self.buyer)
+        self.client.post(reverse("chat:close_negotiation", args=[room.id]))
+        notification = Notification.objects.get(recipient=self.farmer)
+        self.assertEqual(notification.title, "Negotiation closed")
+        self.assertIn("chatbuyer", notification.message)
+
+    def test_staff_closing_negotiation_notifies_both_parties(self):
+        room = self._room()
+        self.client.force_login(self.staff)
+        self.client.post(reverse("chat:close_negotiation", args=[room.id]))
+        for user in (self.buyer, self.farmer):
+            with self.subTest(user=user.username):
+                notification = Notification.objects.get(recipient=user)
+                self.assertEqual(notification.title, "Negotiation closed")
+                self.assertIn("MkulimaConnect team", notification.message)
+
+    def test_notification_list_shows_deep_link(self):
+        room = self._room()
+        services.send_message(room, self.farmer, "We can deliver on Friday.")
+        self.client.force_login(self.buyer)
+        response = self.client.get(reverse("notifications:list"))
+        self.assertContains(response, "New negotiation message")
+        self.assertContains(response, f'href="{reverse("chat:room", args=[room.id])}"')
+        self.assertContains(response, "Open")
 
 from asgiref.sync import async_to_sync
 from channels.testing import WebsocketCommunicator

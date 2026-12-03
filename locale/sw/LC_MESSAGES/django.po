@@ -1650,3 +1650,57 @@ msgstr "Ingia kama mnunuzi aliye na oda iliyowasilishwa ili kuacha maoni."
 
 msgid "Buyer reviews"
 msgstr "Maoni ya wanunuzi"
+
+msgid "Personal update"
+msgstr "Taarifa binafsi"
+
+msgid "Link"
+msgstr "Kiungo"
+
+msgid "link"
+msgstr "kiungo"
+
+msgid "Optional internal URL, for example /chat/1/."
+msgstr "URL ya ndani ya hiari, kwa mfano /chat/1/."
+
+msgid "this negotiation"
+msgstr "majadiliano haya"
+
+msgid "New negotiation offer"
+msgstr "Ofa mpya ya majadiliano"
+
+msgid "%(user)s proposed %(price)s TZS per unit for %(quantity)s of %(product)s."
+msgstr "%(user)s amependekeza TZS %(price)s kwa kila kipimo kwa %(quantity)s ya %(product)s."
+
+msgid "Offer accepted"
+msgstr "Ofa imekubaliwa"
+
+msgid "%(user)s accepted your offer for %(quantity)s of %(product)s. Order #%(order_id)s is ready for payment."
+msgstr "%(user)s amekubali ofa yako ya %(quantity)s ya %(product)s. Oda #%(order_id)s iko tayari kwa malipo."
+
+msgid "Offer withdrawn"
+msgstr "Ofa imeondolewa"
+
+msgid "%(user)s withdrew their offer for %(product)s."
+msgstr "%(user)s ameondoa ofa yake ya %(product)s."
+
+msgid "Offer declined"
+msgstr "Ofa imekataliwa"
+
+msgid "%(user)s declined your offer for %(product)s."
+msgstr "%(user)s amekataa ofa yako ya %(product)s."
+
+msgid "New negotiation message"
+msgstr "Ujumbe mpya wa majadiliano"
+
+msgid "%(user)s sent a message about %(product)s: %(preview)s"
+msgstr "%(user)s ametuma ujumbe kuhusu %(product)s: %(preview)s"
+
+msgid "Negotiation closed"
+msgstr "Majadiliano yamefungwa"
+
+msgid "%(user)s closed the negotiation for %(product)s."
+msgstr "%(user)s amefunga majadiliano ya %(product)s."
+
+msgid "The MkulimaConnect team closed the negotiation for %(product)s."
+msgstr "Timu ya MkulimaConnect imefunga majadiliano ya %(product)s."

@@ -3,9 +3,11 @@ from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from notifications.services import notify_user
 from orders import services as order_services
 from orders.models import Order
 from products.models import Product
@@ -15,6 +17,23 @@ from .models import ChatRoom, Message, NegotiationOffer
 
 class NegotiationError(Exception):
     """A user-facing negotiation rule violation."""
+
+
+def _room_link(room):
+    return reverse("chat:room", args=[room.pk])
+
+
+def _product_name(room):
+    return room.product.name if room.product_id else _("this negotiation")
+
+
+def _notify_counterpart(room, user, title, message, link=None):
+    return notify_user(
+        room.counterpart_for(user),
+        title,
+        message,
+        link=link or _room_link(room),
+    )
 
 
 def get_or_create_negotiation(product, user):
@@ -85,6 +104,18 @@ def create_offer(room, user, unit_price, quantity, note=""):
         note=(note or "").strip()[:2000],
     )
     room.save(update_fields=["updated_at"])
+    _notify_counterpart(
+        room,
+        user,
+        _("New negotiation offer"),
+        _("%(user)s proposed %(price)s TZS per unit for %(quantity)s of %(product)s.")
+        % {
+            "user": user.username,
+            "price": f"{price:.2f}",
+            "quantity": qty,
+            "product": _product_name(room),
+        },
+    )
     return offer
 
 
@@ -137,6 +168,18 @@ def accept_offer(offer, user):
         room.agreed_quantity = qty
         room.order = order
         room.save(update_fields=["status", "agreed_price", "agreed_quantity", "order", "updated_at"])
+        notify_user(
+            offer.proposed_by,
+            _("Offer accepted"),
+            _("%(user)s accepted your offer for %(quantity)s of %(product)s. Order #%(order_id)s is ready for payment.")
+            % {
+                "user": user.username,
+                "quantity": qty,
+                "product": product.name,
+                "order_id": order.id,
+            },
+            link=reverse("orders:order_detail", args=[order.id]),
+        )
     return order, offer
 
 
@@ -154,6 +197,22 @@ def reject_offer(offer, user):
     )
     offer.save(update_fields=["status", "updated_at"])
     offer.room.save(update_fields=["updated_at"])
+    if offer.status == NegotiationOffer.STATUS_WITHDRAWN:
+        _notify_counterpart(
+            offer.room,
+            user,
+            _("Offer withdrawn"),
+            _("%(user)s withdrew their offer for %(product)s.")
+            % {"user": user.username, "product": _product_name(offer.room)},
+        )
+    else:
+        notify_user(
+            offer.proposed_by,
+            _("Offer declined"),
+            _("%(user)s declined your offer for %(product)s.")
+            % {"user": user.username, "product": _product_name(offer.room)},
+            link=_room_link(offer.room),
+        )
     return offer
 
 
@@ -168,6 +227,23 @@ def close_negotiation(room, user):
         status=NegotiationOffer.STATUS_DECLINED,
         updated_at=timezone.now(),
     )
+    if room.is_participant(user):
+        _notify_counterpart(
+            room,
+            user,
+            _("Negotiation closed"),
+            _("%(user)s closed the negotiation for %(product)s.")
+            % {"user": user.username, "product": _product_name(room)},
+        )
+    else:
+        for participant in (room.buyer, room.farmer):
+            notify_user(
+                participant,
+                _("Negotiation closed"),
+                _("The MkulimaConnect team closed the negotiation for %(product)s.")
+                % {"product": _product_name(room)},
+                link=_room_link(room),
+            )
     return room
 
 
@@ -181,6 +257,16 @@ def send_message(room, user, content):
         raise NegotiationError(_("Enter a message before sending."))
     message = Message.objects.create(chat_room=room, sender=user, content=content[:2000])
     room.save(update_fields=["updated_at"])
+    preview = message.content[:120]
+    if len(message.content) > 120:
+        preview = f"{preview}…"
+    _notify_counterpart(
+        room,
+        user,
+        _("New negotiation message"),
+        _("%(user)s sent a message about %(product)s: %(preview)s")
+        % {"user": user.username, "product": _product_name(room), "preview": preview},
+    )
     return message
 
 
