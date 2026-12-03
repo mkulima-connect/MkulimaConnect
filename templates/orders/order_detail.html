@@ -18,6 +18,20 @@
   {% endif %}
 </div>
 
+<div class="card">
+  <h2>{% trans "Fulfilment" %}</h2>
+  <ol class="fulfilment-steps">
+    {% for step in order.fulfilment_steps %}
+    <li class="{% if step.done %}done{% endif %}{% if step.current %} current{% endif %}">
+      <span class="fulfilment-dot"></span>{{ step.label }}
+    </li>
+    {% endfor %}
+  </ol>
+  {% if order.fulfilment_updated_at %}
+    <p class="muted">{% trans "Updated" %}: {{ order.fulfilment_updated_at|date:"M d, Y H:i" }}</p>
+  {% endif %}
+</div>
+
 {% if user.id == order.buyer_id and order.is_payable %}
 <div class="card">
   <h2>{% trans "Payment" %}</h2>
@@ -42,7 +56,15 @@
       <button class="btn" type="submit">{% trans "Decline Order" %}</button>
     </form>
   {% elif order.status == "paid" %}
-    <p class="muted">{% trans "Payment has been received. Mark the order completed once it is delivered." %}</p>
+    <p class="muted">{% trans "Payment has been received. Update fulfilment and mark the order completed once it is delivered." %}</p>
+    {% with next=order.next_fulfilment %}
+    {% if next %}
+      <form method="post" action="{% url 'orders:update_fulfilment' order.id %}" style="margin-bottom:.5rem;">{% csrf_token %}
+        <input type="hidden" name="fulfilment_status" value="{{ next.0 }}">
+        <button class="btn-primary" type="submit">{% trans "Mark as" %} {{ next.1 }}</button>
+      </form>
+    {% endif %}
+    {% endwith %}
     <form method="post" action="{% url 'orders:complete_order' order.id %}">{% csrf_token %}
       <button class="btn-primary" type="submit">{% trans "Mark as Completed" %}</button>
     </form>

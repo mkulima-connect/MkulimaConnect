@@ -1572,3 +1572,63 @@ msgstr "Matumizi yaliyolipwa"
 
 msgid "No buyer activity yet."
 msgstr "Hakuna shughuli ya mnunuzi bado."
+
+msgid "Awaiting dispatch"
+msgstr "Inasubiri kutumwa"
+
+msgid "Packed"
+msgstr "Imefungwa"
+
+msgid "Shipped"
+msgstr "Imesafirishwa"
+
+msgid "Delivered"
+msgstr "Imewasilishwa"
+
+msgid "fulfilment status"
+msgstr "hali ya utoaji"
+
+msgid "fulfilment updated at"
+msgstr "utoaji ulisasishwa saa"
+
+msgid "Order packed"
+msgstr "Oda imefungwa"
+
+msgid "Order shipped"
+msgstr "Oda imesafirishwa"
+
+msgid "Order delivered"
+msgstr "Oda imewasilishwa"
+
+msgid "Order #%(order_id)s for %(product)s has been packed and is ready for dispatch."
+msgstr "Oda #%(order_id)s ya %(product)s imefungwa na iko tayari kutumwa."
+
+msgid "Order #%(order_id)s for %(product)s has been shipped."
+msgstr "Oda #%(order_id)s ya %(product)s imesafirishwa."
+
+msgid "Order #%(order_id)s for %(product)s has been delivered."
+msgstr "Oda #%(order_id)s ya %(product)s imewasilishwa."
+
+msgid "Invalid fulfilment status."
+msgstr "Hali ya utoaji si sahihi."
+
+msgid "Fulfilment can only be updated for paid orders."
+msgstr "Utoaji unaweza kusasishwa kwa oda zilizolipwa tu."
+
+msgid "Fulfilment status can only move forward."
+msgstr "Hali ya utoaji inaweza tu kusonga mbele."
+
+msgid "Order fulfilment updated."
+msgstr "Utoaji wa oda umesasishwa."
+
+msgid "Fulfilment"
+msgstr "Utoaji"
+
+msgid "Mark as"
+msgstr "Weka kama"
+
+msgid "Payment has been received. Update fulfilment and mark the order completed once it is delivered."
+msgstr "Malipo yamepokelewa. Sasisha utoaji na weka oda kamilika mara itakapowasilishwa."
+
+msgid "Updated"
+msgstr "Imesasishwa"

@@ -82,3 +82,28 @@ def notify_order_completed(order):
         _("Order #%(order_id)s for %(product)s was marked completed by the supplier.")
         % {"order_id": order.id, "product": order.product.name},
     )
+
+
+def notify_order_fulfilment(order, stage):
+    if stage == "packed":
+        return notify_user(
+            order.buyer,
+            _("Order packed"),
+            _("Order #%(order_id)s for %(product)s has been packed and is ready for dispatch.")
+            % {"order_id": order.id, "product": order.product.name},
+        )
+    if stage == "shipped":
+        return notify_user(
+            order.buyer,
+            _("Order shipped"),
+            _("Order #%(order_id)s for %(product)s has been shipped.")
+            % {"order_id": order.id, "product": order.product.name},
+        )
+    if stage == "delivered":
+        return notify_user(
+            order.buyer,
+            _("Order delivered"),
+            _("Order #%(order_id)s for %(product)s has been delivered.")
+            % {"order_id": order.id, "product": order.product.name},
+        )
+    return None

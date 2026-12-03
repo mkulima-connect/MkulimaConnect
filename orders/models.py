@@ -17,6 +17,18 @@ class Order(models.Model):
         (STATUS_COMPLETED, _("Completed")),
     ]
 
+    FULFILMENT_PENDING = "pending"
+    FULFILMENT_PACKED = "packed"
+    FULFILMENT_SHIPPED = "shipped"
+    FULFILMENT_DELIVERED = "delivered"
+    FULFILMENT_CHOICES = [
+        (FULFILMENT_PENDING, _("Awaiting dispatch")),
+        (FULFILMENT_PACKED, _("Packed")),
+        (FULFILMENT_SHIPPED, _("Shipped")),
+        (FULFILMENT_DELIVERED, _("Delivered")),
+    ]
+    FULFILMENT_ORDER = [FULFILMENT_PENDING, FULFILMENT_PACKED, FULFILMENT_SHIPPED, FULFILMENT_DELIVERED]
+
     buyer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="orders")
     farmer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="sales")
     product = models.ForeignKey(Product, on_delete=models.PROTECT, related_name="orders")
@@ -29,6 +41,13 @@ class Order(models.Model):
         default=False,
         help_text=_("Stock has been deducted for this order and is held until payment or cancellation."),
     )
+    fulfilment_status = models.CharField(
+        _("fulfilment status"),
+        max_length=20,
+        choices=FULFILMENT_CHOICES,
+        default=FULFILMENT_PENDING,
+    )
+    fulfilment_updated_at = models.DateTimeField(_("fulfilment updated at"), null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -41,3 +60,30 @@ class Order(models.Model):
     @property
     def is_payable(self):
         return self.status == self.STATUS_PENDING
+
+    @property
+    def fulfilment_index(self):
+        try:
+            return self.FULFILMENT_ORDER.index(self.fulfilment_status)
+        except ValueError:
+            return 0
+
+    @property
+    def next_fulfilment(self):
+        index = self.fulfilment_index + 1
+        if index < len(self.FULFILMENT_CHOICES):
+            return self.FULFILMENT_CHOICES[index]
+        return None
+
+    @property
+    def fulfilment_steps(self):
+        current_index = self.fulfilment_index
+        return [
+            {
+                "value": value,
+                "label": label,
+                "done": index <= current_index,
+                "current": index == current_index,
+            }
+            for index, (value, label) in enumerate(self.FULFILMENT_CHOICES)
+        ]

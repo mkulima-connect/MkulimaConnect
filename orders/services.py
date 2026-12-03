@@ -8,6 +8,7 @@ from django.utils.translation import gettext as _
 from notifications.services import (
     notify_order_cancelled,
     notify_order_completed,
+    notify_order_fulfilment,
     notify_order_paid,
     notify_order_placed,
 )
@@ -130,6 +131,34 @@ def complete_order(order, actor=None):
         if order.status != Order.STATUS_PAID:
             raise OrderError(_("Only paid orders can be completed."))
         order.status = Order.STATUS_COMPLETED
-        order.save(update_fields=["status", "updated_at"])
+        updated_fields = ["status", "updated_at"]
+        if order.fulfilment_status != Order.FULFILMENT_DELIVERED:
+            # Completing an order implies that it was delivered.
+            order.fulfilment_status = Order.FULFILMENT_DELIVERED
+            order.fulfilment_updated_at = timezone.now()
+            updated_fields.extend(["fulfilment_status", "fulfilment_updated_at"])
+        order.save(update_fields=updated_fields)
         notify_order_completed(order)
+    return order
+
+
+def advance_fulfilment(order, target_status, actor=None):
+    """Move a paid order forward through the fulfilment stages."""
+    valid_statuses = {value for value, _label in Order.FULFILMENT_CHOICES}
+    if target_status not in valid_statuses:
+        raise OrderError(_("Invalid fulfilment status."))
+
+    with transaction.atomic():
+        order = Order.objects.select_for_update().select_related("product").get(pk=order.pk)
+        if order.status != Order.STATUS_PAID:
+            raise OrderError(_("Fulfilment can only be updated for paid orders."))
+        current_index = order.fulfilment_index
+        target_index = Order.FULFILMENT_ORDER.index(target_status)
+        if target_index <= current_index:
+            raise OrderError(_("Fulfilment status can only move forward."))
+
+        order.fulfilment_status = target_status
+        order.fulfilment_updated_at = timezone.now()
+        order.save(update_fields=["fulfilment_status", "fulfilment_updated_at", "updated_at"])
+        notify_order_fulfilment(order, target_status)
     return order

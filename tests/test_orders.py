@@ -197,6 +197,7 @@ class OrderTests(ModelTestMixin):
 
         order.refresh_from_db()
         self.assertEqual(order.status, Order.STATUS_COMPLETED)
+        self.assertEqual(order.fulfilment_status, Order.FULFILMENT_DELIVERED)
         self.assertTrue(
             Notification.objects.filter(recipient=self.buyer, title="Order completed").exists()
         )
@@ -225,3 +226,75 @@ class OrderTests(ModelTestMixin):
         services.mark_order_paid(order)
         order.refresh_from_db()
         self.assertEqual(order.status, Order.STATUS_COMPLETED)
+
+    def test_supplier_can_advance_fulfilment_stages(self):
+        order = self._place()
+        services.mark_order_paid(order)
+        self.client.force_login(self.farmer)
+
+        stages = [
+            (Order.FULFILMENT_PACKED, "Order packed"),
+            (Order.FULFILMENT_SHIPPED, "Order shipped"),
+            (Order.FULFILMENT_DELIVERED, "Order delivered"),
+        ]
+        for stage, title in stages:
+            with self.subTest(stage=stage):
+                res = self.client.post(
+                    reverse("orders:update_fulfilment", args=[order.id]),
+                    {"fulfilment_status": stage},
+                )
+                self.assertEqual(res.status_code, 302)
+                order.refresh_from_db()
+                self.assertEqual(order.fulfilment_status, stage)
+                self.assertIsNotNone(order.fulfilment_updated_at)
+                self.assertTrue(
+                    Notification.objects.filter(recipient=self.buyer, title=title).exists()
+                )
+
+    def test_fulfilment_cannot_move_backwards(self):
+        order = self._place()
+        services.mark_order_paid(order)
+        services.advance_fulfilment(order, Order.FULFILMENT_PACKED)
+        self.client.force_login(self.farmer)
+
+        self.client.post(
+            reverse("orders:update_fulfilment", args=[order.id]),
+            {"fulfilment_status": Order.FULFILMENT_PENDING},
+            follow=True,
+        )
+        order.refresh_from_db()
+        self.assertEqual(order.fulfilment_status, Order.FULFILMENT_PACKED)
+
+    def test_unpaid_order_cannot_be_fulfilled(self):
+        order = self._place()
+        self.client.force_login(self.farmer)
+
+        self.client.post(
+            reverse("orders:update_fulfilment", args=[order.id]),
+            {"fulfilment_status": Order.FULFILMENT_PACKED},
+            follow=True,
+        )
+        order.refresh_from_db()
+        self.assertEqual(order.fulfilment_status, Order.FULFILMENT_PENDING)
+
+    def test_buyer_cannot_update_fulfilment(self):
+        order = self._place()
+        services.mark_order_paid(order)
+        self.client.force_login(self.buyer)
+
+        res = self.client.post(
+            reverse("orders:update_fulfilment", args=[order.id]),
+            {"fulfilment_status": Order.FULFILMENT_PACKED},
+        )
+        self.assertEqual(res.status_code, 404)
+        order.refresh_from_db()
+        self.assertEqual(order.fulfilment_status, Order.FULFILMENT_PENDING)
+
+    def test_order_detail_shows_fulfilment_tracker(self):
+        order = self._place()
+        self.client.force_login(self.buyer)
+        res = self.client.get(reverse("orders:order_detail", args=[order.id]))
+        self.assertContains(res, "Awaiting dispatch")
+        self.assertContains(res, "Packed")
+        self.assertContains(res, "Delivered")
+        self.assertContains(res, "fulfilment-steps")

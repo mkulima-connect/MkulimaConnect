@@ -27,6 +27,7 @@
    - Farmers publish wholesale offers with price, unit, minimum order, grade, and terms.
    - Buyers browse and filter active offers; stock is reserved when an order is placed.
    - Suppliers can decline pending orders or complete paid orders; stock is restored on decline.
+   - Paid orders move through packed, shipped, and delivered fulfilment stages.
 
 3. **Order Notifications**
    - Buyers and suppliers receive direct order updates in the notifications inbox.

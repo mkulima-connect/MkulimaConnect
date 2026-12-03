@@ -868,6 +868,37 @@ form p { margin-bottom: .8rem; }
 .report-table .num { text-align: right; }
 .report-table a { color: var(--green-dark); font-weight: 600; }
 
+.fulfilment-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem 1.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fulfilment-steps li {
+  position: relative;
+  padding-left: 1.4rem;
+  color: var(--muted);
+  font-size: .9rem;
+  font-weight: 600;
+}
+
+.fulfilment-dot {
+  position: absolute;
+  left: 0;
+  top: .28rem;
+  width: .8rem;
+  height: .8rem;
+  border-radius: 50%;
+  background: #dfe7df;
+}
+
+.fulfilment-steps li.done { color: var(--green-dark); }
+.fulfilment-steps li.done .fulfilment-dot { background: var(--green); }
+.fulfilment-steps li.current .fulfilment-dot { box-shadow: 0 0 0 4px rgba(47, 133, 90, .18); }
+
 .dashboard-list-item {
   display: flex;
   flex-direction: column;

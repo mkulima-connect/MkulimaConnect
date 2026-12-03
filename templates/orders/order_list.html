@@ -13,13 +13,13 @@
       <div class="card">
         <h2>{% trans "Purchases" %}</h2>
         {% for order in bought_orders %}
-          <p><a href="{% url 'orders:order_detail' order.id %}">#{{ order.id }}</a> - {{ order.product.name }} - {{ order.quantity }} {{ order.product.get_unit_display }} - {{ order.get_status_display }} - {{ order.total_price }} TZS</p>
+          <p><a href="{% url 'orders:order_detail' order.id %}">#{{ order.id }}</a> - {{ order.product.name }} - {{ order.quantity }} {{ order.product.get_unit_display }} - {{ order.get_status_display }} - {% trans "Fulfilment" %}: {{ order.get_fulfilment_status_display }} - {{ order.total_price }} TZS</p>
         {% empty %}<p class="muted">{% trans "No purchases." %}</p>{% endfor %}
       </div>
       <div class="card">
         <h2>{% trans "Sales" %}</h2>
         {% for order in sold_orders %}
-          <p><a href="{% url 'orders:order_detail' order.id %}">#{{ order.id }}</a> - {{ order.product.name }} - {{ order.quantity }} {{ order.product.get_unit_display }} - {{ order.get_status_display }} - {{ order.total_price }} TZS</p>
+          <p><a href="{% url 'orders:order_detail' order.id %}">#{{ order.id }}</a> - {{ order.product.name }} - {{ order.quantity }} {{ order.product.get_unit_display }} - {{ order.get_status_display }} - {% trans "Fulfilment" %}: {{ order.get_fulfilment_status_display }} - {{ order.total_price }} TZS</p>
         {% empty %}<p class="muted">{% trans "No sales." %}</p>{% endfor %}
       </div>
     </div>
