@@ -5,6 +5,10 @@ from .models import Notification
 
 @admin.register(Notification)
 class NotificationAdmin(admin.ModelAdmin):
-    list_display = ("title", "audience", "created_by", "created_at")
-    list_filter = ("audience", "created_at")
-    search_fields = ("title", "message")
+    list_display = ("title", "recipient", "audience", "is_read", "created_by", "created_at")
+    list_filter = ("audience", "read_at", "created_at")
+    search_fields = ("title", "message", "recipient__username")
+
+    @admin.display(boolean=True, description="read")
+    def is_read(self, obj):
+        return obj.read_at is not None

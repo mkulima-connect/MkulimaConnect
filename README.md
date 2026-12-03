@@ -26,17 +26,22 @@
 2. **Product Listings**  
    - Farmers publish wholesale offers with price, unit, minimum order, grade, and terms.
    - Buyers browse and filter active offers; stock is reserved when an order is placed.
+   - Suppliers can decline pending orders or complete paid orders; stock is restored on decline.
 
-3. **Secure Negotiation & Messaging**  
+3. **Order Notifications**
+   - Buyers and suppliers receive direct order updates in the notifications inbox.
+   - An unread badge in the navigation highlights new order activity.
+
+4. **Secure Negotiation & Messaging**
    - Buyer and supplier negotiate price and quantity inside a participant-bound room.  
    - Structured offers can be accepted to create an order automatically.  
    - Staff can review negotiations and leave internal oversight notes.
 
-4. **Payments & Subscriptions**  
+5. **Payments & Subscriptions**
    - Payment gateway integration (suspended by default; configurable when ready).  
    - Tiered subscription plans (e.g., Basic, Premium) with expiry dates.
 
-5. **Admin Dashboard**  
+6. **Admin Dashboard**
    - Manage users, products, and transactions.  
    - View analytics and subscription status.
 

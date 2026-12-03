@@ -69,6 +69,20 @@ body {
 
 .nav-links a:hover { text-decoration: underline; }
 
+.nav-badge {
+  display: inline-block;
+  min-width: 1.15rem;
+  margin-left: .35rem;
+  padding: .1rem .35rem;
+  border-radius: 999px;
+  background: #dff3df;
+  color: var(--green-dark);
+  font-size: .72rem;
+  font-weight: 800;
+  text-align: center;
+  vertical-align: middle;
+}
+
 .logout-form { display: inline; margin: 0; }
 .logout-form .btn { padding: .4rem .75rem; font-size: .9rem; }
 
@@ -689,6 +703,9 @@ form p { margin-bottom: .8rem; }
   background: #e8f5e9;
   color: var(--green-dark);
 }
+
+.notification-audience.direct { background: #e3f0ff; color: #1d4f91; }
+.notification-audience.new { background: #fff3cd; color: #6b4f00; }
 
 .notification-card h2 { margin-bottom: .5rem; }
 

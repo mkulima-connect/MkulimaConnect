@@ -39,7 +39,7 @@
           {% endif %}
         {% elif user.is_authenticated %}
           <a href="{% url 'dashboards:home' %}">{% trans "Dashboard" %}</a>
-          <a href="{% url 'notifications:list' %}">{% trans "Notifications" %}</a>
+          <a href="{% url 'notifications:list' %}">{% trans "Notifications" %}{% if unread_notification_count %}<span class="nav-badge">{{ unread_notification_count }}</span>{% endif %}</a>
           <a href="{% url 'chat:inbox' %}">{% trans "Negotiations" %}</a>
           <a href="{% url 'orders:order_list' %}">{% trans "Orders" %}</a>
           {% if user.role == "farmer" %}

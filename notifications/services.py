@@ -1,0 +1,84 @@
+from django.utils.translation import gettext as _
+
+from .models import Notification
+
+
+def notify_user(user, title, message):
+    """Create a direct notification for a single user."""
+    if user is None:
+        return None
+    return Notification.objects.create(
+        recipient=user,
+        title=title,
+        message=message,
+        audience=Notification.AUDIENCE_ALL,
+    )
+
+
+def _unit_label(order):
+    return order.product.get_unit_display() or _("units")
+
+
+def notify_order_placed(order):
+    return notify_user(
+        order.farmer,
+        _("New order received"),
+        _(
+            "%(buyer)s placed an order for %(quantity)s %(unit)s of %(product)s (order #%(order_id)s)."
+        )
+        % {
+            "buyer": order.buyer.username,
+            "quantity": order.quantity,
+            "unit": _unit_label(order),
+            "product": order.product.name,
+            "order_id": order.id,
+        },
+    )
+
+
+def notify_order_paid(order):
+    notify_user(
+        order.buyer,
+        _("Payment received"),
+        _("Your payment for order #%(order_id)s has been received.") % {"order_id": order.id},
+    )
+    notify_user(
+        order.farmer,
+        _("Order paid"),
+        _("Order #%(order_id)s for %(product)s has been paid by %(buyer)s.")
+        % {"order_id": order.id, "product": order.product.name, "buyer": order.buyer.username},
+    )
+
+
+def notify_order_cancelled(order, actor=None):
+    actor_id = getattr(actor, "id", None)
+    if actor_id == order.buyer_id:
+        notify_user(
+            order.farmer,
+            _("Order cancelled"),
+            _("Order #%(order_id)s for %(product)s was cancelled by the buyer.")
+            % {"order_id": order.id, "product": order.product.name},
+        )
+    elif actor_id == order.farmer_id:
+        notify_user(
+            order.buyer,
+            _("Order declined"),
+            _("The supplier declined order #%(order_id)s for %(product)s.")
+            % {"order_id": order.id, "product": order.product.name},
+        )
+    else:
+        message = _("Order #%(order_id)s for %(product)s was cancelled.") % {
+            "order_id": order.id,
+            "product": order.product.name,
+        }
+        notify_user(order.buyer, _("Order cancelled"), message)
+        notify_user(order.farmer, _("Order cancelled"), message)
+
+
+def notify_order_completed(order):
+    return notify_user(
+        order.buyer,
+        _("Order completed"),
+        _("Order #%(order_id)s for %(product)s was marked completed by the supplier.")
+        % {"order_id": order.id, "product": order.product.name},
+    )

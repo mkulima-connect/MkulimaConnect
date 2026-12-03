@@ -8,4 +8,6 @@ urlpatterns = [
     path("place/<int:pk>/", views.place_order, name="place_order"),
     path("<int:order_id>/", views.order_detail, name="order_detail"),
     path("<int:order_id>/cancel/", views.cancel_order, name="cancel_order"),
+    path("<int:order_id>/decline/", views.decline_order, name="decline_order"),
+    path("<int:order_id>/complete/", views.complete_order, name="complete_order"),
 ]

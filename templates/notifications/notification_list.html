@@ -25,7 +25,12 @@
       {% for n in notifications %}
       <article class="card notification-card">
         <div class="notification-meta">
-          <span class="notification-audience">{{ n.get_audience_display }}</span>
+          <span>
+            <span class="notification-audience{% if n.is_direct %} direct{% endif %}">
+              {% if n.is_direct %}{% trans "Order update" %}{% else %}{{ n.get_audience_display }}{% endif %}
+            </span>
+            {% if n.is_direct and not n.is_read %}<span class="notification-audience new">{% trans "New" %}</span>{% endif %}
+          </span>
           <span class="muted">{{ n.created_at|date:"M d, Y H:i" }}</span>
         </div>
         <h2>{{ n.title }}</h2>

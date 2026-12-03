@@ -44,9 +44,35 @@ def order_list(request):
 def cancel_order(request, order_id):
     order = get_object_or_404(Order, id=order_id, buyer=request.user)
     try:
-        services.cancel_order(order)
+        services.cancel_order(order, actor=request.user)
     except services.OrderError as exc:
         messages.error(request, str(exc))
     else:
         messages.success(request, _("Order cancelled."))
+    return redirect("orders:order_detail", order_id=order.id)
+
+
+@login_required
+@require_POST
+def decline_order(request, order_id):
+    order = get_object_or_404(Order, id=order_id, farmer=request.user)
+    try:
+        services.cancel_order(order, actor=request.user)
+    except services.OrderError as exc:
+        messages.error(request, str(exc))
+    else:
+        messages.success(request, _("Order declined."))
+    return redirect("orders:order_detail", order_id=order.id)
+
+
+@login_required
+@require_POST
+def complete_order(request, order_id):
+    order = get_object_or_404(Order, id=order_id, farmer=request.user)
+    try:
+        services.complete_order(order, actor=request.user)
+    except services.OrderError as exc:
+        messages.error(request, str(exc))
+    else:
+        messages.success(request, _("Order marked as completed."))
     return redirect("orders:order_detail", order_id=order.id)

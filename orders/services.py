@@ -5,6 +5,12 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from notifications.services import (
+    notify_order_cancelled,
+    notify_order_completed,
+    notify_order_paid,
+    notify_order_placed,
+)
 from products.models import Product
 
 from .models import Order
@@ -60,7 +66,7 @@ def place_order(buyer, product_id, raw_quantity):
 
         total_price = order_total(product, quantity)
         reserve_stock(product, quantity)
-        return Order.objects.create(
+        order = Order.objects.create(
             buyer=buyer,
             farmer=product.farmer,
             product=product,
@@ -70,9 +76,11 @@ def place_order(buyer, product_id, raw_quantity):
             status=Order.STATUS_PENDING,
             stock_reserved=True,
         )
+        notify_order_placed(order)
+        return order
 
 
-def cancel_order(order):
+def cancel_order(order, actor=None):
     with transaction.atomic():
         order = Order.objects.select_for_update().get(pk=order.pk)
         if order.status != Order.STATUS_PENDING:
@@ -86,6 +94,7 @@ def cancel_order(order):
             order.stock_reserved = False
         order.status = Order.STATUS_CANCELLED
         order.save(update_fields=["status", "stock_reserved", "updated_at"])
+        notify_order_cancelled(order, actor=actor)
     return order
 
 
@@ -93,7 +102,7 @@ def mark_order_paid(order):
     """Convert a reservation into a sale, or deduct stock for legacy orders."""
     with transaction.atomic():
         order = Order.objects.select_for_update().get(pk=order.pk)
-        if order.status == Order.STATUS_PAID:
+        if order.status in {Order.STATUS_PAID, Order.STATUS_COMPLETED}:
             return order
 
         if order.stock_reserved:
@@ -110,4 +119,17 @@ def mark_order_paid(order):
 
         order.status = Order.STATUS_PAID
         order.save(update_fields=["status", "stock_reserved", "updated_at"])
+        notify_order_paid(order)
+    return order
+
+
+def complete_order(order, actor=None):
+    """Mark a paid order as completed after fulfilment."""
+    with transaction.atomic():
+        order = Order.objects.select_for_update().get(pk=order.pk)
+        if order.status != Order.STATUS_PAID:
+            raise OrderError(_("Only paid orders can be completed."))
+        order.status = Order.STATUS_COMPLETED
+        order.save(update_fields=["status", "updated_at"])
+        notify_order_completed(order)
     return order

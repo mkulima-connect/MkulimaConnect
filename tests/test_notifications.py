@@ -91,3 +91,35 @@ class NotificationTests(ModelTestMixin, TestCase):
         )
         self.assertEqual(res.status_code, 200)
         self.assertFalse(Notification.objects.filter(title="Nope").exists())
+
+    def test_direct_notification_only_visible_to_recipient(self):
+        farmer = self.create_user("farmer_direct", role="farmer")
+        buyer = self.create_user("buyer_direct", role="buyer")
+        Notification.objects.create(title="Private update", message="Only you", recipient=farmer)
+
+        self.client.force_login(farmer)
+        res = self.client.get(reverse("notifications:list"))
+        self.assertContains(res, "Private update")
+
+        self.client.force_login(buyer)
+        res = self.client.get(reverse("notifications:list"))
+        self.assertNotContains(res, "Private update")
+
+    def test_viewing_notifications_marks_direct_as_read(self):
+        farmer = self.create_user("farmer_read", role="farmer")
+        note = Notification.objects.create(title="Order update", message="Paid", recipient=farmer)
+        self.assertIsNone(note.read_at)
+
+        self.client.force_login(farmer)
+        self.client.get(reverse("notifications:list"))
+
+        note.refresh_from_db()
+        self.assertIsNotNone(note.read_at)
+
+    def test_unread_direct_notifications_count_in_navigation(self):
+        farmer = self.create_user("farmer_badge", role="farmer")
+        Notification.objects.create(title="Unread update", message="New", recipient=farmer)
+        self.client.force_login(farmer)
+
+        res = self.client.get(reverse("dashboards:farmer"))
+        self.assertContains(res, 'nav-badge">1<')

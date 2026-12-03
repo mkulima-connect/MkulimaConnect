@@ -33,6 +33,25 @@
 </div>
 {% endif %}
 
+{% if user.id == order.farmer_id %}
+<div class="card">
+  <h2>{% trans "Order actions" %}</h2>
+  {% if order.status == "pending" %}
+    <p class="muted">{% trans "You can decline this order before it is paid. Reserved stock returns to your offer." %}</p>
+    <form method="post" action="{% url 'orders:decline_order' order.id %}">{% csrf_token %}
+      <button class="btn" type="submit">{% trans "Decline Order" %}</button>
+    </form>
+  {% elif order.status == "paid" %}
+    <p class="muted">{% trans "Payment has been received. Mark the order completed once it is delivered." %}</p>
+    <form method="post" action="{% url 'orders:complete_order' order.id %}">{% csrf_token %}
+      <button class="btn-primary" type="submit">{% trans "Mark as Completed" %}</button>
+    </form>
+  {% else %}
+    <p class="muted">{% trans "No actions are available for this order." %}</p>
+  {% endif %}
+</div>
+{% endif %}
+
 <div class="card">
   <h2>{% trans "Transactions" %}</h2>
   {% for tx in order.transactions.all %}

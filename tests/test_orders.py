@@ -4,6 +4,8 @@ from decimal import Decimal
 from django.urls import reverse
 from django.utils import timezone
 
+from notifications.models import Notification
+from orders import services
 from orders.models import Order
 from products.models import Product
 from tests import ModelTestMixin
@@ -142,3 +144,84 @@ class OrderTests(ModelTestMixin):
         self.client.force_login(other)
         res = self.client.get(reverse("orders:order_detail", args=[order.id]))
         self.assertEqual(res.status_code, 302)
+
+    def _place(self, quantity=2):
+        self.client.force_login(self.buyer)
+        self.client.post(reverse("orders:place_order", args=[self.product.id]), {"quantity": quantity})
+        return Order.objects.get(buyer=self.buyer)
+
+    def test_placing_order_notifies_farmer(self):
+        order = self._place()
+        note = Notification.objects.get(recipient=self.farmer, title="New order received")
+        self.assertIn("Rice", note.message)
+        self.assertIn(str(order.id), note.message)
+
+    def test_farmer_can_decline_pending_order(self):
+        order = self._place()
+        self.client.force_login(self.farmer)
+        res = self.client.post(reverse("orders:decline_order", args=[order.id]))
+        self.assertEqual(res.status_code, 302)
+
+        order.refresh_from_db()
+        self.product.refresh_from_db()
+        self.assertEqual(order.status, Order.STATUS_CANCELLED)
+        self.assertFalse(order.stock_reserved)
+        self.assertEqual(self.product.quantity, 5)
+        self.assertTrue(
+            Notification.objects.filter(recipient=self.buyer, title="Order declined").exists()
+        )
+
+    def test_farmer_cannot_decline_paid_order(self):
+        order = self._place()
+        services.mark_order_paid(order)
+        self.client.force_login(self.farmer)
+        self.client.post(reverse("orders:decline_order", args=[order.id]), follow=True)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.STATUS_PAID)
+
+    def test_farmer_cannot_decline_another_farmers_order(self):
+        order = self._place()
+        other_farmer = self.create_user("other_farmer", role="farmer")
+        self.client.force_login(other_farmer)
+        res = self.client.post(reverse("orders:decline_order", args=[order.id]))
+        self.assertEqual(res.status_code, 404)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.STATUS_PENDING)
+
+    def test_farmer_can_complete_paid_order(self):
+        order = self._place()
+        services.mark_order_paid(order)
+        self.client.force_login(self.farmer)
+        res = self.client.post(reverse("orders:complete_order", args=[order.id]))
+        self.assertEqual(res.status_code, 302)
+
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.STATUS_COMPLETED)
+        self.assertTrue(
+            Notification.objects.filter(recipient=self.buyer, title="Order completed").exists()
+        )
+
+    def test_farmer_cannot_complete_pending_order(self):
+        order = self._place()
+        self.client.force_login(self.farmer)
+        self.client.post(reverse("orders:complete_order", args=[order.id]), follow=True)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.STATUS_PENDING)
+
+    def test_payment_notifies_buyer_and_farmer(self):
+        order = self._place()
+        services.mark_order_paid(order)
+        self.assertTrue(
+            Notification.objects.filter(recipient=self.buyer, title="Payment received").exists()
+        )
+        self.assertTrue(
+            Notification.objects.filter(recipient=self.farmer, title="Order paid").exists()
+        )
+
+    def test_completed_order_is_not_regressed_by_payment_sync(self):
+        order = self._place()
+        services.mark_order_paid(order)
+        services.complete_order(order)
+        services.mark_order_paid(order)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.STATUS_COMPLETED)

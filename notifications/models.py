@@ -18,6 +18,16 @@ class Notification(models.Model):
     image = models.ImageField(_("image"), upload_to="notifications/images/", blank=True, null=True)
     video = models.FileField(_("video"), upload_to="notifications/videos/", blank=True, null=True)
     audience = models.CharField(_("audience"), max_length=20, choices=AUDIENCE_CHOICES, default=AUDIENCE_ALL)
+    recipient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="notifications",
+        verbose_name=_("recipient"),
+        help_text=_("Leave blank for a broadcast announcement."),
+    )
+    read_at = models.DateTimeField(_("read at"), null=True, blank=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -35,6 +45,14 @@ class Notification(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def is_direct(self):
+        return self.recipient_id is not None
+
+    @property
+    def is_read(self):
+        return self.read_at is not None
 
     @property
     def is_video(self):

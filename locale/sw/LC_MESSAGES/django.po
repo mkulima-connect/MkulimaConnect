@@ -1425,3 +1425,87 @@ msgstr "Imeshindwa"
 
 msgid "Stock is reserved for this order until it is paid or cancelled."
 msgstr "Stock imehifadhiwa kwa oda hii hadi itakapolipwa au kughairiwa."
+
+msgid "recipient"
+msgstr "Mpokeaji"
+
+msgid "Leave blank for a broadcast announcement."
+msgstr "Acha wazi kwa tangazo la jumla."
+
+msgid "read at"
+msgstr "Ilisomwa saa"
+
+msgid "New order received"
+msgstr "Oda mpya imepokelewa"
+
+msgid "%(buyer)s placed an order for %(quantity)s %(unit)s of %(product)s (order #%(order_id)s)."
+msgstr "%(buyer)s ameweka oda ya %(quantity)s %(unit)s za %(product)s (oda #%(order_id)s)."
+
+msgid "units"
+msgstr "vipimo"
+
+msgid "Payment received"
+msgstr "Malipo yamepokelewa"
+
+msgid "Your payment for order #%(order_id)s has been received."
+msgstr "Malipo yako ya oda #%(order_id)s yamepokelewa."
+
+msgid "Order paid"
+msgstr "Oda imelipwa"
+
+msgid "Order #%(order_id)s for %(product)s has been paid by %(buyer)s."
+msgstr "Oda #%(order_id)s ya %(product)s imelipwa na %(buyer)s."
+
+msgid "Order cancelled"
+msgstr "Oda imeghairiwa"
+
+msgid "Order #%(order_id)s for %(product)s was cancelled by the buyer."
+msgstr "Oda #%(order_id)s ya %(product)s imeghairiwa na mnunuzi."
+
+msgid "Order declined"
+msgstr "Oda imekataliwa"
+
+msgid "The supplier declined order #%(order_id)s for %(product)s."
+msgstr "Msambazaji amekataa oda #%(order_id)s ya %(product)s."
+
+msgid "Order #%(order_id)s for %(product)s was cancelled."
+msgstr "Oda #%(order_id)s ya %(product)s imeghairiwa."
+
+msgid "Order completed"
+msgstr "Oda imekamilika"
+
+msgid "Order #%(order_id)s for %(product)s was marked completed by the supplier."
+msgstr "Oda #%(order_id)s ya %(product)s imewekwa kamilika na msambazaji."
+
+msgid "Only paid orders can be completed."
+msgstr "Oda zilizolipwa tu ndizo zinaweza kukamilishwa."
+
+msgid "Order declined."
+msgstr "Oda imekataliwa."
+
+msgid "Order marked as completed."
+msgstr "Oda imewekwa kama imekamilika."
+
+msgid "Order update"
+msgstr "Taarifa ya oda"
+
+msgid "New"
+msgstr "Mpya"
+
+msgid "Order actions"
+msgstr "Vitendo vya oda"
+
+msgid "You can decline this order before it is paid. Reserved stock returns to your offer."
+msgstr "Unaweza kukataa oda hii kabla ya kulipwa. Stock iliyohifadhiwa inarudi kwenye ofa yako."
+
+msgid "Decline Order"
+msgstr "Kataa Oda"
+
+msgid "Payment has been received. Mark the order completed once it is delivered."
+msgstr "Malipo yamepokelewa. Weka oda kamilika mara itakapowasilishwa."
+
+msgid "Mark as Completed"
+msgstr "Weka kama Imekamilika"
+
+msgid "No actions are available for this order."
+msgstr "Hakuna vitendo vinavyopatikana kwa oda hii."
