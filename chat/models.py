@@ -4,6 +4,7 @@ from decimal import Decimal
 from django.conf import settings
 from django.db import models
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 
@@ -66,6 +67,8 @@ class ChatRoom(models.Model):
         verbose_name=_("order"),
     )
     admin_note = models.TextField(_("admin note"), blank=True, default="")
+    buyer_last_read_at = models.DateTimeField(_("buyer last read at"), null=True, blank=True)
+    farmer_last_read_at = models.DateTimeField(_("farmer last read at"), null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -104,6 +107,35 @@ class ChatRoom(models.Model):
         if user.id == self.farmer_id:
             return self.buyer
         return None
+
+    def last_read_at_for(self, user):
+        if user.id == self.buyer_id:
+            return self.buyer_last_read_at
+        if user.id == self.farmer_id:
+            return self.farmer_last_read_at
+        return None
+
+    def mark_read(self, user, when=None):
+        """Record that a participant has seen the conversation up to now."""
+        if user.id == self.buyer_id:
+            field = "buyer_last_read_at"
+        elif user.id == self.farmer_id:
+            field = "farmer_last_read_at"
+        else:
+            return None
+        setattr(self, field, when or timezone.now())
+        self.save(update_fields=[field])
+        return getattr(self, field)
+
+    def unread_message_count(self, user):
+        """Count messages from the other party since the user last opened the room."""
+        if not self.is_participant(user):
+            return 0
+        messages = self.messages.exclude(sender=user)
+        cutoff = self.last_read_at_for(user)
+        if cutoff is not None:
+            messages = messages.filter(timestamp__gt=cutoff)
+        return messages.count()
 
     @property
     def is_open(self):

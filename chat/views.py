@@ -72,6 +72,9 @@ def inbox(request):
         )
         .order_by("-updated_at")
     )
+    rooms = list(rooms)
+    for room in rooms:
+        room.unread_count = room.unread_message_count(request.user)
     return render(request, "chat/inbox.html", {"rooms": rooms})
 
 
@@ -130,6 +133,8 @@ def room(request, room_id):
     room = _get_accessible_room(request, room_id)
     is_participant = room.is_participant(request.user)
     is_oversight = not is_participant and (request.user.is_staff or request.user.is_superuser)
+    if is_participant:
+        room.mark_read(request.user)
     chat_messages = room.messages.select_related("sender").order_by("timestamp")[:200]
     offers = room.offers.select_related("proposed_by").order_by("-created_at")
     offer_form = NegotiationOfferForm(room=room) if is_participant and room.is_open else None

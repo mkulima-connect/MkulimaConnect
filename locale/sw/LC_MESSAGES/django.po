@@ -1719,3 +1719,12 @@ msgstr "Zilizowasilishwa hivi karibuni"
 
 msgid "No delivered orders yet."
 msgstr "Hakuna oda zilizowasilishwa bado."
+
+msgid "new"
+msgstr "mpya"
+
+msgid "buyer last read at"
+msgstr "mnunuzi alisoma mwisho saa"
+
+msgid "farmer last read at"
+msgstr "mkulima alisoma mwisho saa"

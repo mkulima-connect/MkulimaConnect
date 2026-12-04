@@ -1445,6 +1445,7 @@ form p { margin-bottom: .8rem; }
 
 .status-badge.open { background: #e3f0ff; color: #1d4f91; }
 .status-badge.accepted { background: #dff3df; color: var(--green-dark); }
+.status-badge.new { background: #e3f0ff; color: #1d4f91; }
 .status-badge.declined { background: #fde4e4; color: #8a1f1f; }
 .status-badge.withdrawn { background: #eee; color: #555; }
 .status-badge.closed { background: #e6e6e6; color: #333; }

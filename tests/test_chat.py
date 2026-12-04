@@ -385,6 +385,60 @@ class ChatTests(ModelTestMixin):
         self.assertContains(response, f'href="{reverse("chat:room", args=[room.id])}"')
         self.assertContains(response, "Open")
 
+    def test_unread_count_tracks_other_party_messages(self):
+        room = self._room()
+        services.send_message(room, self.buyer, "Hello supplier")
+        self.assertEqual(room.unread_message_count(self.buyer), 0)
+        self.assertEqual(room.unread_message_count(self.farmer), 1)
+
+        services.send_message(room, self.farmer, "Hello buyer")
+        self.assertEqual(room.unread_message_count(self.buyer), 1)
+        self.assertEqual(room.unread_message_count(self.farmer), 1)
+
+    def test_opening_room_marks_messages_read(self):
+        room = self._room()
+        services.send_message(room, self.buyer, "Please confirm")
+        self.client.force_login(self.farmer)
+
+        self.client.get(reverse("chat:room", args=[room.id]))
+        room.refresh_from_db()
+        self.assertIsNotNone(room.farmer_last_read_at)
+        self.assertEqual(room.unread_message_count(self.farmer), 0)
+
+    def test_inbox_shows_unread_badge(self):
+        room = self._room()
+        services.send_message(room, self.buyer, "Any update?")
+        self.client.force_login(self.farmer)
+
+        response = self.client.get(reverse("chat:inbox"))
+        self.assertContains(response, "1 new")
+
+    def test_unread_badge_clears_after_opening_room(self):
+        room = self._room()
+        services.send_message(room, self.buyer, "Any update?")
+        self.client.force_login(self.farmer)
+
+        self.client.get(reverse("chat:room", args=[room.id]))
+        response = self.client.get(reverse("chat:inbox"))
+        self.assertNotContains(response, "1 new")
+
+    def test_nav_badge_counts_unread_negotiations(self):
+        room = self._room()
+        services.send_message(room, self.buyer, "New terms")
+        self.client.force_login(self.farmer)
+
+        response = self.client.get(reverse("products:product_list"))
+        self.assertEqual(response.context["unread_negotiation_count"], 1)
+        self.assertContains(response, 'class="nav-badge">1</span>')
+
+    def test_staff_have_no_negotiation_unread_badge(self):
+        room = self._room()
+        services.send_message(room, self.buyer, "New terms")
+        self.client.force_login(self.staff)
+
+        response = self.client.get(reverse("products:product_list"))
+        self.assertEqual(response.context["unread_negotiation_count"], 0)
+
 from asgiref.sync import async_to_sync
 from channels.testing import WebsocketCommunicator
 from django.contrib.auth import get_user_model

@@ -34,6 +34,7 @@
    - Buyers and suppliers receive direct order updates in the notifications inbox.
    - An unread badge in the navigation highlights new order activity.
    - Negotiation messages, offers, and closures also notify the other party with a direct link back to the room.
+   - Unread negotiation messages show a badge in the navigation and on each inbox conversation.
 
 4. **Secure Negotiation & Messaging**
    - Buyer and supplier negotiate price and quantity inside a participant-bound room.  
