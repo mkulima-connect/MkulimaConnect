@@ -18,7 +18,7 @@ from notifications.models import Notification
 from notifications.services import visible_notifications
 from orders.models import Order
 from payments.models import Transaction
-from products.models import FavoriteSupplier, Product
+from products.models import FavoriteSupplier, Product, SavedSearch
 from products.services import regional_market_prices, supplier_scorecard
 
 User = get_user_model()
@@ -97,6 +97,7 @@ def buyer_dashboard(request):
     offers = Product.available().exclude(farmer=request.user).select_related("farmer").order_by("-created_at")
     recent_orders = orders.select_related("product", "farmer").order_by("-created_at")[:8]
     spend_total = orders.exclude(status=Order.STATUS_CANCELLED).aggregate(total=Sum("total_price"))["total"] or 0
+    saved_searches = SavedSearch.objects.filter(buyer=request.user).order_by("-created_at")
     saved_suppliers = (
         FavoriteSupplier.objects.filter(buyer=request.user)
         .select_related("supplier")
@@ -107,6 +108,7 @@ def buyer_dashboard(request):
         "offers": offers[:8],
         "recent_orders": recent_orders,
         "saved_suppliers": saved_suppliers[:6],
+        "saved_searches": saved_searches[:5],
         "notifications": visible_notifications(request.user)[:5],
         "stats": {
             "available_offers": offers.count(),
@@ -114,6 +116,7 @@ def buyer_dashboard(request):
             "completed_orders": orders.filter(status=Order.STATUS_COMPLETED).count(),
             "spend_total": spend_total,
             "saved_suppliers": saved_suppliers.count(),
+            "saved_searches": saved_searches.count(),
         },
     }
     return render(request, "dashboards/buyer.html", context)

@@ -123,3 +123,53 @@ class FavoriteSupplier(models.Model):
 
     def __str__(self):
         return f"{self.buyer} -> {self.supplier}"
+
+
+class SavedSearch(models.Model):
+    buyer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="saved_searches",
+        verbose_name=_("buyer"),
+    )
+    query = models.CharField(_("search terms"), max_length=255, blank=True, default="")
+    category = models.CharField(_("category"), max_length=100, blank=True, default="")
+    location = models.CharField(_("location"), max_length=255, blank=True, default="")
+    unit = models.CharField(_("unit"), max_length=10, blank=True, default="")
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+    last_matched_at = models.DateTimeField(_("last matched at"), null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["buyer", "query", "category", "location", "unit"],
+                name="unique_saved_search_per_buyer",
+            )
+        ]
+        verbose_name = _("saved search")
+        verbose_name_plural = _("saved searches")
+
+    def __str__(self):
+        return self.label
+
+    @property
+    def label(self):
+        unit_label = ""
+        if self.unit:
+            unit_label = str(dict(Product.UNIT_CHOICES).get(self.unit, self.unit))
+        parts = [self.query, self.category, self.location, unit_label]
+        return " · ".join(part for part in parts if part) or str(_("All offers"))
+
+    def filters(self):
+        return {
+            "q": self.query,
+            "category": self.category,
+            "location": self.location,
+            "unit": self.unit,
+        }
+
+    def query_string(self):
+        from urllib.parse import urlencode
+
+        return urlencode({key: value for key, value in self.filters().items() if value})

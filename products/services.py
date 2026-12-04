@@ -3,12 +3,36 @@ from datetime import timedelta
 from django.db.models import Avg, Count, Max, Min, Q
 from django.utils import timezone
 
+from notifications.services import notify_new_offer
 from orders.models import Order
 
-from .models import Product, Review
+from .models import Product, Review, SavedSearch
 
 PAID_ORDER_STATUSES = [Order.STATUS_PAID, Order.STATUS_COMPLETED]
 SECONDS_PER_DAY = 86400
+
+
+def apply_product_filters(products, filters):
+    """Apply the marketplace filters shared by listings and saved-search alerts."""
+    query = (filters.get("q") or "").strip()
+    category = (filters.get("category") or "").strip()
+    location = (filters.get("location") or "").strip()
+    unit = (filters.get("unit") or "").strip()
+
+    if query:
+        products = products.filter(
+            Q(name__icontains=query)
+            | Q(description__icontains=query)
+            | Q(farmer__username__icontains=query)
+            | Q(farmer__business_name__icontains=query)
+        )
+    if category:
+        products = products.filter(category__iexact=category)
+    if location:
+        products = products.filter(location__icontains=location)
+    if unit:
+        products = products.filter(unit=unit)
+    return products
 
 
 def supplier_scorecard(supplier):
@@ -204,3 +228,35 @@ def regional_market_prices(farmer, region=None, trend_days=30):
         "regions": regions,
         "has_own_offers": bool(own_prices),
     }
+
+
+def matching_saved_searches(product):
+    """Return saved searches whose filters match a newly published offer."""
+    matches = []
+    available_product = Product.available().filter(pk=product.pk)
+    searches = SavedSearch.objects.select_related("buyer").all()
+    for saved in searches:
+        buyer = saved.buyer
+        if getattr(buyer, "role", "") != "buyer" or not buyer.is_active:
+            continue
+        if apply_product_filters(available_product, saved.filters()).exists():
+            matches.append(saved)
+    return matches
+
+
+def notify_new_product_matches(product):
+    """Send one alert per buyer for a new offer, even if several searches match."""
+    matches = matching_saved_searches(product)
+    if not matches:
+        return []
+
+    by_buyer = {}
+    for saved in matches:
+        by_buyer.setdefault(saved.buyer_id, (saved.buyer, saved))
+        saved.last_matched_at = timezone.now()
+        saved.save(update_fields=["last_matched_at"])
+
+    return [
+        notify_new_offer(buyer, product, saved.label)
+        for buyer, saved in by_buyer.values()
+    ]

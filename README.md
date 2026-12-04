@@ -31,7 +31,7 @@
    - Farmers compare their prices with active peer offers in their region on the market prices page.
    - Paid orders move through packed, shipped, and delivered fulfilment stages.
    - Buyers can reorder a previous purchase at the current offer price and stock level.
-   - Buyers save favourite suppliers and reach them from the buyer dashboard.
+   - Buyers save favourite suppliers and saved marketplace filters with alerts for new matching offers.
    - The farmer dashboard includes a fulfilment queue with one-click stage updates.
 
 3. **Order Notifications**

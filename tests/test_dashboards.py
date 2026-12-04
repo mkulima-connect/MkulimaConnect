@@ -4,7 +4,7 @@ from django.urls import reverse
 
 from notifications.models import Notification
 from orders.models import Order
-from products.models import FavoriteSupplier, Product
+from products.models import FavoriteSupplier, Product, SavedSearch
 from tests import ModelTestMixin
 
 
@@ -124,6 +124,15 @@ class DashboardTests(ModelTestMixin):
         self.assertContains(response, "Regional price check")
         self.assertContains(response, "Below market")
         self.assertContains(response, reverse("products:market_prices"))
+
+    def test_buyer_dashboard_lists_saved_searches(self):
+        saved = SavedSearch.objects.create(buyer=self.buyer, query="Maize", location="Arusha")
+
+        self.client.force_login(self.buyer)
+        response = self.client.get(reverse("dashboards:buyer"))
+        self.assertContains(response, "Saved searches")
+        self.assertContains(response, "Maize · Arusha")
+        self.assertContains(response, reverse("products:delete_search", args=[saved.id]))
 
     def test_role_dashboards_enforce_roles(self):
         self.client.force_login(self.buyer)

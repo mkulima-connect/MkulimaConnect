@@ -4,9 +4,15 @@ from decimal import Decimal
 from django.urls import reverse
 from django.utils import timezone
 
+from notifications.models import Notification
 from orders.models import Order
-from products.models import FavoriteSupplier, Product, Review
-from products.services import regional_market_prices, supplier_scorecard
+from products.models import FavoriteSupplier, Product, Review, SavedSearch
+from products.services import (
+    matching_saved_searches,
+    notify_new_product_matches,
+    regional_market_prices,
+    supplier_scorecard,
+)
 from tests import ModelTestMixin
 
 
@@ -467,3 +473,101 @@ class ProductTests(ModelTestMixin):
         response = self.client.get(reverse("products:market_prices"), {"region": "all"})
         self.assertContains(response, "1300.00")
         self.assertContains(response, "700.00")
+
+    def test_buyer_can_save_search_from_filters(self):
+        self.client.force_login(self.buyer)
+        response = self.client.post(
+            reverse("products:save_search"),
+            {"q": "Maize", "location": "Arusha", "category": "", "unit": ""},
+        )
+        self.assertEqual(response.status_code, 302)
+
+        saved = SavedSearch.objects.get(buyer=self.buyer)
+        self.assertEqual(saved.query, "Maize")
+        self.assertEqual(saved.location, "Arusha")
+        self.assertEqual(saved.label, "Maize · Arusha")
+        self.assertIn("q=Maize", response.url)
+
+        self.client.post(
+            reverse("products:save_search"),
+            {"q": "Maize", "location": "Arusha", "category": "", "unit": ""},
+        )
+        self.assertEqual(SavedSearch.objects.count(), 1)
+
+    def test_empty_search_cannot_be_saved(self):
+        self.client.force_login(self.buyer)
+        response = self.client.post(reverse("products:save_search"), {}, follow=True)
+        self.assertContains(response, "Add a filter before saving a search.")
+        self.assertFalse(SavedSearch.objects.exists())
+
+    def test_only_buyers_can_save_searches(self):
+        self.client.force_login(self.farmer)
+        self.assertEqual(
+            self.client.post(reverse("products:save_search"), {"q": "Maize"}).status_code,
+            403,
+        )
+
+        self.client.logout()
+        response = self.client.post(reverse("products:save_search"), {"q": "Maize"})
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/accounts/login/", response.url)
+        self.assertFalse(SavedSearch.objects.exists())
+
+    def test_buyer_can_delete_only_own_saved_search(self):
+        saved = SavedSearch.objects.create(buyer=self.buyer, query="Maize")
+        other = self.create_user("other_buyer", role="buyer")
+
+        self.client.force_login(other)
+        response = self.client.post(reverse("products:delete_search", args=[saved.id]))
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(SavedSearch.objects.filter(pk=saved.pk).exists())
+
+        self.client.force_login(self.buyer)
+        response = self.client.post(reverse("products:delete_search", args=[saved.id]))
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(SavedSearch.objects.filter(pk=saved.pk).exists())
+
+    def test_new_product_notifies_matching_saved_search_once(self):
+        SavedSearch.objects.create(buyer=self.buyer, query="Beans")
+        SavedSearch.objects.create(buyer=self.buyer, category="grain")
+        self.client.force_login(self.farmer)
+
+        response = self.client.post(
+            reverse("products:product_create"),
+            {
+                "name": "Beans",
+                "description": "Fresh beans",
+                "price": "1800",
+                "location": "Moshi",
+                "category": "grain",
+                "quantity": 10,
+                "unit": Product.UNIT_KG,
+                "min_order_quantity": 1,
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+
+        notes = Notification.objects.filter(recipient=self.buyer, title="New matching offer")
+        self.assertEqual(notes.count(), 1)
+        self.assertIn("Beans", notes.first().message)
+        self.assertTrue(SavedSearch.objects.filter(buyer=self.buyer, last_matched_at__isnull=False).exists())
+
+    def test_new_product_does_not_notify_non_matching_search(self):
+        saved = SavedSearch.objects.create(buyer=self.buyer, query="Yams")
+        product = Product.objects.create(
+            farmer=self.farmer,
+            name="Beans",
+            description="Fresh beans",
+            price=Decimal("1800.00"),
+            location="Moshi",
+            quantity=10,
+        )
+
+        self.assertEqual(matching_saved_searches(product), [])
+        self.assertEqual(notify_new_product_matches(product), [])
+        self.assertFalse(Notification.objects.filter(recipient=self.buyer).exists())
+        saved.refresh_from_db()
+        self.assertIsNone(saved.last_matched_at)
+
+
+

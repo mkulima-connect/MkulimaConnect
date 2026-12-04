@@ -1860,3 +1860,54 @@ msgstr "Bei zote za soko"
 
 msgid "Add your region to your profile for local comparisons."
 msgstr "Ongeza mkoa wako kwenye wasifu kwa ulinganisho wa eneo lako."
+
+msgid "Add a filter before saving a search."
+msgstr "Ongeza kichujio kabla ya kuhifadhi utafutaji."
+
+msgid "Search saved. We will notify you when a matching offer is posted."
+msgstr "Utafutaji umehifadhiwa. Tutakujulisha ofa inayolingana itakapochapishwa."
+
+msgid "This search is already saved."
+msgstr "Utafutaji huu tayari umehifadhiwa."
+
+msgid "Saved search removed."
+msgstr "Utafutaji uliohifadhiwa umeondolewa."
+
+msgid "Save this search"
+msgstr "Hifadhi utafutaji huu"
+
+msgid "Search saved"
+msgstr "Utafutaji umehifadhiwa"
+
+msgid "Saved searches"
+msgstr "Utafutaji uliohifadhiwa"
+
+msgid "Find offers"
+msgstr "Tafuta ofa"
+
+msgid "Last match"
+msgstr "Mlingano wa mwisho"
+
+msgid "Waiting for a matching offer"
+msgstr "Inasubiri ofa inayolingana"
+
+msgid "Remove"
+msgstr "Ondoa"
+
+msgid "Save filters from the marketplace to get alerts for new offers."
+msgstr "Hifadhi vichujio kutoka sokoni ili upate arifa za ofa mpya."
+
+msgid "New matching offer"
+msgstr "Ofa mpya inayolingana"
+
+msgid "%(product)s is now available from %(supplier)s at %(price)s TZS. It matches your saved search: %(search)s."
+msgstr "%(product)s sasa inapatikana kutoka kwa %(supplier)s kwa %(price)s TZS. Inalingana na utafutaji wako uliohifadhiwa: %(search)s."
+
+msgid "search terms"
+msgstr "maneno ya utafutaji"
+
+msgid "last matched at"
+msgstr "mara ya mwisho kulinganishwa"
+
+msgid "saved search"
+msgstr "utafutaji uliohifadhiwa"

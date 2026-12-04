@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import FavoriteSupplier, Product, Review
+from .models import FavoriteSupplier, Product, Review, SavedSearch
 
 
 @admin.register(Product)
@@ -35,3 +35,11 @@ class FavoriteSupplierAdmin(admin.ModelAdmin):
     list_display = ("buyer", "supplier", "created_at")
     search_fields = ("buyer__username", "buyer__business_name", "supplier__username", "supplier__business_name")
     list_select_related = ("buyer", "supplier")
+
+
+@admin.register(SavedSearch)
+class SavedSearchAdmin(admin.ModelAdmin):
+    list_display = ("buyer", "query", "category", "location", "unit", "last_matched_at", "created_at")
+    list_filter = ("unit", "category")
+    search_fields = ("buyer__username", "buyer__business_name", "query", "location")
+    list_select_related = ("buyer",)

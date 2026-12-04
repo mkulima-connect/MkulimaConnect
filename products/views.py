@@ -3,14 +3,15 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.db.models import Avg, Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from accounts.decorators import role_required
 from orders.models import Order
 from .forms import ProductForm, ReviewForm
-from .models import FavoriteSupplier, Product, Review
-from .services import regional_market_prices, supplier_scorecard
+from .models import FavoriteSupplier, Product, Review, SavedSearch
+from .services import apply_product_filters, notify_new_product_matches, regional_market_prices, supplier_scorecard
 
 User = get_user_model()
 
@@ -38,24 +39,12 @@ def product_list(request):
         .order_by("-created_at")
     )
 
-    query = (request.GET.get("q") or "").strip()
-    category = (request.GET.get("category") or "").strip()
-    location = (request.GET.get("location") or "").strip()
-    unit = (request.GET.get("unit") or "").strip()
-
-    if query:
-        products = products.filter(
-            Q(name__icontains=query)
-            | Q(description__icontains=query)
-            | Q(farmer__username__icontains=query)
-            | Q(farmer__business_name__icontains=query)
-        )
-    if category:
-        products = products.filter(category__iexact=category)
-    if location:
-        products = products.filter(location__icontains=location)
-    if unit:
-        products = products.filter(unit=unit)
+    filters = {
+        key: (request.GET.get(key) or "").strip()
+        for key in ("q", "category", "location", "unit")
+    }
+    products = apply_product_filters(products, filters)
+    has_filters = any(filters.values())
 
     available_products = Product.available()
     categories = (
@@ -73,18 +62,30 @@ def product_list(request):
     available_units = set(available_products.values_list("unit", flat=True))
     units = [choice for choice in Product.UNIT_CHOICES if choice[0] in available_units]
 
+    can_save_search = (
+        request.user.is_authenticated
+        and getattr(request.user, "role", "") == "buyer"
+        and has_filters
+    )
+    has_saved_search = False
+    if can_save_search:
+        has_saved_search = SavedSearch.objects.filter(
+            buyer=request.user,
+            query=filters["q"],
+            category=filters["category"],
+            location=filters["location"],
+            unit=filters["unit"],
+        ).exists()
+
     context = {
         "products": products,
         "categories": categories,
         "locations": locations,
         "units": units,
-        "filters": {
-            "q": query,
-            "category": category,
-            "location": location,
-            "unit": unit,
-        },
-        "has_filters": any([query, category, location, unit]),
+        "filters": filters,
+        "has_filters": has_filters,
+        "can_save_search": can_save_search,
+        "has_saved_search": has_saved_search,
         "result_count": products.count(),
     }
     return render(request, "products/product_list.html", context)
@@ -181,6 +182,42 @@ def market_prices(request):
 @login_required
 @role_required(["buyer"])
 @require_POST
+def save_search(request):
+    filters = {
+        key: (request.POST.get(key) or "").strip()
+        for key in ("q", "category", "location", "unit")
+    }
+    if not any(filters.values()):
+        messages.error(request, _("Add a filter before saving a search."))
+        return redirect("products:product_list")
+
+    saved, created = SavedSearch.objects.get_or_create(
+        buyer=request.user,
+        query=filters["q"],
+        category=filters["category"],
+        location=filters["location"],
+        unit=filters["unit"],
+    )
+    if created:
+        messages.success(request, _("Search saved. We will notify you when a matching offer is posted."))
+    else:
+        messages.info(request, _("This search is already saved."))
+    return redirect(f"{reverse('products:product_list')}?{saved.query_string()}")
+
+
+@login_required
+@role_required(["buyer"])
+@require_POST
+def delete_search(request, pk):
+    saved = get_object_or_404(SavedSearch, pk=pk, buyer=request.user)
+    saved.delete()
+    messages.success(request, _("Saved search removed."))
+    return redirect("dashboards:buyer")
+
+
+@login_required
+@role_required(["buyer"])
+@require_POST
 def toggle_favorite(request, pk):
     supplier = get_object_or_404(User, pk=pk, role="farmer")
     if supplier.id == request.user.id:
@@ -206,6 +243,7 @@ def product_create(request):
             product = form.save(commit=False)
             product.farmer = request.user
             product.save()
+            notify_new_product_matches(product)
             messages.success(request, _("Product created."))
             return redirect("products:product_detail", pk=product.pk)
     else:

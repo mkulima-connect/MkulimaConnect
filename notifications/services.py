@@ -143,3 +143,22 @@ def notify_order_fulfilment(order, stage):
             link=_order_link(order),
         )
     return None
+
+
+def notify_new_offer(buyer, product, search_label):
+    """Notify a buyer when a newly published offer matches a saved search."""
+    return notify_user(
+        buyer,
+        _("New matching offer"),
+        _(
+            "%(product)s is now available from %(supplier)s at %(price)s TZS. "
+            "It matches your saved search: %(search)s."
+        )
+        % {
+            "product": product.name,
+            "supplier": product.farmer.business_name or product.farmer.username,
+            "price": product.price,
+            "search": search_label,
+        },
+        link=reverse("products:product_detail", args=[product.pk]),
+    )
