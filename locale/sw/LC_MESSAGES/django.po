@@ -1728,3 +1728,15 @@ msgstr "mnunuzi alisoma mwisho saa"
 
 msgid "farmer last read at"
 msgstr "mkulima alisoma mwisho saa"
+
+msgid "Reorder"
+msgstr "Agiza tena"
+
+msgid "Order placed again. Proceed to payment."
+msgstr "Oda imewekwa tena. Endelea na malipo."
+
+msgid "Place a new order for the same quantity at the current offer price."
+msgstr "Weka oda mpya kwa kiasi kilekile kwa bei ya sasa ya ofa."
+
+msgid "This offer is no longer available to order."
+msgstr "Ofa hii haipatikani tena kwa kuagiza."

@@ -74,6 +74,20 @@
 </div>
 {% endif %}
 
+{% if user.id == order.buyer_id %}
+<div class="card">
+  <h2>{% trans "Reorder" %}</h2>
+  {% if order.product.is_available %}
+    <p class="muted">{% trans "Place a new order for the same quantity at the current offer price." %}</p>
+    <form method="post" action="{% url 'orders:reorder' order.id %}">{% csrf_token %}
+      <button class="btn-primary" type="submit">{% trans "Reorder" %}</button>
+    </form>
+  {% else %}
+    <p class="muted">{% trans "This offer is no longer available to order." %}</p>
+  {% endif %}
+</div>
+{% endif %}
+
 <div class="card">
   <h2>{% trans "Transactions" %}</h2>
   {% for tx in order.transactions.all %}

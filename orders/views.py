@@ -41,6 +41,23 @@ def order_list(request):
 
 @login_required
 @require_POST
+def reorder(request, order_id):
+    order = get_object_or_404(
+        Order.objects.select_related("product"),
+        id=order_id,
+        buyer=request.user,
+    )
+    try:
+        new_order = services.place_order(request.user, order.product_id, order.quantity)
+    except services.OrderError as exc:
+        messages.error(request, str(exc))
+        return redirect("products:product_detail", pk=order.product_id)
+    messages.success(request, _("Order placed again. Proceed to payment."))
+    return redirect("orders:order_detail", order_id=new_order.id)
+
+
+@login_required
+@require_POST
 def cancel_order(request, order_id):
     order = get_object_or_404(Order, id=order_id, buyer=request.user)
     try:

@@ -35,6 +35,56 @@ class OrderTests(ModelTestMixin):
         self.assertTrue(order.stock_reserved)
         self.assertEqual(self.product.quantity, 3)
 
+    def test_buyer_can_reorder_previous_order(self):
+        self.client.force_login(self.buyer)
+        self.client.post(reverse("orders:place_order", args=[self.product.id]), {"quantity": 2})
+        original = Order.objects.get(buyer=self.buyer)
+
+        response = self.client.post(reverse("orders:reorder", args=[original.id]))
+        self.assertEqual(response.status_code, 302)
+
+        new_order = Order.objects.exclude(pk=original.pk).get(buyer=self.buyer)
+        self.assertNotEqual(new_order.external_id, original.external_id)
+        self.assertEqual(new_order.quantity, original.quantity)
+        self.assertEqual(new_order.total_price, original.total_price)
+        self.assertEqual(new_order.status, Order.STATUS_PENDING)
+        self.assertTrue(new_order.stock_reserved)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.quantity, 1)
+        self.assertTrue(
+            Notification.objects.filter(recipient=self.farmer, title="New order received").exists()
+        )
+
+    def test_reorder_respects_current_stock(self):
+        self.client.force_login(self.buyer)
+        self.client.post(reverse("orders:place_order", args=[self.product.id]), {"quantity": 3})
+        original = Order.objects.get(buyer=self.buyer)
+
+        response = self.client.post(reverse("orders:reorder", args=[original.id]), follow=True)
+        self.assertEqual(Order.objects.count(), 1)
+        self.assertContains(response, "Requested quantity exceeds available stock.")
+
+    def test_reorder_hidden_when_offer_unavailable(self):
+        self.client.force_login(self.buyer)
+        self.client.post(reverse("orders:place_order", args=[self.product.id]), {"quantity": 5})
+        original = Order.objects.get(buyer=self.buyer)
+        self.product.refresh_from_db()
+        self.assertTrue(self.product.sold)
+
+        response = self.client.get(reverse("orders:order_detail", args=[original.id]))
+        self.assertContains(response, "This offer is no longer available to order.")
+        self.assertNotContains(response, f'action="{reverse("orders:reorder", args=[original.id])}"')
+
+    def test_non_buyer_cannot_reorder_order(self):
+        self.client.force_login(self.buyer)
+        self.client.post(reverse("orders:place_order", args=[self.product.id]), {"quantity": 2})
+        original = Order.objects.get(buyer=self.buyer)
+
+        self.client.force_login(self.farmer)
+        response = self.client.post(reverse("orders:reorder", args=[original.id]))
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(Order.objects.count(), 1)
+
     def test_cancelling_order_restores_stock(self):
         self.client.force_login(self.buyer)
         self.client.post(reverse("orders:place_order", args=[self.product.id]), {"quantity": 2})
