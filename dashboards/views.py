@@ -17,6 +17,7 @@ from chat.models import ChatRoom
 from notifications.models import Notification
 from notifications.services import visible_notifications
 from orders.models import Order
+from orders.services import buyer_order_digest
 from payments.models import Transaction
 from products.models import FavoriteSupplier, Product, SavedSearch
 from products.services import regional_market_prices, supplier_scorecard
@@ -103,17 +104,19 @@ def buyer_dashboard(request):
         .select_related("supplier")
         .order_by("-created_at")
     )
+    digest = buyer_order_digest(request.user)
 
     context = {
         "offers": offers[:8],
         "recent_orders": recent_orders,
         "saved_suppliers": saved_suppliers[:6],
         "saved_searches": saved_searches[:5],
+        "digest": digest,
         "notifications": visible_notifications(request.user)[:5],
         "stats": {
             "available_offers": offers.count(),
-            "open_orders": orders.filter(status__in=[Order.STATUS_PENDING, Order.STATUS_PAID]).count(),
-            "completed_orders": orders.filter(status=Order.STATUS_COMPLETED).count(),
+            "open_orders": digest["open_count"],
+            "completed_orders": digest["completed_count"],
             "spend_total": spend_total,
             "saved_suppliers": saved_suppliers.count(),
             "saved_searches": saved_searches.count(),

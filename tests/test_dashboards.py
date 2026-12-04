@@ -134,6 +134,33 @@ class DashboardTests(ModelTestMixin):
         self.assertContains(response, "Maize · Arusha")
         self.assertContains(response, reverse("products:delete_search", args=[saved.id]))
 
+    def test_buyer_dashboard_shows_order_status_digest(self):
+        Order.objects.create(
+            buyer=self.buyer,
+            farmer=self.farmer,
+            product=self.product,
+            quantity=1,
+            total_price=Decimal("1000.00"),
+            external_id="dash-digest-pending",
+        )
+        Order.objects.create(
+            buyer=self.buyer,
+            farmer=self.farmer,
+            product=self.product,
+            quantity=1,
+            total_price=Decimal("1000.00"),
+            external_id="dash-digest-shipped",
+            status=Order.STATUS_PAID,
+            fulfilment_status=Order.FULFILMENT_SHIPPED,
+        )
+
+        self.client.force_login(self.buyer)
+        response = self.client.get(reverse("dashboards:buyer"))
+        self.assertContains(response, "Order status digest")
+        self.assertContains(response, reverse("orders:order_digest"))
+        self.assertContains(response, f"{reverse('orders:order_digest')}#shipped")
+        self.assertEqual(response.context["digest"]["open_count"], 2)
+
     def test_role_dashboards_enforce_roles(self):
         self.client.force_login(self.buyer)
         self.assertEqual(self.client.get(reverse("dashboards:farmer")).status_code, 403)

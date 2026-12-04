@@ -7,6 +7,9 @@
     <span class="dashboard-kicker">{% trans "Orders" %}</span>
     <h1>{% trans "My Orders" %}</h1>
     <p>{% trans "Track your purchases and sales in one place." %}</p>
+    {% if user.role == "buyer" %}
+      <a class="btn" href="{% url 'orders:order_digest' %}">{% trans "Open digest" %}</a>
+    {% endif %}
   </div>
   <div class="dashboard-content">
     <div class="dashboard-grid">

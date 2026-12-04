@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
+from accounts.decorators import role_required
 from products.models import Product
 
 from . import services
@@ -37,6 +38,16 @@ def order_list(request):
     bought = Order.objects.filter(buyer=request.user).select_related("product", "farmer")
     sold = Order.objects.filter(farmer=request.user).select_related("product", "buyer")
     return render(request, "orders/order_list.html", {"bought_orders": bought, "sold_orders": sold})
+
+
+@login_required
+@role_required(["buyer"])
+def order_digest(request):
+    return render(
+        request,
+        "orders/digest.html",
+        {"digest": services.buyer_order_digest(request.user)},
+    )
 
 
 @login_required

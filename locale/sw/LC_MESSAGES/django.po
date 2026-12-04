@@ -1911,3 +1911,63 @@ msgstr "mara ya mwisho kulinganishwa"
 
 msgid "saved search"
 msgstr "utafutaji uliohifadhiwa"
+
+msgid "Order status digest"
+msgstr "Muhtasari wa hali ya oda"
+
+msgid "Every purchase grouped by its current stage so nothing slips through."
+msgstr "Kila ununuzi umewekwa kwa hatua yake ya sasa ili hakuna lisilofuatiliwa."
+
+msgid "Open digest"
+msgstr "Fungua muhtasari"
+
+msgid "Open value"
+msgstr "Thamani ya oda zilizo wazi"
+
+msgid "Awaiting payment"
+msgstr "Inasubiri malipo"
+
+msgid "Overdue"
+msgstr "Imechelewa"
+
+msgid "Pending reviews"
+msgstr "Maoni yanayosubiri"
+
+msgid "orders"
+msgstr "oda"
+
+msgid "Leave a review"
+msgstr "Toa maoni"
+
+msgid "Open order"
+msgstr "Fungua oda"
+
+msgid "Nothing in this stage."
+msgstr "Hakuna chochote katika hatua hii."
+
+msgid "Closed orders"
+msgstr "Oda zilizofungwa"
+
+msgid "All orders"
+msgstr "Oda zote"
+
+msgid "No open orders right now."
+msgstr "Hakuna oda zilizo wazi kwa sasa."
+
+msgid "Reserved orders waiting for payment."
+msgstr "Oda zilizohifadhiwa zinazosubiri malipo."
+
+msgid "Paid orders the supplier has not packed yet."
+msgstr "Oda zilizolipwa ambazo msambazaji hajazifunga bado."
+
+msgid "Packed orders waiting to be shipped."
+msgstr "Oda zilizofungwa zinazosubiri kusafirishwa."
+
+msgid "Orders on the way to you."
+msgstr "Oda zilizo njiani kuja kwako."
+
+msgid "Delivered orders waiting for supplier completion or your review."
+msgstr "Oda zilizowasilishwa zinazosubiri msambazaji kukamilisha au wewe kutoa maoni."
+
+msgid "In transit"
+msgstr "Njiani"

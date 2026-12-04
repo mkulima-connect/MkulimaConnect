@@ -7,7 +7,7 @@ from django.utils import timezone
 from notifications.models import Notification
 from orders import services
 from orders.models import Order
-from products.models import Product
+from products.models import Product, Review
 from tests import ModelTestMixin
 
 
@@ -348,3 +348,74 @@ class OrderTests(ModelTestMixin):
         self.assertContains(res, "Packed")
         self.assertContains(res, "Delivered")
         self.assertContains(res, "fulfilment-steps")
+
+    def _digest_order(self, ident, status, fulfilment=Order.FULFILMENT_PENDING):
+        return Order.objects.create(
+            buyer=self.buyer,
+            farmer=self.farmer,
+            product=self.product,
+            quantity=1,
+            total_price=Decimal("1500.00"),
+            external_id=ident,
+            status=status,
+            fulfilment_status=fulfilment,
+        )
+
+    def test_buyer_digest_groups_orders_by_stage(self):
+        awaiting = self._digest_order("digest-pending", Order.STATUS_PENDING)
+        dispatch = self._digest_order("digest-dispatch", Order.STATUS_PAID)
+        packed = self._digest_order("digest-packed", Order.STATUS_PAID, Order.FULFILMENT_PACKED)
+        shipped = self._digest_order("digest-shipped", Order.STATUS_PAID, Order.FULFILMENT_SHIPPED)
+        delivered = self._digest_order("digest-delivered", Order.STATUS_PAID, Order.FULFILMENT_DELIVERED)
+        self._digest_order("digest-completed", Order.STATUS_COMPLETED, Order.FULFILMENT_DELIVERED)
+        self._digest_order("digest-cancelled", Order.STATUS_CANCELLED)
+
+        self.client.force_login(self.buyer)
+        response = self.client.get(reverse("orders:order_digest"))
+        self.assertEqual(response.status_code, 200)
+
+        digest = response.context["digest"]
+        stages = {stage["key"]: stage for stage in digest["stages"]}
+        self.assertEqual(stages["awaiting_payment"]["count"], 1)
+        self.assertEqual(stages["awaiting_dispatch"]["count"], 1)
+        self.assertEqual(stages["packed"]["count"], 1)
+        self.assertEqual(stages["shipped"]["count"], 1)
+        self.assertEqual(stages["delivered"]["count"], 1)
+        self.assertEqual(digest["open_count"], 5)
+        self.assertEqual(digest["completed_count"], 1)
+        self.assertEqual(digest["cancelled_count"], 1)
+        for order in [awaiting, dispatch, packed, shipped, delivered]:
+            self.assertContains(response, f"#{order.id}")
+
+    def test_digest_flags_overdue_orders(self):
+        order = self._digest_order("digest-overdue", Order.STATUS_PENDING)
+        Order.objects.filter(pk=order.pk).update(created_at=timezone.now() - timedelta(days=2))
+
+        self.client.force_login(self.buyer)
+        response = self.client.get(reverse("orders:order_digest"))
+        digest = response.context["digest"]
+        self.assertEqual(digest["stale_count"], 1)
+        self.assertEqual(digest["stages"][0]["stale_count"], 1)
+        self.assertContains(response, "Overdue")
+
+    def test_digest_prompts_reviews_for_delivered_orders(self):
+        order = self._digest_order("digest-review", Order.STATUS_PAID, Order.FULFILMENT_DELIVERED)
+
+        self.client.force_login(self.buyer)
+        response = self.client.get(reverse("orders:order_digest"))
+        self.assertEqual(response.context["digest"]["pending_reviews"], 1)
+        self.assertContains(response, "Leave a review")
+
+        Review.objects.create(product=self.product, user=self.buyer, rating=5, comment="Great produce")
+        response = self.client.get(reverse("orders:order_digest"))
+        self.assertEqual(response.context["digest"]["pending_reviews"], 0)
+        self.assertNotContains(response, "Leave a review")
+
+    def test_digest_is_buyer_only(self):
+        self.client.force_login(self.farmer)
+        self.assertEqual(self.client.get(reverse("orders:order_digest")).status_code, 403)
+
+        self.client.logout()
+        response = self.client.get(reverse("orders:order_digest"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/accounts/login/", response.url)

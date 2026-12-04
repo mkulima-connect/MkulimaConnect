@@ -32,6 +32,7 @@
    - Paid orders move through packed, shipped, and delivered fulfilment stages.
    - Buyers can reorder a previous purchase at the current offer price and stock level.
    - Buyers save favourite suppliers and saved marketplace filters with alerts for new matching offers.
+   - Buyers get an order-status digest grouping purchases into payment, dispatch, transit, delivered, and review stages with overdue flags.
    - The farmer dashboard includes a fulfilment queue with one-click stage updates.
 
 3. **Order Notifications**
