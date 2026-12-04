@@ -27,7 +27,7 @@
         <div class="notification-meta">
           <span>
             <span class="notification-audience{% if n.is_direct %} direct{% endif %}">
-              {% if n.is_direct %}{% trans "Personal update" %}{% else %}{{ n.get_audience_display }}{% endif %}
+              {% if n.is_direct %}{% trans "Personal update" %}{% else %}{{ n.get_audience_display }}{% if n.region %} · {{ n.region }}{% endif %}{% endif %}
             </span>
             {% if n.is_direct and not n.is_read %}<span class="notification-audience new">{% trans "New" %}</span>{% endif %}
           </span>

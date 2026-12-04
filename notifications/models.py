@@ -25,6 +25,13 @@ class Notification(models.Model):
     image = models.ImageField(_("image"), upload_to="notifications/images/", blank=True, null=True)
     video = models.FileField(_("video"), upload_to="notifications/videos/", blank=True, null=True)
     audience = models.CharField(_("audience"), max_length=20, choices=AUDIENCE_CHOICES, default=AUDIENCE_ALL)
+    region = models.CharField(
+        _("region"),
+        max_length=100,
+        blank=True,
+        default="",
+        help_text=_("Leave blank to reach every region. Otherwise matches the region on user profiles."),
+    )
     recipient = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,

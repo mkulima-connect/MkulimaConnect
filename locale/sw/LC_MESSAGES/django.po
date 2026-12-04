@@ -1764,3 +1764,9 @@ msgstr "Tafuta wasambazaji"
 
 msgid "Save suppliers from their profile to find them here."
 msgstr "Hifadhi wasambazaji kutoka kwenye wasifu wao ili kuwapata hapa."
+
+msgid "Leave blank to reach every region. Otherwise matches the region on user profiles."
+msgstr "Acha wazi ili kufikia kila mkoa. Vinginevyo inalingana na mkoa kwenye wasifu wa mtumiaji."
+
+msgid "All regions"
+msgstr "Mikoa yote"

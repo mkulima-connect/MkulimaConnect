@@ -7,17 +7,19 @@ from .models import Notification
 class NotificationForm(forms.ModelForm):
     class Meta:
         model = Notification
-        fields = ["title", "message", "image", "video", "audience", "link"]
+        fields = ["title", "message", "image", "video", "audience", "region", "link"]
         labels = {
             "title": _("Title"),
             "message": _("Message"),
             "image": _("Image"),
             "video": _("Video"),
             "audience": _("Audience"),
+            "region": _("Region"),
             "link": _("Link"),
         }
         widgets = {
             "message": forms.Textarea(attrs={"rows": 4}),
+            "region": forms.TextInput(attrs={"placeholder": _("All regions")}),
         }
 
     def clean(self):

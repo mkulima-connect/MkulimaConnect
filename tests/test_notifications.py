@@ -60,6 +60,105 @@ class NotificationTests(ModelTestMixin, TestCase):
         self.assertContains(res, "Buyers")
         self.assertNotContains(res, "Farmers")
 
+    def _regional_user(self, username, role, region):
+        user = self.create_user(username, role=role)
+        user.region = region
+        user.save(update_fields=["region"])
+        return user
+
+    def test_region_targeted_broadcast_only_visible_in_region(self):
+        Notification.objects.create(
+            title="Dodoma meetup",
+            message="Regional update",
+            audience=Notification.AUDIENCE_ALL,
+            region="Dodoma",
+        )
+
+        dodoma = self._regional_user("dodoma_viewer", "farmer", "Dodoma")
+        self.client.force_login(dodoma)
+        res = self.client.get(reverse("notifications:list"))
+        self.assertContains(res, "Dodoma meetup")
+
+        mbeya = self._regional_user("mbeya_viewer", "farmer", "Mbeya")
+        self.client.force_login(mbeya)
+        res = self.client.get(reverse("notifications:list"))
+        self.assertNotContains(res, "Dodoma meetup")
+
+    def test_regional_broadcast_still_respects_audience(self):
+        farmer = self._regional_user("dodoma_farmer", "farmer", "Dodoma")
+        self._regional_user("dodoma_buyer", "buyer", "Dodoma")
+        Notification.objects.create(
+            title="Farmer input subsidy",
+            message="Apply now",
+            audience=Notification.AUDIENCE_FARMERS,
+            region="Dodoma",
+        )
+
+        self.client.force_login(farmer)
+        res = self.client.get(reverse("notifications:list"))
+        self.assertContains(res, "Farmer input subsidy")
+
+        buyer = self._regional_user("dodoma_buyer2", "buyer", "Dodoma")
+        self.client.force_login(buyer)
+        res = self.client.get(reverse("notifications:list"))
+        self.assertNotContains(res, "Farmer input subsidy")
+
+    def test_region_match_is_case_insensitive(self):
+        farmer = self._regional_user("case_farmer", "farmer", "Dodoma")
+        Notification.objects.create(
+            title="Case update",
+            message="Regional update",
+            audience=Notification.AUDIENCE_ALL,
+            region="dodoma",
+        )
+        self.client.force_login(farmer)
+        res = self.client.get(reverse("notifications:list"))
+        self.assertContains(res, "Case update")
+
+    def test_user_without_region_does_not_see_regional_broadcast(self):
+        farmer = self.create_user("no_region_farmer", role="farmer")
+        Notification.objects.create(
+            title="Regional only",
+            message="Regional update",
+            audience=Notification.AUDIENCE_ALL,
+            region="Dodoma",
+        )
+        self.client.force_login(farmer)
+        res = self.client.get(reverse("notifications:list"))
+        self.assertNotContains(res, "Regional only")
+
+    def test_blank_region_broadcast_reaches_regional_user(self):
+        farmer = self._regional_user("any_farmer", "farmer", "Mbeya")
+        Notification.objects.create(
+            title="National update",
+            message="For everyone",
+            audience=Notification.AUDIENCE_ALL,
+        )
+        self.client.force_login(farmer)
+        res = self.client.get(reverse("notifications:list"))
+        self.assertContains(res, "National update")
+
+    def test_admin_can_post_regional_notification(self):
+        admin = self.create_user("admin_region", role="buyer")
+        admin.is_staff = True
+        admin.is_superuser = True
+        admin.save()
+        self.client.force_login(admin)
+
+        res = self.client.post(
+            reverse("notifications:list"),
+            {
+                "title": "Arusha exhibition",
+                "message": "Meet suppliers",
+                "audience": Notification.AUDIENCE_ALL,
+                "region": "Arusha",
+            },
+            follow=True,
+        )
+        self.assertEqual(res.status_code, 200)
+        note = Notification.objects.get(title="Arusha exhibition")
+        self.assertEqual(note.region, "Arusha")
+
     def test_admin_can_post_notification_with_image(self):
         admin = self.create_user("admin1", role="buyer")
         admin.is_staff = True

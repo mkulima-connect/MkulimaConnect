@@ -24,9 +24,12 @@ def _audiences_for(role):
 def _visible_notifications(user):
     if _is_admin(user):
         return Notification.objects.all()
-    return Notification.objects.filter(
-        Q(recipient=user) | Q(recipient__isnull=True, audience__in=_audiences_for(getattr(user, "role", "")))
-    ).distinct()
+    audiences = _audiences_for(getattr(user, "role", ""))
+    region = (getattr(user, "region", "") or "").strip()
+    broadcast = Q(recipient__isnull=True, audience__in=audiences) & (
+        Q(region="") | Q(region__iexact=region)
+    )
+    return Notification.objects.filter(Q(recipient=user) | broadcast).distinct()
 
 
 @login_required
