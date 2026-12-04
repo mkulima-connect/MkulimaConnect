@@ -1,7 +1,15 @@
 from pathlib import Path
 import os
+import sys
+
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+INSECURE_SECRET_KEY = "django-insecure-change-me"
+# Settings are imported before the test runner changes DEBUG, so skip the
+# production fail-fast guards while tests are being discovered and run.
+RUNNING_TESTS = any(arg in {"test", "pytest"} for arg in sys.argv)
 
 try:
     import environ
@@ -11,7 +19,7 @@ except ImportError:  # pragma: no cover
 if environ is not None:
     env = environ.Env(
         DEBUG=(bool, False),
-        SECRET_KEY=(str, "django-insecure-change-me"),
+        SECRET_KEY=(str, INSECURE_SECRET_KEY),
         ALLOWED_HOSTS=(list, ["127.0.0.1", "localhost"]),
     )
     environ.Env.read_env(os.path.join(BASE_DIR, ".env"))
@@ -22,10 +30,15 @@ else:
     def env_get(key, default=None):
         return os.getenv(key, default)
 
-SECRET_KEY = env_get("SECRET_KEY", "django-insecure-change-me")
+SECRET_KEY = env_get("SECRET_KEY", INSECURE_SECRET_KEY)
 DEBUG = str(env_get("DEBUG", "False")).lower() in {"1", "true", "yes", "on"}
 _hosts = env_get("ALLOWED_HOSTS", "127.0.0.1,localhost")
 ALLOWED_HOSTS = [h.strip() for h in (",".join(_hosts) if isinstance(_hosts, (list, tuple)) else str(_hosts)).split(",") if h.strip()]
+
+if not DEBUG and not RUNNING_TESTS and SECRET_KEY == INSECURE_SECRET_KEY:
+    raise ImproperlyConfigured(
+        "SECRET_KEY must be set to a unique value when DEBUG is False."
+    )
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -80,23 +93,50 @@ TEMPLATES = [
 WSGI_APPLICATION = "MkulimaSystem.wsgi.application"
 ASGI_APPLICATION = "MkulimaSystem.asgi.application"
 
+def _env_bool(key, default):
+    return str(env_get(key, default)).lower() in {"1", "true", "yes", "on"}
+
+
 DATABASE_URL = env_get("DATABASE_URL", "")
+DB_ENGINE = env_get("DB_ENGINE", "")
+# Render Postgres supports TLS on internal connections but does not require
+# it. Ask libpq to require TLS in production so credentials and rows never
+# fall back to plaintext on the private network.
+DB_SSL_REQUIRE = _env_bool("DB_SSL_REQUIRE", "False" if DEBUG else "True")
+
 if DATABASE_URL:
     import dj_database_url
-    DATABASES = {"default": dj_database_url.config(default=DATABASE_URL, conn_max_age=600)}
-elif env_get("DB_ENGINE"):
+
+    _is_postgres = DATABASE_URL.startswith(("postgres://", "postgresql://"))
+    DATABASES = {
+        "default": dj_database_url.config(
+            default=DATABASE_URL,
+            conn_max_age=600,
+            ssl_require=DB_SSL_REQUIRE and _is_postgres,
+        )
+    }
+elif DB_ENGINE:
+    _db_options = {}
+    if DB_SSL_REQUIRE and "postgres" in DB_ENGINE:
+        _db_options["sslmode"] = "require"
     DATABASES = {
         "default": {
-            "ENGINE": env_get("DB_ENGINE"),
+            "ENGINE": DB_ENGINE,
             "NAME": env_get("DB_NAME"),
             "USER": env_get("DB_USER"),
             "PASSWORD": env_get("DB_PASSWORD"),
             "HOST": env_get("DB_HOST"),
             "PORT": env_get("DB_PORT"),
+            **({"OPTIONS": _db_options} if _db_options else {}),
         }
     }
 else:
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
+
+if not DEBUG and not RUNNING_TESTS and not DATABASE_URL and not DB_ENGINE:
+    raise ImproperlyConfigured(
+        "DATABASE_URL (or DB_ENGINE) must be set when DEBUG is False; refusing to fall back to SQLite."
+    )
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -154,13 +194,16 @@ if AWS_STORAGE_BUCKET_NAME:
 
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in str(env_get("CSRF_TRUSTED_ORIGINS", "")).split(",") if o.strip()]
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+X_FRAME_OPTIONS = "DENY"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
 if not DEBUG:
-    SECURE_SSL_REDIRECT = str(env_get("SECURE_SSL_REDIRECT", "True")).lower() in {"1","true","yes","on"}
+    SECURE_SSL_REDIRECT = _env_bool("SECURE_SSL_REDIRECT", "True")
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-    SECURE_HSTS_SECONDS = int(env_get("SECURE_HSTS_SECONDS", "0"))
-    SECURE_HSTS_INCLUDE_SUBDOMAINS = str(env_get("SECURE_HSTS_INCLUDE_SUBDOMAINS", "False")).lower() in {"1","true","yes","on"}
-    SECURE_HSTS_PRELOAD = str(env_get("SECURE_HSTS_PRELOAD", "False")).lower() in {"1","true","yes","on"}
+    SECURE_HSTS_SECONDS = int(env_get("SECURE_HSTS_SECONDS", "31536000"))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = _env_bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", "False")
+    SECURE_HSTS_PRELOAD = _env_bool("SECURE_HSTS_PRELOAD", "False")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

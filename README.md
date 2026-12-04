@@ -194,12 +194,18 @@ DEBUG=True
 ALLOWED_HOSTS=127.0.0.1,localhost
 
 # Optional DB override (SQLite default)
+# DATABASE_URL=postgres://user:pass@host:5432/dbname?sslmode=require
 # DB_ENGINE=django.db.backends.postgresql
 # DB_NAME=
 # DB_USER=
 # DB_PASSWORD=
 # DB_HOST=
 # DB_PORT=
+# DB_SSL_REQUIRE=True
+
+# HTTPS (applied when DEBUG=False)
+# SECURE_SSL_REDIRECT=True
+# SECURE_HSTS_SECONDS=31536000
 
 # Channels/Redis (blank = in-memory, single process)
 REDIS_URL=
@@ -219,6 +225,27 @@ PAYMENT_API_TOKEN=
 ```
 
 Settings are loaded in `MkulimaSystem/settings.py` via environment variables (with `django-environ` when installed).
+
+### Production security defaults
+
+When `DEBUG=False` the app refuses to start with the example `SECRET_KEY` or
+without `DATABASE_URL`/`DB_ENGINE`, so a misconfigured deploy cannot silently
+serve with an insecure key or an ephemeral SQLite database. It also enforces
+HTTPS redirects, secure cookies, HSTS, `X-Frame-Options: DENY`, and
+`X-Content-Type-Options: nosniff`.
+
+Postgres connections require TLS by default in production (`DB_SSL_REQUIRE`).
+Render's internal connection strings do not require TLS, so the app adds
+`sslmode=require`; set `DB_SSL_REQUIRE=False` only for a database that cannot
+serve TLS.
+
+Keep `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` limited to the exact public
+hostname (the Render blueprint does this). After changing dependencies, run:
+
+```bash
+pip install pip-audit
+pip-audit -r requirements.txt
+```
 
 ---
 

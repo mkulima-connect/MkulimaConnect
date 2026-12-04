@@ -13,9 +13,13 @@ services:
       - key: DEBUG
         value: "False"
       - key: ALLOWED_HOSTS
-        value: ".onrender.com"
+        value: "mkulimaconnect-ucyl.onrender.com"
       - key: CSRF_TRUSTED_ORIGINS
-        value: "https://*.onrender.com"
+        value: "https://mkulimaconnect-ucyl.onrender.com"
+      - key: DB_SSL_REQUIRE
+        value: "True"
+      - key: SECURE_HSTS_SECONDS
+        value: "31536000"
       - key: PAYMENT_GATEWAY_ENABLED
         value: "False"
       - key: DATABASE_URL
