@@ -48,6 +48,14 @@
 
     <div class="card">
       <div class="card-heading">
+        <h2>{% trans "Supplier performance" %}</h2>
+        <span class="muted">{% trans "Based on completed orders and buyer reviews." %}</span>
+      </div>
+      {% include "products/_supplier_metrics.html" %}
+    </div>
+
+    <div class="card">
+      <div class="card-heading">
         <h2>{% trans "Buyer reviews" %}</h2>
         {% if review_count %}<span class="offer-rating">★ {{ average_rating|floatformat:1 }} · {{ review_count }} {% trans "reviews" %}</span>{% endif %}
       </div>

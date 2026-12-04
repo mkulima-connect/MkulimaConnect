@@ -27,6 +27,7 @@
    - Farmers publish wholesale offers with price, unit, minimum order, grade, and terms.
    - Buyers browse and filter active offers; stock is reserved when an order is placed.
    - Buyers rate delivered orders; ratings appear on offers and supplier profiles.
+   - Supplier profiles and the farmer dashboard show fulfilment rate, average delivery time, and repeat buyers.
    - Paid orders move through packed, shipped, and delivered fulfilment stages.
    - Buyers can reorder a previous purchase at the current offer price and stock level.
    - Buyers save favourite suppliers and reach them from the buyer dashboard.

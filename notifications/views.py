@@ -1,40 +1,21 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Q
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from .forms import NotificationForm
 from .models import Notification
+from .services import visible_notifications
 
 
 def _is_admin(user):
     return user.is_authenticated and (user.is_staff or user.is_superuser)
 
 
-def _audiences_for(role):
-    if role == "farmer":
-        return [Notification.AUDIENCE_ALL, Notification.AUDIENCE_FARMERS]
-    if role == "buyer":
-        return [Notification.AUDIENCE_ALL, Notification.AUDIENCE_BUYERS]
-    return [Notification.AUDIENCE_ALL]
-
-
-def _visible_notifications(user):
-    if _is_admin(user):
-        return Notification.objects.all()
-    audiences = _audiences_for(getattr(user, "role", ""))
-    region = (getattr(user, "region", "") or "").strip()
-    broadcast = Q(recipient__isnull=True, audience__in=audiences) & (
-        Q(region="") | Q(region__iexact=region)
-    )
-    return Notification.objects.filter(Q(recipient=user) | broadcast).distinct()
-
-
 @login_required
 def notification_list(request):
-    qs = _visible_notifications(request.user)
+    qs = visible_notifications(request.user)
 
     form = NotificationForm()
     if request.method == "POST":

@@ -28,6 +28,14 @@
       <a class="btn" href="{% url 'products:product_create' %}">{% trans "Post Product" %}</a>
     </div>
 
+    <div class="card">
+      <div class="card-heading">
+        <h2>{% trans "Supplier performance" %}</h2>
+        <a class="text-link" href="{% url 'products:supplier_detail' user.id %}">{% trans "View public profile" %}</a>
+      </div>
+      {% include "products/_supplier_metrics.html" %}
+    </div>
+
     <div class="dashboard-grid">
       <div class="card">
         <div class="card-heading">

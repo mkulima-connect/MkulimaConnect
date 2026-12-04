@@ -1,5 +1,8 @@
+from decimal import Decimal
+
 from django.urls import reverse
 
+from notifications.models import Notification
 from orders.models import Order
 from products.models import FavoriteSupplier, Product
 from tests import ModelTestMixin
@@ -63,6 +66,43 @@ class DashboardTests(ModelTestMixin):
         self.assertContains(response, "Saved suppliers")
         self.assertContains(response, "Iringa Growers")
         self.assertContains(response, reverse("products:supplier_detail", args=[self.farmer.id]))
+
+    def test_farmer_dashboard_shows_supplier_performance(self):
+        Order.objects.create(
+            buyer=self.buyer,
+            farmer=self.farmer,
+            product=self.product,
+            quantity=2,
+            total_price=Decimal("2000.00"),
+            external_id="dash-performance",
+            status=Order.STATUS_COMPLETED,
+            fulfilment_status=Order.FULFILMENT_DELIVERED,
+        )
+
+        self.client.force_login(self.farmer)
+        response = self.client.get(reverse("dashboards:farmer"))
+        self.assertContains(response, "Supplier performance")
+        self.assertContains(response, "Fulfilment rate")
+        self.assertContains(response, "100%")
+        self.assertContains(response, reverse("products:supplier_detail", args=[self.farmer.id]))
+
+    def test_farmer_dashboard_notification_preview_respects_region(self):
+        Notification.objects.create(
+            title="Dodoma alert",
+            message="Regional update",
+            region="Dodoma",
+        )
+        self.farmer.region = "Mbeya"
+        self.farmer.save(update_fields=["region"])
+        self.client.force_login(self.farmer)
+
+        response = self.client.get(reverse("dashboards:farmer"))
+        self.assertNotContains(response, "Dodoma alert")
+
+        self.farmer.region = "Dodoma"
+        self.farmer.save(update_fields=["region"])
+        response = self.client.get(reverse("dashboards:farmer"))
+        self.assertContains(response, "Dodoma alert")
 
     def test_role_dashboards_enforce_roles(self):
         self.client.force_login(self.buyer)

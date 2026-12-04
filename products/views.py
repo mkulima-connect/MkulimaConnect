@@ -10,6 +10,7 @@ from accounts.decorators import role_required
 from orders.models import Order
 from .forms import ProductForm, ReviewForm
 from .models import FavoriteSupplier, Product, Review
+from .services import supplier_scorecard
 
 User = get_user_model()
 
@@ -155,6 +156,7 @@ def supplier_detail(request, pk):
             "average_rating": rating_summary["average"],
             "review_count": rating_summary["count"],
             "is_favorite": is_favorite,
+            "scorecard": supplier_scorecard(supplier),
         },
     )
 

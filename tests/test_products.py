@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from orders.models import Order
 from products.models import FavoriteSupplier, Product, Review
+from products.services import supplier_scorecard
 from tests import ModelTestMixin
 
 
@@ -292,3 +293,78 @@ class ProductTests(ModelTestMixin):
         self.client.force_login(self.buyer)
         self.client.post(reverse("products:toggle_favorite", args=[self.farmer.id]))
         self.assertFalse(FavoriteSupplier.objects.exists())
+
+    def _score_order(self, buyer, status, reference, fulfilment=Order.FULFILMENT_PENDING, days_to_deliver=None):
+        order = Order.objects.create(
+            buyer=buyer,
+            farmer=self.farmer,
+            product=self.product,
+            quantity=1,
+            total_price=Decimal("1000.00"),
+            external_id=reference,
+            status=status,
+            fulfilment_status=fulfilment,
+        )
+        created_at = timezone.now() - timedelta(days=10)
+        update_fields = {"created_at": created_at}
+        if days_to_deliver is not None:
+            update_fields["fulfilment_updated_at"] = created_at + timedelta(days=days_to_deliver)
+        Order.objects.filter(pk=order.pk).update(**update_fields)
+        return order
+
+    def test_supplier_scorecard_aggregates_performance(self):
+        second_buyer = self.create_user("buyer2", role="buyer")
+        self._score_order(
+            self.buyer, Order.STATUS_COMPLETED, "score-1", Order.FULFILMENT_DELIVERED, 2
+        )
+        self._score_order(
+            self.buyer, Order.STATUS_COMPLETED, "score-2", Order.FULFILMENT_DELIVERED, 4
+        )
+        self._score_order(second_buyer, Order.STATUS_CANCELLED, "score-3")
+        self._score_order(second_buyer, Order.STATUS_PENDING, "score-4")
+        Review.objects.create(product=self.product, user=self.buyer, rating=4, comment="Good")
+        Review.objects.create(product=self.product, user=second_buyer, rating=5, comment="Great")
+
+        card = supplier_scorecard(self.farmer)
+
+        self.assertEqual(card["total_orders"], 4)
+        self.assertEqual(card["completed_orders"], 2)
+        self.assertEqual(card["cancelled_orders"], 1)
+        self.assertEqual(card["delivered_orders"], 2)
+        self.assertEqual(card["fulfilment_rate"], 67)
+        self.assertTrue(card["has_fulfilment_rate"])
+        self.assertEqual(card["review_count"], 2)
+        self.assertEqual(float(card["average_rating"]), 4.5)
+        self.assertEqual(card["repeat_buyers"], 1)
+        self.assertEqual(card["repeat_buyer_rate"], 100)
+        self.assertTrue(card["has_repeat_buyers"])
+        self.assertEqual(card["average_delivery_days"], 3.0)
+        self.assertTrue(card["has_delivery_data"])
+        self.assertTrue(card["has_activity"])
+
+    def test_supplier_scorecard_handles_new_supplier(self):
+        card = supplier_scorecard(self.farmer)
+
+        self.assertEqual(card["total_orders"], 0)
+        self.assertIsNone(card["fulfilment_rate"])
+        self.assertIsNone(card["average_rating"])
+        self.assertIsNone(card["repeat_buyer_rate"])
+        self.assertIsNone(card["average_delivery_days"])
+        self.assertFalse(card["has_activity"])
+
+    def test_supplier_profile_shows_performance_metrics(self):
+        self._score_order(
+            self.buyer, Order.STATUS_COMPLETED, "profile-1", Order.FULFILMENT_DELIVERED, 2
+        )
+        Review.objects.create(product=self.product, user=self.buyer, rating=5, comment="Excellent")
+
+        response = self.client.get(reverse("products:supplier_detail", args=[self.farmer.id]))
+        self.assertContains(response, "Supplier performance")
+        self.assertContains(response, "Fulfilment rate")
+        self.assertContains(response, "100%")
+        self.assertContains(response, "2.0 days")
+        self.assertContains(response, "★ 5.0")
+
+    def test_supplier_profile_handles_empty_scorecard(self):
+        response = self.client.get(reverse("products:supplier_detail", args=[self.farmer.id]))
+        self.assertContains(response, "Performance data will appear after completed orders and buyer reviews.")

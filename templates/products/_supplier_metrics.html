@@ -1,0 +1,27 @@
+{% load i18n %}
+{% if scorecard.has_activity %}
+<div class="dashboard-stat-grid">
+  <div class="dashboard-stat">
+    <span>{% trans "Fulfilment rate" %}</span>
+    <strong>{% if scorecard.has_fulfilment_rate %}{{ scorecard.fulfilment_rate }}%{% else %}—{% endif %}</strong>
+  </div>
+  <div class="dashboard-stat">
+    <span>{% trans "Completed orders" %}</span>
+    <strong>{{ scorecard.completed_orders }}</strong>
+  </div>
+  <div class="dashboard-stat">
+    <span>{% trans "Average rating" %}</span>
+    <strong>{% if scorecard.review_count %}★ {{ scorecard.average_rating|floatformat:1 }}{% else %}—{% endif %}</strong>
+  </div>
+  <div class="dashboard-stat">
+    <span>{% trans "Average delivery time" %}</span>
+    <strong>{% if scorecard.has_delivery_data %}{{ scorecard.average_delivery_days }} {% trans "days" %}{% else %}—{% endif %}</strong>
+  </div>
+  <div class="dashboard-stat">
+    <span>{% trans "Repeat buyers" %}</span>
+    <strong>{% if scorecard.has_repeat_buyers %}{{ scorecard.repeat_buyer_rate }}%{% else %}—{% endif %}</strong>
+  </div>
+</div>
+{% else %}
+<p class="muted">{% trans "Performance data will appear after completed orders and buyer reviews." %}</p>
+{% endif %}

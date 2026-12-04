@@ -1,7 +1,28 @@
+from django.db.models import Q
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from .models import Notification
+
+
+def _audiences_for(role):
+    if role == "farmer":
+        return [Notification.AUDIENCE_ALL, Notification.AUDIENCE_FARMERS]
+    if role == "buyer":
+        return [Notification.AUDIENCE_ALL, Notification.AUDIENCE_BUYERS]
+    return [Notification.AUDIENCE_ALL]
+
+
+def visible_notifications(user):
+    """Notifications a user may see, including audience and region targeting."""
+    if user.is_authenticated and (user.is_staff or user.is_superuser):
+        return Notification.objects.all()
+    audiences = _audiences_for(getattr(user, "role", ""))
+    region = (getattr(user, "region", "") or "").strip()
+    broadcast = Q(recipient__isnull=True, audience__in=audiences) & (
+        Q(region="") | Q(region__iexact=region)
+    )
+    return Notification.objects.filter(Q(recipient=user) | broadcast).distinct()
 
 
 def notify_user(user, title, message, link=""):

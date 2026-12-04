@@ -1770,3 +1770,30 @@ msgstr "Acha wazi ili kufikia kila mkoa. Vinginevyo inalingana na mkoa kwenye wa
 
 msgid "All regions"
 msgstr "Mikoa yote"
+
+msgid "Supplier performance"
+msgstr "Utendaji wa msambazaji"
+
+msgid "Based on completed orders and buyer reviews."
+msgstr "Kulingana na oda zilizokamilika na maoni ya wanunuzi."
+
+msgid "Fulfilment rate"
+msgstr "Kiwango cha utimizaji"
+
+msgid "Average rating"
+msgstr "Wastani wa alama"
+
+msgid "Average delivery time"
+msgstr "Wastani wa muda wa uwasilishaji"
+
+msgid "days"
+msgstr "siku"
+
+msgid "Repeat buyers"
+msgstr "Wanunuzi wa marudio"
+
+msgid "Performance data will appear after completed orders and buyer reviews."
+msgstr "Takwimu za utendaji zitaonekana baada ya oda kukamilika na maoni ya wanunuzi."
+
+msgid "View public profile"
+msgstr "Tazama wasifu wa umma"

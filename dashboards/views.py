@@ -15,9 +15,11 @@ from django.utils import timezone
 from accounts.decorators import role_required
 from chat.models import ChatRoom
 from notifications.models import Notification
+from notifications.services import visible_notifications
 from orders.models import Order
 from payments.models import Transaction
 from products.models import FavoriteSupplier, Product
+from products.services import supplier_scorecard
 
 User = get_user_model()
 
@@ -32,17 +34,6 @@ def _staff_only(view_func):
         return view_func(request, *args, **kwargs)
 
     return _wrapped_view
-
-
-def _visible_notifications(user):
-    qs = Notification.objects.all()
-    if user.is_staff or user.is_superuser:
-        return qs[:5]
-    if user.role == "farmer":
-        return qs.filter(audience__in=[Notification.AUDIENCE_ALL, Notification.AUDIENCE_FARMERS])[:5]
-    if user.role == "buyer":
-        return qs.filter(audience__in=[Notification.AUDIENCE_ALL, Notification.AUDIENCE_BUYERS])[:5]
-    return qs.filter(audience=Notification.AUDIENCE_ALL)[:5]
 
 
 @login_required
@@ -81,7 +72,8 @@ def farmer_dashboard(request):
         "incoming_orders": incoming_orders,
         "fulfilment_queue": fulfilment_queue,
         "recently_delivered": recently_delivered,
-        "notifications": _visible_notifications(request.user),
+        "scorecard": supplier_scorecard(request.user),
+        "notifications": visible_notifications(request.user)[:5],
         "stats": {
             "offers": offers.count(),
             "open_orders": orders.filter(status__in=[Order.STATUS_PENDING, Order.STATUS_PAID]).count(),
@@ -110,7 +102,7 @@ def buyer_dashboard(request):
         "offers": offers[:8],
         "recent_orders": recent_orders,
         "saved_suppliers": saved_suppliers[:6],
-        "notifications": _visible_notifications(request.user),
+        "notifications": visible_notifications(request.user)[:5],
         "stats": {
             "available_offers": offers.count(),
             "open_orders": orders.filter(status__in=[Order.STATUS_PENDING, Order.STATUS_PAID]).count(),
