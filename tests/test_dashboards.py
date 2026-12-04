@@ -104,6 +104,27 @@ class DashboardTests(ModelTestMixin):
         response = self.client.get(reverse("dashboards:farmer"))
         self.assertContains(response, "Dodoma alert")
 
+    def test_farmer_dashboard_shows_regional_price_check(self):
+        self.farmer.region = "Arusha"
+        self.farmer.save(update_fields=["region"])
+        peer = self.create_user("price_peer", role="farmer")
+        peer.region = "Arusha"
+        peer.save(update_fields=["region"])
+        Product.objects.create(
+            farmer=peer,
+            name="Maize",
+            description="Peer maize",
+            price=Decimal("1200.00"),
+            location="Arusha",
+            quantity=10,
+        )
+
+        self.client.force_login(self.farmer)
+        response = self.client.get(reverse("dashboards:farmer"))
+        self.assertContains(response, "Regional price check")
+        self.assertContains(response, "Below market")
+        self.assertContains(response, reverse("products:market_prices"))
+
     def test_role_dashboards_enforce_roles(self):
         self.client.force_login(self.buyer)
         self.assertEqual(self.client.get(reverse("dashboards:farmer")).status_code, 403)

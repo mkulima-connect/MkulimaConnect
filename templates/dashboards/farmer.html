@@ -36,6 +36,32 @@
       {% include "products/_supplier_metrics.html" %}
     </div>
 
+    {% if market_highlights %}
+    <div class="card">
+      <div class="card-heading">
+        <h2>{% trans "Regional price check" %}</h2>
+        <a class="text-link" href="{% url 'products:market_prices' %}">{% trans "All market prices" %}</a>
+      </div>
+      {% if not user.region %}
+        <p class="muted">{% trans "Add your region to your profile for local comparisons." %}</p>
+      {% endif %}
+      {% for row in market_highlights %}
+        <p class="dashboard-list-item">
+          <span><strong>{{ row.name }}</strong> <span class="muted">/ {{ row.unit_label }}</span></span>
+          <span>{{ row.my_price|floatformat:2 }} TZS
+            {% if row.position == "above" %}
+              <span class="status-badge pending">{% trans "Above market" %} {{ row.difference_abs }}%</span>
+            {% elif row.position == "below" %}
+              <span class="status-badge verified">{% trans "Below market" %} {{ row.difference_abs }}%</span>
+            {% else %}
+              <span class="status-badge">{% trans "At market" %}</span>
+            {% endif %}
+          </span>
+        </p>
+      {% endfor %}
+    </div>
+    {% endif %}
+
     <div class="dashboard-grid">
       <div class="card">
         <div class="card-heading">

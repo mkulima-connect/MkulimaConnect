@@ -6,7 +6,7 @@ from django.utils import timezone
 
 from orders.models import Order
 from products.models import FavoriteSupplier, Product, Review
-from products.services import supplier_scorecard
+from products.services import regional_market_prices, supplier_scorecard
 from tests import ModelTestMixin
 
 
@@ -368,3 +368,102 @@ class ProductTests(ModelTestMixin):
     def test_supplier_profile_handles_empty_scorecard(self):
         response = self.client.get(reverse("products:supplier_detail", args=[self.farmer.id]))
         self.assertContains(response, "Performance data will appear after completed orders and buyer reviews.")
+
+    def _regional_farmer(self, username, region):
+        farmer = self.create_user(username, role="farmer")
+        farmer.region = region
+        farmer.save(update_fields=["region"])
+        return farmer
+
+    def _market_offer(self, farmer, name, price, unit=Product.UNIT_KG):
+        return Product.objects.create(
+            farmer=farmer,
+            name=name,
+            description=f"{name} offer",
+            price=price,
+            location="Market",
+            quantity=10,
+            unit=unit,
+        )
+
+    def test_regional_market_prices_compare_against_peers(self):
+        self.farmer.region = "Arusha"
+        self.farmer.save(update_fields=["region"])
+        peer = self._regional_farmer("arusha_peer", "Arusha")
+        self._market_offer(peer, "Maize", Decimal("1200.00"))
+        self._market_offer(peer, "Maize", Decimal("1400.00"))
+        other = self._regional_farmer("mbeya_peer", "Mbeya")
+        self._market_offer(other, "Maize", Decimal("900.00"))
+
+        data = regional_market_prices(self.farmer, region="Arusha")
+        row = next(item for item in data["rows"] if item["name"] == "Maize")
+
+        self.assertEqual(row["offer_count"], 2)
+        self.assertEqual(round(float(row["average_price"]), 2), 1300.00)
+        self.assertEqual(row["min_price"], Decimal("1200.00"))
+        self.assertEqual(row["max_price"], Decimal("1400.00"))
+        self.assertEqual(row["my_price"], Decimal("1000.00"))
+        self.assertEqual(row["offer_count"], 2)
+        self.assertEqual(row["position"], "below")
+        self.assertAlmostEqual(row["difference_percent"], -23.1, places=1)
+        self.assertAlmostEqual(row["difference_abs"], 23.1, places=1)
+        self.assertIn("Arusha", data["regions"])
+        self.assertIn("Mbeya", data["regions"])
+
+    def test_regional_market_prices_all_regions(self):
+        peer = self._regional_farmer("arusha_peer", "Arusha")
+        self._market_offer(peer, "Maize", Decimal("1300.00"))
+        other = self._regional_farmer("mbeya_peer", "Mbeya")
+        self._market_offer(other, "Maize", Decimal("700.00"))
+
+        data = regional_market_prices(self.farmer, region=None)
+        row = next(item for item in data["rows"] if item["name"] == "Maize")
+
+        self.assertEqual(row["offer_count"], 2)
+        self.assertEqual(round(float(row["average_price"]), 2), 1000.00)
+        self.assertEqual(row["min_price"], Decimal("700.00"))
+        self.assertEqual(row["max_price"], Decimal("1300.00"))
+
+    def test_regional_market_prices_include_own_crop_without_peers(self):
+        self._market_offer(self.farmer, "Sorghum", Decimal("800.00"))
+
+        data = regional_market_prices(self.farmer, region="Arusha")
+        row = next(item for item in data["rows"] if item["name"] == "Sorghum")
+
+        self.assertEqual(row["offer_count"], 0)
+        self.assertFalse(row["has_peers"])
+        self.assertEqual(row["position"], "none")
+        self.assertEqual(row["my_price"], Decimal("800.00"))
+
+    def test_market_prices_view_requires_farmer_role(self):
+        self.client.force_login(self.buyer)
+        self.assertEqual(self.client.get(reverse("products:market_prices")).status_code, 403)
+
+        self.client.logout()
+        response = self.client.get(reverse("products:market_prices"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/accounts/login/", response.url)
+
+    def test_market_prices_view_defaults_to_profile_region(self):
+        self.farmer.region = "Arusha"
+        self.farmer.save(update_fields=["region"])
+        peer = self._regional_farmer("arusha_peer", "Arusha")
+        self._market_offer(peer, "Maize", Decimal("1300.00"))
+        other = self._regional_farmer("mbeya_peer", "Mbeya")
+        self._market_offer(other, "Maize", Decimal("700.00"))
+
+        self.client.force_login(self.farmer)
+        response = self.client.get(reverse("products:market_prices"))
+        self.assertContains(response, "1300.00")
+        self.assertNotContains(response, "700.00")
+
+    def test_market_prices_view_can_show_all_regions(self):
+        peer = self._regional_farmer("arusha_peer", "Arusha")
+        self._market_offer(peer, "Maize", Decimal("1300.00"))
+        other = self._regional_farmer("mbeya_peer", "Mbeya")
+        self._market_offer(other, "Maize", Decimal("700.00"))
+
+        self.client.force_login(self.farmer)
+        response = self.client.get(reverse("products:market_prices"), {"region": "all"})
+        self.assertContains(response, "1300.00")
+        self.assertContains(response, "700.00")

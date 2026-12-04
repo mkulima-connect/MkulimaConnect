@@ -10,7 +10,7 @@ from accounts.decorators import role_required
 from orders.models import Order
 from .forms import ProductForm, ReviewForm
 from .models import FavoriteSupplier, Product, Review
-from .services import supplier_scorecard
+from .services import regional_market_prices, supplier_scorecard
 
 User = get_user_model()
 
@@ -159,6 +159,23 @@ def supplier_detail(request, pk):
             "scorecard": supplier_scorecard(supplier),
         },
     )
+
+
+@login_required
+@role_required(["farmer"])
+def market_prices(request):
+    selected = request.GET.get("region")
+    if selected is None:
+        region = (request.user.region or "").strip() or None
+    elif selected == "all":
+        region = None
+    else:
+        region = selected.strip() or None
+
+    data = regional_market_prices(request.user, region=region)
+    data["selected_region"] = request.GET.get("region", region or "all")
+    data["has_profile_region"] = bool((request.user.region or "").strip())
+    return render(request, "products/market_prices.html", data)
 
 
 @login_required

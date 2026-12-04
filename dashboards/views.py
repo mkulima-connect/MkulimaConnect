@@ -19,7 +19,7 @@ from notifications.services import visible_notifications
 from orders.models import Order
 from payments.models import Transaction
 from products.models import FavoriteSupplier, Product
-from products.services import supplier_scorecard
+from products.services import regional_market_prices, supplier_scorecard
 
 User = get_user_model()
 
@@ -66,6 +66,10 @@ def farmer_dashboard(request):
         .select_related("product", "buyer")
         .order_by("-fulfilment_updated_at", "-updated_at")[:5]
     )
+    market = regional_market_prices(request.user)
+    market_highlights = [
+        row for row in market["rows"] if row["my_price"] is not None and row["has_peers"]
+    ][:3]
 
     context = {
         "offers": offers[:8],
@@ -73,6 +77,7 @@ def farmer_dashboard(request):
         "fulfilment_queue": fulfilment_queue,
         "recently_delivered": recently_delivered,
         "scorecard": supplier_scorecard(request.user),
+        "market_highlights": market_highlights,
         "notifications": visible_notifications(request.user)[:5],
         "stats": {
             "offers": offers.count(),

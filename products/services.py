@@ -1,8 +1,11 @@
-from django.db.models import Avg, Count, Q
+from datetime import timedelta
+
+from django.db.models import Avg, Count, Max, Min, Q
+from django.utils import timezone
 
 from orders.models import Order
 
-from .models import Review
+from .models import Product, Review
 
 PAID_ORDER_STATUSES = [Order.STATUS_PAID, Order.STATUS_COMPLETED]
 SECONDS_PER_DAY = 86400
@@ -80,4 +83,124 @@ def supplier_scorecard(supplier):
         "average_delivery_days": average_delivery_days,
         "has_delivery_data": bool(delivery_days),
         "has_activity": summary["total"] > 0 or ratings["count"] > 0,
+    }
+
+
+def _market_row(group, unit_labels, my_prices):
+    average = group["average_price"]
+    my_price = min(my_prices) if my_prices else None
+    difference_percent = None
+    position = "none"
+    if my_price is not None and average:
+        difference_percent = round(float((my_price - average) / average * 100), 1)
+        if difference_percent > 0.5:
+            position = "above"
+        elif difference_percent < -0.5:
+            position = "below"
+        else:
+            position = "at"
+
+    recent = group["recent_average"]
+    previous = group["previous_average"]
+    trend_percent = None
+    if recent and previous:
+        trend_percent = round(float((recent - previous) / previous * 100), 1)
+
+    return {
+        "name": group["name"],
+        "unit": group["unit"],
+        "unit_label": unit_labels.get(group["unit"], group["unit"]),
+        "offer_count": group["offer_count"],
+        "average_price": average,
+        "min_price": group["min_price"],
+        "max_price": group["max_price"],
+        "my_price": my_price,
+        "my_offer_count": len(my_prices),
+        "difference_percent": difference_percent,
+        "difference_abs": abs(difference_percent) if difference_percent is not None else None,
+        "position": position,
+        "has_peers": group["offer_count"] > 0,
+        "trend_percent": trend_percent,
+        "has_trend": trend_percent is not None,
+    }
+
+
+def regional_market_prices(farmer, region=None, trend_days=30):
+    """Compare a farmer's offer prices with active peer offers in a region."""
+    now = timezone.now()
+    recent_cutoff = now - timedelta(days=trend_days)
+    previous_cutoff = now - timedelta(days=trend_days * 2)
+
+    peers = Product.available().exclude(farmer=farmer)
+    if region:
+        peers = peers.filter(farmer__region__iexact=region)
+    groups = (
+        peers.order_by()
+        .values("name", "unit")
+        .annotate(
+            offer_count=Count("id"),
+            average_price=Avg("price"),
+            min_price=Min("price"),
+            max_price=Max("price"),
+            recent_average=Avg("price", filter=Q(created_at__gte=recent_cutoff)),
+            previous_average=Avg(
+                "price",
+                filter=Q(created_at__gte=previous_cutoff, created_at__lt=recent_cutoff),
+            ),
+        )
+        .order_by("name", "unit")
+    )
+
+    own_offers = Product.objects.filter(farmer=farmer).order_by("name", "unit")
+    own_prices = {}
+    own_names = {}
+    for product in own_offers:
+        key = (product.name.lower(), product.unit)
+        own_prices.setdefault(key, []).append(product.price)
+        own_names[key] = product.name
+
+    unit_labels = dict(Product.UNIT_CHOICES)
+    rows = []
+    seen = set()
+    for group in groups:
+        key = (group["name"].lower(), group["unit"])
+        seen.add(key)
+        rows.append(_market_row(group, unit_labels, own_prices.get(key, [])))
+
+    for key, prices in own_prices.items():
+        if key in seen:
+            continue
+        name_lower, unit = key
+        rows.append(
+            {
+                "name": own_names[key],
+                "unit": unit,
+                "unit_label": unit_labels.get(unit, unit),
+                "offer_count": 0,
+                "average_price": None,
+                "min_price": None,
+                "max_price": None,
+                "my_price": min(prices),
+                "my_offer_count": len(prices),
+                "difference_percent": None,
+                "difference_abs": None,
+                "position": "none",
+                "has_peers": False,
+                "trend_percent": None,
+                "has_trend": False,
+            }
+        )
+
+    rows.sort(key=lambda row: (row["name"].lower(), row["unit"]))
+    regions = list(
+        Product.objects.exclude(farmer__region="")
+        .order_by()
+        .values_list("farmer__region", flat=True)
+        .distinct()
+    )
+    return {
+        "rows": rows,
+        "region": region or "",
+        "regions": regions,
+        "has_own_offers": bool(own_prices),
     }

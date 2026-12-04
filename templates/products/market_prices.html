@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Market prices" %}{% endblock %}
+{% block content %}
+<section class="dashboard-page">
+  <div class="dashboard-banner">
+    <span class="dashboard-kicker">{% trans "Supplier intelligence" %}</span>
+    <h1>{% trans "Market prices" %}</h1>
+    <p>{% trans "Compare your offer prices with active peer offers in your region." %}</p>
+  </div>
+
+  <div class="dashboard-content">
+    <div class="card">
+      <form method="get" class="market-filter">
+        <label for="region">{% trans "Region" %}</label>
+        <select name="region" id="region">
+          <option value="all"{% if selected_region == "all" %} selected{% endif %}>{% trans "All regions" %}</option>
+          {% for region in regions %}
+            <option value="{{ region }}"{% if selected_region == region %} selected{% endif %}>{{ region }}</option>
+          {% endfor %}
+        </select>
+        <button class="btn" type="submit">{% trans "Compare" %}</button>
+      </form>
+      {% if not has_profile_region %}
+        <p class="muted">{% trans "Add your region to your profile to see prices from your area." %}</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-heading">
+        <h2>{% trans "Active peer offers" %}</h2>
+        <span class="muted">{% trans "All grades. Your own offers are excluded from the market averages." %}</span>
+      </div>
+      {% if rows %}
+        <div class="market-table-wrap">
+          <table class="market-table">
+            <thead>
+              <tr>
+                <th>{% trans "Crop" %}</th>
+                <th>{% trans "Peer offers" %}</th>
+                <th>{% trans "Average price" %}</th>
+                <th>{% trans "Range" %}</th>
+                <th>{% trans "30-day trend" %}</th>
+                <th>{% trans "Your price" %}</th>
+                <th>{% trans "Position" %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in rows %}
+                <tr>
+                  <td><strong>{{ row.name }}</strong><span class="muted"> / {{ row.unit_label }}</span></td>
+                  <td>{{ row.offer_count }}</td>
+                  <td>{% if row.average_price %}{{ row.average_price|floatformat:2 }} TZS{% else %}—{% endif %}</td>
+                  <td>{% if row.average_price %}{{ row.min_price|floatformat:2 }} – {{ row.max_price|floatformat:2 }}{% else %}—{% endif %}</td>
+                  <td>{% if row.has_trend %}{% if row.trend_percent > 0 %}+{% endif %}{{ row.trend_percent }}%{% else %}—{% endif %}</td>
+                  <td>{% if row.my_price %}{{ row.my_price|floatformat:2 }} TZS{% else %}—{% endif %}</td>
+                  <td>
+                    {% if row.position == "above" %}
+                      <span class="status-badge pending">{% trans "Above market" %} {{ row.difference_abs }}%</span>
+                    {% elif row.position == "below" %}
+                      <span class="status-badge verified">{% trans "Below market" %} {{ row.difference_abs }}%</span>
+                    {% elif row.position == "at" %}
+                      <span class="status-badge">{% trans "At market" %}</span>
+                    {% else %}
+                      <span class="muted">{% trans "No comparison" %}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="muted">{% trans "No active offers match this region yet." %}</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

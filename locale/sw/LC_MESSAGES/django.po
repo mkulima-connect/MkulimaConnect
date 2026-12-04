@@ -1797,3 +1797,66 @@ msgstr "Takwimu za utendaji zitaonekana baada ya oda kukamilika na maoni ya wanu
 
 msgid "View public profile"
 msgstr "Tazama wasifu wa umma"
+
+msgid "Market prices"
+msgstr "Bei za soko"
+
+msgid "Supplier intelligence"
+msgstr "Maarifa ya msambazaji"
+
+msgid "Compare your offer prices with active peer offers in your region."
+msgstr "Linganisha bei za ofa zako na ofa za wenzako zinazotumika katika mkoa wako."
+
+msgid "Compare"
+msgstr "Linganisha"
+
+msgid "Add your region to your profile to see prices from your area."
+msgstr "Ongeza mkoa wako kwenye wasifu ili kuona bei za eneo lako."
+
+msgid "Active peer offers"
+msgstr "Ofa za wenzako zinazotumika"
+
+msgid "All grades. Your own offers are excluded from the market averages."
+msgstr "Madaraja yote. Ofa zako mwenyewe hazijumuishwi kwenye wastani wa soko."
+
+msgid "Peer offers"
+msgstr "Ofa za wenzako"
+
+msgid "Average price"
+msgstr "Wastani wa bei"
+
+msgid "Range"
+msgstr "Kiwango"
+
+msgid "30-day trend"
+msgstr "Mwenendo wa siku 30"
+
+msgid "Your price"
+msgstr "Bei yako"
+
+msgid "Position"
+msgstr "Nafasi"
+
+msgid "Above market"
+msgstr "Juu ya soko"
+
+msgid "Below market"
+msgstr "Chini ya soko"
+
+msgid "At market"
+msgstr "Sawa na soko"
+
+msgid "No comparison"
+msgstr "Hakuna ulinganisho"
+
+msgid "No active offers match this region yet."
+msgstr "Hakuna ofa zinazotumika zinazolingana na mkoa huu bado."
+
+msgid "Regional price check"
+msgstr "Ukaguzi wa bei za mkoa"
+
+msgid "All market prices"
+msgstr "Bei zote za soko"
+
+msgid "Add your region to your profile for local comparisons."
+msgstr "Ongeza mkoa wako kwenye wasifu kwa ulinganisho wa eneo lako."
