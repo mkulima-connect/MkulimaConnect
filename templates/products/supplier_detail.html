@@ -24,6 +24,13 @@
         {% endif %}
       </div>
     </div>
+    {% if user.is_authenticated and user.role == "buyer" %}
+      <form method="post" action="{% url 'products:toggle_favorite' supplier.id %}" class="favorite-form">{% csrf_token %}
+        <button class="btn" type="submit">
+          {% if is_favorite %}{% trans "Remove from saved suppliers" %}{% else %}{% trans "Save supplier" %}{% endif %}
+        </button>
+      </form>
+    {% endif %}
   </div>
 
   <div class="dashboard-content">

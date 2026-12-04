@@ -1,7 +1,7 @@
 from django.urls import reverse
 
 from orders.models import Order
-from products.models import Product
+from products.models import FavoriteSupplier, Product
 from tests import ModelTestMixin
 
 
@@ -52,6 +52,17 @@ class DashboardTests(ModelTestMixin):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Farm offers")
         self.assertContains(response, "Maize")
+
+    def test_buyer_dashboard_lists_saved_suppliers(self):
+        self.farmer.business_name = "Iringa Growers"
+        self.farmer.save()
+        FavoriteSupplier.objects.create(buyer=self.buyer, supplier=self.farmer)
+
+        self.client.force_login(self.buyer)
+        response = self.client.get(reverse("dashboards:buyer"))
+        self.assertContains(response, "Saved suppliers")
+        self.assertContains(response, "Iringa Growers")
+        self.assertContains(response, reverse("products:supplier_detail", args=[self.farmer.id]))
 
     def test_role_dashboards_enforce_roles(self):
         self.client.force_login(self.buyer)

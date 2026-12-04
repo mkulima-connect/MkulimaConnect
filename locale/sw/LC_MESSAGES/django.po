@@ -1740,3 +1740,27 @@ msgstr "Weka oda mpya kwa kiasi kilekile kwa bei ya sasa ya ofa."
 
 msgid "This offer is no longer available to order."
 msgstr "Ofa hii haipatikani tena kwa kuagiza."
+
+msgid "You cannot save your own profile."
+msgstr "Huwezi kuhifadhi wasifu wako mwenyewe."
+
+msgid "Supplier removed from your saved list."
+msgstr "Msambazaji ameondolewa kwenye orodha yako ya wahifadhiwa."
+
+msgid "Supplier saved. Find them on your dashboard."
+msgstr "Msambazaji amehifadhiwa. Wapate kwenye dashibodi yako."
+
+msgid "Save supplier"
+msgstr "Hifadhi msambazaji"
+
+msgid "Remove from saved suppliers"
+msgstr "Ondoa kwenye wasambazaji waliohifadhiwa"
+
+msgid "Saved suppliers"
+msgstr "Wasambazaji waliohifadhiwa"
+
+msgid "Find suppliers"
+msgstr "Tafuta wasambazaji"
+
+msgid "Save suppliers from their profile to find them here."
+msgstr "Hifadhi wasambazaji kutoka kwenye wasifu wao ili kuwapata hapa."

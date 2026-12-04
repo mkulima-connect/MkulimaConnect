@@ -17,7 +17,7 @@ from chat.models import ChatRoom
 from notifications.models import Notification
 from orders.models import Order
 from payments.models import Transaction
-from products.models import Product
+from products.models import FavoriteSupplier, Product
 
 User = get_user_model()
 
@@ -100,16 +100,23 @@ def buyer_dashboard(request):
     offers = Product.available().exclude(farmer=request.user).select_related("farmer").order_by("-created_at")
     recent_orders = orders.select_related("product", "farmer").order_by("-created_at")[:8]
     spend_total = orders.exclude(status=Order.STATUS_CANCELLED).aggregate(total=Sum("total_price"))["total"] or 0
+    saved_suppliers = (
+        FavoriteSupplier.objects.filter(buyer=request.user)
+        .select_related("supplier")
+        .order_by("-created_at")
+    )
 
     context = {
         "offers": offers[:8],
         "recent_orders": recent_orders,
+        "saved_suppliers": saved_suppliers[:6],
         "notifications": _visible_notifications(request.user),
         "stats": {
             "available_offers": offers.count(),
             "open_orders": orders.filter(status__in=[Order.STATUS_PENDING, Order.STATUS_PAID]).count(),
             "completed_orders": orders.filter(status=Order.STATUS_COMPLETED).count(),
             "spend_total": spend_total,
+            "saved_suppliers": saved_suppliers.count(),
         },
     }
     return render(request, "dashboards/buyer.html", context)

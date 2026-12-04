@@ -93,3 +93,33 @@ class Review(models.Model):
 
     def __str__(self):
         return f"{self.product.name} - {self.rating}"
+
+
+class FavoriteSupplier(models.Model):
+    buyer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="favorite_suppliers",
+        verbose_name=_("buyer"),
+    )
+    supplier = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="favorited_by",
+        verbose_name=_("supplier"),
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["buyer", "supplier"],
+                name="unique_favorite_supplier",
+            )
+        ]
+        verbose_name = _("saved supplier")
+        verbose_name_plural = _("saved suppliers")
+
+    def __str__(self):
+        return f"{self.buyer} -> {self.supplier}"

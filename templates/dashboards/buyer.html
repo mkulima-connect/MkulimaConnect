@@ -19,6 +19,7 @@
       <div class="dashboard-stat"><span>{% trans "Available offers" %}</span><strong>{{ stats.available_offers }}</strong></div>
       <div class="dashboard-stat"><span>{% trans "Open orders" %}</span><strong>{{ stats.open_orders }}</strong></div>
       <div class="dashboard-stat"><span>{% trans "Completed orders" %}</span><strong>{{ stats.completed_orders }}</strong></div>
+      <div class="dashboard-stat"><span>{% trans "Saved suppliers" %}</span><strong>{{ stats.saved_suppliers }}</strong></div>
       <div class="dashboard-stat"><span>{% trans "Purchase value" %}</span><strong>{{ stats.spend_total|floatformat:2 }} TZS</strong></div>
     </div>
 
@@ -55,6 +56,24 @@
           </p>
         {% empty %}
           <p class="muted">{% trans "You have not placed any orders yet." %}</p>
+        {% endfor %}
+      </div>
+
+      <div class="card">
+        <div class="card-heading">
+          <h2>{% trans "Saved suppliers" %}</h2>
+          <a class="text-link" href="{% url 'products:product_list' %}">{% trans "Find suppliers" %}</a>
+        </div>
+        {% for favorite in saved_suppliers %}
+          <p class="dashboard-list-item">
+            <a href="{% url 'products:supplier_detail' favorite.supplier.id %}">{{ favorite.supplier.business_name|default:favorite.supplier.username }}</a>
+            <span class="muted">
+              {% if favorite.supplier.region %}{{ favorite.supplier.region }} · {% endif %}
+              {% if favorite.supplier.is_verified %}{% trans "Verified supplier" %}{% else %}{% trans "Verification pending" %}{% endif %}
+            </span>
+          </p>
+        {% empty %}
+          <p class="muted">{% trans "Save suppliers from their profile to find them here." %}</p>
         {% endfor %}
       </div>
     </div>

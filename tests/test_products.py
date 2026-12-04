@@ -5,7 +5,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from orders.models import Order
-from products.models import Product, Review
+from products.models import FavoriteSupplier, Product, Review
 from tests import ModelTestMixin
 
 
@@ -244,3 +244,51 @@ class ProductTests(ModelTestMixin):
     def test_reviews_appear_in_admin(self):
         review = Review.objects.create(product=self.product, user=self.buyer, rating=4, comment="Good")
         self.assertEqual(str(review), "Maize - 4")
+
+    def test_buyer_can_save_and_remove_supplier(self):
+        self.client.force_login(self.buyer)
+
+        response = self.client.post(reverse("products:toggle_favorite", args=[self.farmer.id]))
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(
+            FavoriteSupplier.objects.filter(buyer=self.buyer, supplier=self.farmer).exists()
+        )
+
+        self.client.post(reverse("products:toggle_favorite", args=[self.farmer.id]))
+        self.assertFalse(
+            FavoriteSupplier.objects.filter(buyer=self.buyer, supplier=self.farmer).exists()
+        )
+
+    def test_supplier_detail_shows_save_state(self):
+        self.client.force_login(self.buyer)
+        response = self.client.get(reverse("products:supplier_detail", args=[self.farmer.id]))
+        self.assertContains(response, "Save supplier")
+        self.assertNotContains(response, "Remove from saved suppliers")
+
+        self.client.post(reverse("products:toggle_favorite", args=[self.farmer.id]))
+        response = self.client.get(reverse("products:supplier_detail", args=[self.farmer.id]))
+        self.assertContains(response, "Remove from saved suppliers")
+
+    def test_farmer_cannot_save_supplier(self):
+        self.client.force_login(self.farmer)
+        response = self.client.post(reverse("products:toggle_favorite", args=[self.farmer.id]))
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(FavoriteSupplier.objects.exists())
+
+    def test_anonymous_cannot_save_supplier(self):
+        response = self.client.post(reverse("products:toggle_favorite", args=[self.farmer.id]))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/accounts/login/", response.url)
+        self.assertFalse(FavoriteSupplier.objects.exists())
+
+    def test_cannot_save_non_supplier(self):
+        self.client.force_login(self.buyer)
+        response = self.client.post(reverse("products:toggle_favorite", args=[self.buyer.id]))
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(FavoriteSupplier.objects.exists())
+
+    def test_favorite_unique_per_buyer_and_supplier(self):
+        FavoriteSupplier.objects.create(buyer=self.buyer, supplier=self.farmer)
+        self.client.force_login(self.buyer)
+        self.client.post(reverse("products:toggle_favorite", args=[self.farmer.id]))
+        self.assertFalse(FavoriteSupplier.objects.exists())

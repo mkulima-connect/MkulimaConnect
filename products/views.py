@@ -4,11 +4,12 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Avg, Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
 
 from accounts.decorators import role_required
 from orders.models import Order
 from .forms import ProductForm, ReviewForm
-from .models import Product, Review
+from .models import FavoriteSupplier, Product, Review
 
 User = get_user_model()
 
@@ -139,6 +140,11 @@ def supplier_detail(request, pk):
     )
     reviews = Review.objects.filter(product__farmer=supplier).select_related("user", "product")
     rating_summary = reviews.aggregate(average=Avg("rating"), count=Count("id"))
+    is_favorite = (
+        request.user.is_authenticated
+        and getattr(request.user, "role", "") == "buyer"
+        and FavoriteSupplier.objects.filter(buyer=request.user, supplier=supplier).exists()
+    )
     return render(
         request,
         "products/supplier_detail.html",
@@ -148,8 +154,28 @@ def supplier_detail(request, pk):
             "reviews": reviews[:5],
             "average_rating": rating_summary["average"],
             "review_count": rating_summary["count"],
+            "is_favorite": is_favorite,
         },
     )
+
+
+@login_required
+@role_required(["buyer"])
+@require_POST
+def toggle_favorite(request, pk):
+    supplier = get_object_or_404(User, pk=pk, role="farmer")
+    if supplier.id == request.user.id:
+        messages.error(request, _("You cannot save your own profile."))
+        return redirect("products:supplier_detail", pk=supplier.pk)
+
+    favorite = FavoriteSupplier.objects.filter(buyer=request.user, supplier=supplier).first()
+    if favorite:
+        favorite.delete()
+        messages.success(request, _("Supplier removed from your saved list."))
+    else:
+        FavoriteSupplier.objects.create(buyer=request.user, supplier=supplier)
+        messages.success(request, _("Supplier saved. Find them on your dashboard."))
+    return redirect("products:supplier_detail", pk=supplier.pk)
 
 
 @login_required

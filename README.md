@@ -29,6 +29,7 @@
    - Buyers rate delivered orders; ratings appear on offers and supplier profiles.
    - Paid orders move through packed, shipped, and delivered fulfilment stages.
    - Buyers can reorder a previous purchase at the current offer price and stock level.
+   - Buyers save favourite suppliers and reach them from the buyer dashboard.
    - The farmer dashboard includes a fulfilment queue with one-click stage updates.
 
 3. **Order Notifications**

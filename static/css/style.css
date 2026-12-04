@@ -1230,6 +1230,13 @@ form p { margin-bottom: .8rem; }
 .supplier-banner .dashboard-kicker { background: rgba(255, 255, 255, .16); color: var(--white); }
 .supplier-banner p { color: rgba(255, 255, 255, .88); }
 
+.supplier-banner .favorite-form { margin: .35rem 0 0; }
+.supplier-banner .favorite-form .btn {
+  background: rgba(255, 255, 255, .16);
+  color: var(--white);
+  border: 1px solid rgba(255, 255, 255, .45);
+}
+
 .compact-grid { gap: .85rem; }
 .offer-card.compact { padding: .9rem; }
 .offer-card.compact h3 { font-size: 1rem; }
