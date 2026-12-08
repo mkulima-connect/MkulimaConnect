@@ -247,6 +247,23 @@ pip install pip-audit
 pip-audit -r requirements.txt
 ```
 
+### Promoting the production superuser
+
+The Render blueprint runs an idempotent command on every build:
+
+```bash
+python manage.py ensure_superuser --username Habibu --email ntapalahabibu@gmail.com
+```
+
+- If the account already exists (for example, the owner signed up normally), it is
+  promoted to staff/superuser and its existing password is kept.
+- If it does not exist, it is created. Set `SUPERUSER_PASSWORD` in the Render
+  dashboard (Environment) to give it an initial password. Without that variable the
+  account is created with no usable password; set one with
+  `python manage.py changepassword Habibu` in the Render Shell.
+- Passwords are never committed to the repository, and the command refuses to
+  promote a username that already belongs to a different email address.
+
 ---
 
 ## Running Tests
