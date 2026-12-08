@@ -249,20 +249,21 @@ pip-audit -r requirements.txt
 
 ### Promoting the production superuser
 
-The Render blueprint runs an idempotent command on every build:
+An idempotent post-migration hook creates or promotes a staff/superuser from
+environment variables on every deploy:
 
-```bash
-python manage.py ensure_superuser --username Habibu --email ntapalahabibu@gmail.com
-```
+| Variable | Purpose |
+| --- | --- |
+| `SUPERUSER_USERNAME` | Username to create or promote (required to enable the hook). |
+| `SUPERUSER_EMAIL` | Email address for the account. |
+| `SUPERUSER_PASSWORD` | Initial password for a new account or one without a usable password. |
 
-- If the account already exists (for example, the owner signed up normally), it is
-  promoted to staff/superuser and its existing password is kept.
-- If it does not exist, it is created. Set `SUPERUSER_PASSWORD` in the Render
-  dashboard (Environment) to give it an initial password. Without that variable the
-  account is created with no usable password; set one with
-  `python manage.py changepassword Habibu` in the Render Shell.
-- Passwords are never committed to the repository, and the command refuses to
-  promote a username that already belongs to a different email address.
+Because it runs from `migrate` (already part of the Render build command) it
+works without dashboard shell access, including on free instances. Set the three
+variables on the Render service's *Environment* page and redeploy. Existing
+passwords are never overwritten, and the hook refuses to promote a username that
+already belongs to a different email address. The same logic is available as
+`python manage.py ensure_superuser`.
 
 ---
 

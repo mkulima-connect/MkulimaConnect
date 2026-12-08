@@ -2,7 +2,7 @@ import os
 
 from django.core.management.base import BaseCommand, CommandError
 
-from accounts.models import User
+from accounts.superuser import SuperuserConflict, ensure_superuser
 
 
 class Command(BaseCommand):
@@ -33,47 +33,21 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         username = (options["username"] or "").strip()
-        email = (options["email"] or "").strip()
-        password = options["password"] or ""
 
         if not username:
             raise CommandError(
                 "Provide --username or set SUPERUSER_USERNAME."
             )
 
-        user = User.objects.filter(username__iexact=username).first()
-        created = user is None
-
-        if created:
-            user = User(username=username, email=email, role="buyer")
-        else:
-            existing_email = (user.email or "").strip().lower()
-            expected_email = email.strip().lower()
-            if expected_email and existing_email and existing_email != expected_email:
-                self.stderr.write(
-                    self.style.WARNING(
-                        f"Username '{username}' already exists with a different "
-                        "email address; refusing to promote it."
-                    )
-                )
-                return
-            if expected_email:
-                user.email = email
-
-        user.is_staff = True
-        user.is_superuser = True
-        user.is_active = True
-        user.is_verified = True
-
-        # Only set the password for a new account or one that has no usable
-        # password yet. This keeps a password chosen by the owner intact on
-        # later deploys even if SUPERUSER_PASSWORD is still configured.
-        if password and (created or not user.has_usable_password()):
-            user.set_password(password)
-        elif created:
-            user.set_unusable_password()
-
-        user.save()
+        try:
+            user, created = ensure_superuser(
+                username,
+                options["email"] or "",
+                options["password"] or "",
+            )
+        except SuperuserConflict as exc:
+            self.stderr.write(self.style.WARNING(str(exc)))
+            return
 
         action = "Created" if created else "Promoted"
         self.stdout.write(
@@ -85,7 +59,7 @@ class Command(BaseCommand):
             self.stdout.write(
                 self.style.WARNING(
                     "No usable password is set. Set SUPERUSER_PASSWORD in the "
-                    f"environment and redeploy, or run: "
+                    "environment and redeploy, or run: "
                     f"python manage.py changepassword {user.username}"
                 )
             )

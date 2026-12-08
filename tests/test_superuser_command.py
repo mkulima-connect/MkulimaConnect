@@ -1,8 +1,10 @@
 from io import StringIO
+from unittest.mock import patch
 
 from django.core.management import CommandError, call_command
 from django.test import TestCase
 
+from accounts.bootstrap import bootstrap_superuser
 from accounts.models import User
 
 
@@ -83,3 +85,54 @@ class EnsureSuperuserCommandTests(TestCase):
     def test_requires_a_username(self):
         with self.assertRaises(CommandError):
             self._run(username="", email="ntapalahabibu@gmail.com")
+
+
+class BootstrapSuperuserTests(TestCase):
+    def test_does_nothing_without_username(self):
+        with patch.dict("os.environ", {}, clear=True):
+            bootstrap_superuser()
+        self.assertFalse(User.objects.filter(is_superuser=True).exists())
+
+    def test_creates_superuser_from_environment(self):
+        env = {
+            "SUPERUSER_USERNAME": "Habibu",
+            "SUPERUSER_EMAIL": "ntapalahabibu@gmail.com",
+            "SUPERUSER_PASSWORD": "env-password",
+        }
+        with patch.dict("os.environ", env, clear=False):
+            bootstrap_superuser()
+
+        user = User.objects.get(username__iexact="Habibu")
+        self.assertTrue(user.is_superuser)
+        self.assertTrue(user.is_staff)
+        self.assertTrue(user.check_password("env-password"))
+
+    def test_creates_account_without_password_when_missing(self):
+        env = {
+            "SUPERUSER_USERNAME": "Habibu",
+            "SUPERUSER_EMAIL": "ntapalahabibu@gmail.com",
+        }
+        with patch.dict("os.environ", env, clear=False):
+            bootstrap_superuser()
+
+        user = User.objects.get(username__iexact="Habibu")
+        self.assertTrue(user.is_superuser)
+        self.assertFalse(user.has_usable_password())
+
+    def test_promotes_existing_account_and_keeps_password(self):
+        User.objects.create_user(
+            username="Habibu",
+            email="ntapalahabibu@gmail.com",
+            password="owner-password",
+        )
+        env = {
+            "SUPERUSER_USERNAME": "Habibu",
+            "SUPERUSER_EMAIL": "ntapalahabibu@gmail.com",
+            "SUPERUSER_PASSWORD": "env-password",
+        }
+        with patch.dict("os.environ", env, clear=False):
+            bootstrap_superuser()
+
+        user = User.objects.get(username__iexact="Habibu")
+        self.assertTrue(user.is_superuser)
+        self.assertTrue(user.check_password("owner-password"))

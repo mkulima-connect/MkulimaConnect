@@ -4,7 +4,7 @@ services:
     name: mkulimaconnect
     runtime: python
     plan: free
-    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate && python manage.py ensure_superuser --username Habibu --email ntapalahabibu@gmail.com
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
     startCommand: daphne -b 0.0.0.0 -p $PORT MkulimaSystem.asgi:application
     healthCheckPath: /
     envVars:
@@ -28,8 +28,12 @@ services:
           property: connectionString
       - key: PYTHON_VERSION
         value: "3.12.10"
-      # Set this in the Render dashboard (Environment) to give the promoted
-      # account an initial password. It is never read from the repository.
+      # Superuser bootstrap (see README). The password must be supplied in the
+      # Render dashboard; it is never stored in the repository.
+      - key: SUPERUSER_USERNAME
+        value: "Habibu"
+      - key: SUPERUSER_EMAIL
+        value: "ntapalahabibu@gmail.com"
       - key: SUPERUSER_PASSWORD
         sync: false
 
