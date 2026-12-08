@@ -709,6 +709,20 @@ form p { margin-bottom: .8rem; }
 
 .notification-card h2 { margin-bottom: .5rem; }
 
+.notification-actions {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-danger {
+  background: #b3261e;
+}
+
+.btn-danger:hover {
+  background: #8c1d18;
+}
+
 .notification-media {
   display: block;
   width: 100%;

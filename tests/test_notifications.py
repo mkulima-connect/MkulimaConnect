@@ -222,3 +222,75 @@ class NotificationTests(ModelTestMixin, TestCase):
 
         res = self.client.get(reverse("dashboards:farmer"))
         self.assertContains(res, 'nav-badge">1<')
+
+    def _admin(self, username):
+        admin = self.create_user(username, role="buyer")
+        admin.is_staff = True
+        admin.is_superuser = True
+        admin.save()
+        return admin
+
+    def test_seeded_independence_day_broadcast_reaches_farmers_and_buyers(self):
+        note = Notification.objects.get(
+            title="Happy Independence Day", recipient__isnull=True
+        )
+        self.assertEqual(note.audience, Notification.AUDIENCE_ALL)
+        self.assertEqual(note.region, "")
+        self.assertTrue(note.image.name.endswith("independence-day-2026.jpeg"))
+
+        farmer = self.create_user("seeded_farmer", role="farmer")
+        buyer = self.create_user("seeded_buyer", role="buyer")
+        for user in (farmer, buyer):
+            self.client.force_login(user)
+            res = self.client.get(reverse("notifications:list"))
+            self.assertContains(res, "Happy Independence Day")
+
+    def test_admin_can_remove_notification(self):
+        admin = self._admin("admin_delete")
+        note = Notification.objects.create(title="Remove me", message="Bye")
+        self.client.force_login(admin)
+
+        res = self.client.post(
+            reverse("notifications:delete", args=[note.pk]), follow=True
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertFalse(Notification.objects.filter(pk=note.pk).exists())
+
+    def test_non_admin_cannot_remove_notification(self):
+        buyer = self.create_user("buyer_delete", role="buyer")
+        note = Notification.objects.create(title="Keep me", message="Stay")
+        self.client.force_login(buyer)
+
+        res = self.client.post(
+            reverse("notifications:delete", args=[note.pk]), follow=True
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertTrue(Notification.objects.filter(pk=note.pk).exists())
+
+    def test_removing_notification_requires_post(self):
+        admin = self._admin("admin_delete_get")
+        note = Notification.objects.create(title="Get me", message="Stay")
+        self.client.force_login(admin)
+
+        res = self.client.get(reverse("notifications:delete", args=[note.pk]))
+        self.assertEqual(res.status_code, 405)
+        self.assertTrue(Notification.objects.filter(pk=note.pk).exists())
+
+    def test_removing_notification_requires_login(self):
+        note = Notification.objects.create(title="Anon note", message="Stay")
+        res = self.client.post(reverse("notifications:delete", args=[note.pk]))
+        self.assertEqual(res.status_code, 302)
+        self.assertIn("/accounts/login/", res.url)
+        self.assertTrue(Notification.objects.filter(pk=note.pk).exists())
+
+    def test_admin_sees_remove_button_only_for_admins(self):
+        admin = self._admin("admin_delete_ui")
+        note = Notification.objects.create(title="UI note", message="Hi")
+        self.client.force_login(admin)
+        res = self.client.get(reverse("notifications:list"))
+        self.assertContains(res, reverse("notifications:delete", args=[note.pk]))
+
+        buyer = self.create_user("buyer_delete_ui", role="buyer")
+        self.client.force_login(buyer)
+        res = self.client.get(reverse("notifications:list"))
+        self.assertNotContains(res, reverse("notifications:delete", args=[note.pk]))

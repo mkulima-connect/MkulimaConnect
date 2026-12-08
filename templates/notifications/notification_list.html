@@ -47,6 +47,12 @@
         {% if n.link %}
           <p><a class="text-link" href="{{ n.link }}">{% trans "Open" %} &rarr;</a></p>
         {% endif %}
+        {% if is_admin %}
+        <form class="notification-actions" method="post" action="{% url 'notifications:delete' n.pk %}" onsubmit="return confirm('{% trans "Remove this notification?" %}');">
+          {% csrf_token %}
+          <button class="btn btn-danger" type="submit">{% trans "Remove" %}</button>
+        </form>
+        {% endif %}
       </article>
       {% empty %}
       <div class="card"><p class="muted">{% trans "No notifications yet." %}</p></div>

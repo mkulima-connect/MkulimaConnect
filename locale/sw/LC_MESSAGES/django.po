@@ -1971,3 +1971,15 @@ msgstr "Oda zilizowasilishwa zinazosubiri msambazaji kukamilisha au wewe kutoa m
 
 msgid "In transit"
 msgstr "Njiani"
+
+msgid "You do not have permission to remove notifications."
+msgstr "Huna ruhusa ya kuondoa arifa."
+
+msgid "Notification removed."
+msgstr "Arifa imeondolewa."
+
+msgid "Remove this notification?"
+msgstr "Ondoa arifa hii?"
+
+msgid "Remove"
+msgstr "Ondoa"

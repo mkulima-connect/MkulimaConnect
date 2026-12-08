@@ -1,8 +1,9 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
 
 from .forms import NotificationForm
 from .models import Notification
@@ -41,3 +42,16 @@ def notification_list(request):
         "notifications/notification_list.html",
         {"notifications": notifications, "form": form, "is_admin": _is_admin(request.user)},
     )
+
+
+@login_required
+@require_POST
+def notification_delete(request, pk):
+    if not _is_admin(request.user):
+        messages.error(request, _("You do not have permission to remove notifications."))
+        return redirect("notifications:list")
+
+    notification = get_object_or_404(Notification, pk=pk)
+    notification.delete()
+    messages.success(request, _("Notification removed."))
+    return redirect("notifications:list")
