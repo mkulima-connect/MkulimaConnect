@@ -47,7 +47,7 @@
           {% else %}
             <a href="{% url 'products:product_list' %}">{% trans "Marketplace" %}</a>
           {% endif %}
-          {% if user.is_staff %}<a href="{% url 'dashboards:admin' %}">{% trans "Admin" %}</a>{% endif %}
+          {% if user.is_superuser %}<a href="{% url 'dashboards:admin' %}">{% trans "Admin" %}</a>{% endif %}
           <a href="{% url 'accounts:profile' %}">{% trans "Profile" %}</a>
           <form action="{% url 'accounts:logout' %}" method="post" class="logout-form">{% csrf_token %}<button class="btn" type="submit">{% trans "Logout" %}</button></form>
         {% else %}

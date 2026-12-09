@@ -176,6 +176,51 @@ class DashboardTests(ModelTestMixin):
         self.assertContains(response, "Pending verifications")
         self.assertContains(response, "Manage users")
 
+    def test_admin_tab_is_only_visible_to_superusers(self):
+        staff_only = self.create_user("staff_no_super", role="buyer")
+        staff_only.is_staff = True
+        staff_only.save()
+
+        self.client.force_login(self.farmer)
+        response = self.client.get(reverse("dashboards:farmer"))
+        self.assertNotContains(response, reverse("dashboards:admin"))
+
+        self.client.force_login(self.buyer)
+        response = self.client.get(reverse("dashboards:buyer"))
+        self.assertNotContains(response, reverse("dashboards:admin"))
+
+        self.client.force_login(staff_only)
+        response = self.client.get(reverse("dashboards:buyer"))
+        self.assertNotContains(response, reverse("dashboards:admin"))
+
+        self.client.force_login(self.staff)
+        response = self.client.get(reverse("dashboards:admin"))
+        self.assertContains(response, reverse("dashboards:admin"))
+
+    def test_staff_without_superuser_cannot_access_admin_pages(self):
+        staff_only = self.create_user("staff_no_super_pages", role="buyer")
+        staff_only.is_staff = True
+        staff_only.save()
+        self.client.force_login(staff_only)
+
+        for name in [
+            "dashboards:admin",
+            "dashboards:reports",
+            "dashboards:order_report_csv",
+        ]:
+            with self.subTest(name=name):
+                self.assertEqual(self.client.get(reverse(name)).status_code, 403)
+
+    def test_staff_without_superuser_sees_role_dashboard_home(self):
+        staff_only = self.create_user("staff_no_super_home", role="buyer")
+        staff_only.is_staff = True
+        staff_only.save()
+        self.client.force_login(staff_only)
+        self.assertRedirects(
+            self.client.get(reverse("dashboards:home")),
+            reverse("dashboards:buyer"),
+        )
+
     def test_profile_displays_business_details(self):
         self.farmer.business_name = "Dodoma Growers Cooperative"
         self.farmer.business_type = "cooperative"
