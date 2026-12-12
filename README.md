@@ -240,7 +240,9 @@ Render's internal connection strings do not require TLS, so the app adds
 serve TLS.
 
 Keep `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` limited to the exact public
-hostname (the Render blueprint does this). After changing dependencies, run:
+hostnames (the Render blueprint lists the custom domain and the Render
+subdomain). Custom-domain setup and DNS records are documented in
+[DEPLOY.md](DEPLOY.md). After changing dependencies, run:
 
 ```bash
 pip install pip-audit

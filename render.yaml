@@ -7,15 +7,19 @@ services:
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
     startCommand: daphne -b 0.0.0.0 -p $PORT MkulimaSystem.asgi:application
     healthCheckPath: /
+    # Primary public address. Render also keeps the onrender.com subdomain
+    # enabled so health checks and rollbacks keep working.
+    domains:
+      - www.mavunodigital.co.tz
     envVars:
       - key: SECRET_KEY
         generateValue: true
       - key: DEBUG
         value: "False"
       - key: ALLOWED_HOSTS
-        value: "mkulimaconnect-ucyl.onrender.com"
+        value: "www.mavunodigital.co.tz,mavunodigital.co.tz,mkulimaconnect-ucyl.onrender.com"
       - key: CSRF_TRUSTED_ORIGINS
-        value: "https://mkulimaconnect-ucyl.onrender.com"
+        value: "https://www.mavunodigital.co.tz,https://mavunodigital.co.tz,https://mkulimaconnect-ucyl.onrender.com"
       - key: DB_SSL_REQUIRE
         value: "True"
       - key: SECURE_HSTS_SECONDS
