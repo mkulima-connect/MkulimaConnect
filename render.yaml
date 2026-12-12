@@ -29,9 +29,14 @@ services:
       - key: PAYMENT_GATEWAY_ENABLED
         value: "False"
       # Render's free tier blocks outbound SMTP on ports 25, 465 and 587, so
-      # mail goes through Brevo's relay on port 2525. Set EMAIL_HOST_USER
-      # (Brevo SMTP login), EMAIL_HOST_PASSWORD (Brevo SMTP key) and
-      # DEFAULT_FROM_EMAIL (verified sender) in the Render dashboard.
+      # notification email is relayed through a Google Apps Script webhook over
+      # HTTPS (see DEPLOY.md). The URL and shared token are set in the Render
+      # dashboard and never committed. SMTP settings below remain as a fallback
+      # for hosts that allow SMTP.
+      - key: EMAIL_WEBHOOK_URL
+        sync: false
+      - key: EMAIL_WEBHOOK_TOKEN
+        sync: false
       - key: EMAIL_BACKEND
         value: "django.core.mail.backends.smtp.EmailBackend"
       - key: EMAIL_HOST

@@ -241,3 +241,12 @@ EMAIL_HOST_PASSWORD = env_get("EMAIL_HOST_PASSWORD", "")
 EMAIL_TIMEOUT = int(env_get("EMAIL_TIMEOUT", 20))
 DEFAULT_FROM_EMAIL = env_get("DEFAULT_FROM_EMAIL", "") or EMAIL_HOST_USER or "noreply@example.com"
 
+# Render's free tier blocks outbound SMTP, so mail can be relayed through a
+# Google Apps Script webhook over HTTPS instead. Setting EMAIL_WEBHOOK_URL
+# switches the backend automatically; SMTP settings stay as a fallback.
+EMAIL_WEBHOOK_URL = env_get("EMAIL_WEBHOOK_URL", "")
+EMAIL_WEBHOOK_TOKEN = env_get("EMAIL_WEBHOOK_TOKEN", "")
+EMAIL_WEBHOOK_FROM_NAME = env_get("EMAIL_WEBHOOK_FROM_NAME", "Mavuno Digital")
+if EMAIL_WEBHOOK_URL:
+    EMAIL_BACKEND = "notifications.email_backend.WebhookEmailBackend"
+
