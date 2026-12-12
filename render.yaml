@@ -3,7 +3,7 @@ services:
   - type: web
     name: mavunodigital-ucyl
     runtime: python
-    plan: free
+    plan: starter
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
     startCommand: daphne -b 0.0.0.0 -p $PORT MkulimaSystem.asgi:application
     healthCheckPath: /
@@ -28,11 +28,11 @@ services:
         value: "31536000"
       - key: PAYMENT_GATEWAY_ENABLED
         value: "False"
-      # Render's free tier blocks outbound SMTP on ports 25, 465 and 587, so
-      # notification email is relayed through a Google Apps Script webhook over
-      # HTTPS (see DEPLOY.md). The URL and shared token are set in the Render
-      # dashboard and never committed. SMTP settings below remain as a fallback
-      # for hosts that allow SMTP.
+      # Gmail SMTP for notification email. The Starter plan allows outbound
+      # SMTP (free instances block ports 25/465/587). The address and App
+      # Password are set in the Render dashboard and never committed.
+      # EMAIL_WEBHOOK_URL/EMAIL_WEBHOOK_TOKEN can relay through a Google Apps
+      # Script web app instead (see DEPLOY.md) and override this backend.
       - key: EMAIL_WEBHOOK_URL
         sync: false
       - key: EMAIL_WEBHOOK_TOKEN
@@ -40,9 +40,9 @@ services:
       - key: EMAIL_BACKEND
         value: "django.core.mail.backends.smtp.EmailBackend"
       - key: EMAIL_HOST
-        value: "smtp-relay.brevo.com"
+        value: "smtp.gmail.com"
       - key: EMAIL_PORT
-        value: "2525"
+        value: "587"
       - key: EMAIL_USE_TLS
         value: "True"
       - key: EMAIL_HOST_USER

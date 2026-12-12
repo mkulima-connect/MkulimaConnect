@@ -13,17 +13,23 @@ Repo is deploy-ready. No platform CLI is installed locally; deploy via a host da
    - `ALLOWED_HOSTS` = `mavunodigital-ucyl.onrender.com,mavunodigital.onrender.com,www.mavunodigital.co.tz,mavunodigital.co.tz,mkulimaconnect-ucyl.onrender.com`
    - `CSRF_TRUSTED_ORIGINS` = `https://mavunodigital-ucyl.onrender.com,https://mavunodigital.onrender.com,https://www.mavunodigital.co.tz,https://mavunodigital.co.tz,https://mkulimaconnect-ucyl.onrender.com`
    - `PAYMENT_GATEWAY_ENABLED` = `False`
-   - `EMAIL_WEBHOOK_URL` + `EMAIL_WEBHOOK_TOKEN` = Gmail relay (see below)
+   - `EMAIL_HOST_USER` = Gmail address, `EMAIL_HOST_PASSWORD` = Gmail App
+     Password (the Starter plan allows SMTP; see the free-tier fallback below)
    - `REDIS_URL` = optional; set it when running multiple workers or instances
    - `AWS_STORAGE_BUCKET_NAME` + AWS credentials = optional; enables durable media uploads
 6. Deploy. App should be live at the Render URL.
 
 ### Notification emails
 
-Render's free web services block outbound SMTP on ports 25, 465 and 587, so
-Gmail SMTP cannot connect (`OSError: [Errno 101] Network is unreachable`). The
-app instead relays mail through a tiny Google Apps Script web app over HTTPS,
-using the Gmail account you already control:
+The service runs on Render's **Starter** plan, which allows outbound SMTP, so
+notification mail is sent through Gmail (`smtp.gmail.com:587`). Set
+`EMAIL_HOST_USER` = the Gmail address and `EMAIL_HOST_PASSWORD` = a Google App
+Password (requires 2-Step Verification). `DEFAULT_FROM_EMAIL` defaults to the
+Gmail address.
+
+Render's **free** web services block outbound SMTP on ports 25, 465 and 587
+(`OSError: [Errno 101] Network is unreachable`). On a free instance, relay mail
+through a tiny Google Apps Script web app over HTTPS instead:
 
 1. Open https://script.google.com → **New project**.
 2. Paste `docs/gmail_webhook.gs` into `Code.gs` and replace `SHARED_TOKEN` with
@@ -32,13 +38,11 @@ using the Gmail account you already control:
    *Who has access* = **Anyone**. Authorize the Gmail send permission.
 4. Copy the deployment URL (ends in `/exec`) into `EMAIL_WEBHOOK_URL` on Render,
    add the token as `EMAIL_WEBHOOK_TOKEN`, and redeploy.
-5. `DEFAULT_FROM_EMAIL` (defaults to `EMAIL_HOST_USER`) is the visible sender
-   name/address; `EMAIL_WEBHOOK_FROM_NAME` defaults to "Mavuno Digital".
+5. `EMAIL_WEBHOOK_FROM_NAME` defaults to "Mavuno Digital".
 
 Setting `EMAIL_WEBHOOK_URL` switches `EMAIL_BACKEND` to
-`notifications.email_backend.WebhookEmailBackend` automatically; the SMTP
-settings stay as a fallback for hosts that allow SMTP (for example Brevo on
-port 2525, or a paid Render instance).
+`notifications.email_backend.WebhookEmailBackend` automatically, overriding the
+SMTP settings.
 
 Superusers get an **Email users** button on each notification. Recipients
 follow the notification's audience and region; admins are not emailed their
