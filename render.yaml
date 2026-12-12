@@ -1,17 +1,16 @@
 ﻿# Render deployment blueprint
 services:
   - type: web
-    name: mkulimaconnect
+    name: mavunodigital-ucyl
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
     startCommand: daphne -b 0.0.0.0 -p $PORT MkulimaSystem.asgi:application
     healthCheckPath: /
-    # Primary public address. The onrender.com subdomain is assigned by Render
-    # from the service name: rename the service to "mavunodigital-ucyl" in the
-    # Render Dashboard (Settings -> Name) to get mavunodigital-ucyl.onrender.com.
-    # The other hosts stay allowed during the rename so the old URL and the
-    # optional custom domain keep working.
+    # Render derives the onrender.com subdomain from the service name at
+    # creation and never changes it on rename. Keeping this name at
+    # "mavunodigital-ucyl" makes Render serve https://mavunodigital-ucyl.onrender.com.
+    # Other hosts stay allowed so old addresses keep resolving during a switch.
     domains:
       - www.mavunodigital.co.tz
     envVars:

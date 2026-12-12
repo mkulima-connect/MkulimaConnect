@@ -19,24 +19,28 @@ Repo is deploy-ready. No platform CLI is installed locally; deploy via a host da
 
 ### Changing the `onrender.com` URL
 
-`*.onrender.com` hostnames are assigned by Render from the service name, not by
-this repository. To move from `mkulimaconnect-ucyl.onrender.com` to
-`mavunodigital-ucyl.onrender.com`:
+A service's `onrender.com` subdomain is fixed when Render creates the service
+and is derived from the name at that moment. Renaming a service in the dashboard
+**does not** change its URL (verified on this project), so to move to a new
+`onrender.com` address you must let Render create a new service with the desired
+name:
 
-1. In the Render Dashboard open the service and go to **Settings → Name**.
-2. Rename it to `mavunodigital-ucyl` and save. Render updates the
-   `onrender.com` URL immediately; no deploy is required for the rename itself.
-3. Confirm the new URL loads the app. The already-committed
-   `ALLOWED_HOSTS`/`CSRF_TRUSTED_ORIGINS` values accept it (and keep the old host
-   working for rollback).
-4. If the service is managed by a Blueprint, update the `name:` field in
-   `render.yaml` to `mavunodigital-ucyl` **after** the dashboard rename and push.
-   Changing that field before the rename makes Render create a second service.
-   The blueprint deletes nothing when a definition is removed, so the renamed
-   service keeps its database and settings.
+1. Update the `name:` field under `services:` in `render.yaml` to the desired
+   service name (here `mavunodigital-ucyl`).
+2. If a placeholder service already holds that name, delete it in the Render
+   Dashboard first (**Settings → Delete Web Service**). Free the name before the
+   next Blueprint sync.
+3. Commit and push. The Blueprint sync creates the new service with
+   `https://<name>.onrender.com`; if the subdomain is already taken by another
+   Render account, Render appends a random suffix, so check the URL shown in the
+   dashboard.
+4. Set any `sync: false` secrets (such as `SUPERUSER_PASSWORD`) on the new
+   service in **Environment**, then delete the old service once the new URL
+   returns 200. The database and its data are reused because both services read
+   `DATABASE_URL` from the same `mkulimaconnect-db` database.
 
-Render may append a random suffix if the requested name is already taken, so
-verify the exact URL shown in the dashboard.
+`ALLOWED_HOSTS`/`CSRF_TRUSTED_ORIGINS` already accept the new host, and old
+hosts stay allowed so rollback keeps working during the switch.
 
 ### Custom domain (`www.mavunodigital.co.tz`, optional)
 
