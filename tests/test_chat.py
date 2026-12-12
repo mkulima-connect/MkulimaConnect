@@ -374,7 +374,7 @@ class ChatTests(ModelTestMixin):
             with self.subTest(user=user.username):
                 notification = Notification.objects.get(recipient=user)
                 self.assertEqual(notification.title, "Negotiation closed")
-                self.assertIn("MkulimaConnect team", notification.message)
+                self.assertIn("Mavuno Digital team", notification.message)
 
     def test_notification_list_shows_deep_link(self):
         room = self._room()

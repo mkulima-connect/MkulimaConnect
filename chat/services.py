@@ -240,7 +240,7 @@ def close_negotiation(room, user):
             notify_user(
                 participant,
                 _("Negotiation closed"),
-                _("The MkulimaConnect team closed the negotiation for %(product)s.")
+                _("The Mavuno Digital team closed the negotiation for %(product)s.")
                 % {"product": _product_name(room)},
                 link=_room_link(room),
             )
