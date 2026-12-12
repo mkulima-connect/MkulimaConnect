@@ -2,6 +2,7 @@ import shutil
 import tempfile
 from io import BytesIO
 
+from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -282,6 +283,84 @@ class NotificationTests(ModelTestMixin, TestCase):
         self.assertEqual(res.status_code, 302)
         self.assertIn("/accounts/login/", res.url)
         self.assertTrue(Notification.objects.filter(pk=note.pk).exists())
+
+    def test_superuser_can_email_broadcast(self):
+        admin = self._admin("admin_email")
+        note = Notification.objects.create(
+            title="New platform link",
+            message="Our platform has moved.",
+            link="https://mavunodigital-ucyl.onrender.com/",
+            audience=Notification.AUDIENCE_ALL,
+        )
+        farmer = self.create_user("email_farmer", role="farmer")
+        buyer = self.create_user("email_buyer", role="buyer")
+        self.client.force_login(admin)
+
+        res = self.client.post(
+            reverse("notifications:email", args=[note.pk]), follow=True
+        )
+
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(len(mail.outbox), 1)
+        sent = mail.outbox[0]
+        self.assertEqual(sent.subject, "New platform link")
+        self.assertIn("https://mavunodigital-ucyl.onrender.com/", sent.body)
+        self.assertCountEqual(sent.bcc, [farmer.email, buyer.email])
+        note.refresh_from_db()
+        self.assertIsNotNone(note.emailed_at)
+        self.assertEqual(note.emailed_count, 2)
+
+    def test_email_respects_audience_and_region(self):
+        admin = self._admin("admin_email_region")
+        note = Notification.objects.create(
+            title="Dodoma farmers",
+            message="Regional update",
+            audience=Notification.AUDIENCE_FARMERS,
+            region="Dodoma",
+        )
+        farmer = self._regional_user("dodoma_email_farmer", "farmer", "Dodoma")
+        self._regional_user("mbeya_email_farmer", "farmer", "Mbeya")
+        self._regional_user("dodoma_email_buyer", "buyer", "Dodoma")
+        self.client.force_login(admin)
+
+        self.client.post(reverse("notifications:email", args=[note.pk]), follow=True)
+
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertCountEqual(mail.outbox[0].bcc, [farmer.email])
+
+    def test_staff_without_superuser_cannot_email(self):
+        staff = self.create_user("staff_email", role="buyer")
+        staff.is_staff = True
+        staff.save()
+        note = Notification.objects.create(title="Staff test", message="Hi")
+        self.create_user("recipient_email", role="buyer")
+        self.client.force_login(staff)
+
+        self.client.post(reverse("notifications:email", args=[note.pk]), follow=True)
+
+        self.assertEqual(len(mail.outbox), 0)
+        note.refresh_from_db()
+        self.assertIsNone(note.emailed_at)
+
+    def test_notification_is_not_emailed_twice(self):
+        admin = self._admin("admin_email_twice")
+        note = Notification.objects.create(title="Once", message="Only once")
+        self.create_user("recipient_twice", role="buyer")
+        self.client.force_login(admin)
+
+        self.client.post(reverse("notifications:email", args=[note.pk]), follow=True)
+        self.client.post(reverse("notifications:email", args=[note.pk]), follow=True)
+
+        self.assertEqual(len(mail.outbox), 1)
+        note.refresh_from_db()
+        self.assertEqual(note.emailed_count, 1)
+
+    def test_superuser_sees_email_button(self):
+        admin = self._admin("admin_email_ui")
+        note = Notification.objects.create(title="Email UI", message="Hi")
+        self.client.force_login(admin)
+        res = self.client.get(reverse("notifications:list"))
+        self.assertContains(res, reverse("notifications:email", args=[note.pk]))
 
     def test_admin_sees_remove_button_only_for_admins(self):
         admin = self._admin("admin_delete_ui")

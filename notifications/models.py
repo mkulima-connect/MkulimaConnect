@@ -42,6 +42,8 @@ class Notification(models.Model):
         help_text=_("Leave blank for a broadcast announcement."),
     )
     read_at = models.DateTimeField(_("read at"), null=True, blank=True)
+    emailed_at = models.DateTimeField(_("emailed at"), null=True, blank=True)
+    emailed_count = models.PositiveIntegerField(_("emailed count"), default=0)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,

@@ -1,3 +1,6 @@
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.core.mail import EmailMessage
 from django.db.models import Q
 from django.urls import reverse
 from django.utils.translation import gettext as _
@@ -23,6 +26,50 @@ def visible_notifications(user):
         Q(region="") | Q(region__iexact=region)
     )
     return Notification.objects.filter(Q(recipient=user) | broadcast).distinct()
+
+
+def email_recipients(notification):
+    """Addresses that should receive this notification by email.
+
+    Mirrors the in-app visibility rules: direct notifications go to their
+    recipient, broadcasts respect audience and region targeting. Users without
+    an email address are skipped.
+    """
+    User = get_user_model()
+    users = User.objects.filter(is_active=True).exclude(email="")
+    if notification.recipient_id:
+        users = users.filter(pk=notification.recipient_id)
+    else:
+        # Broadcasts go to farmers and buyers; admins already see every
+        # notification in the app and do not need a copy of their own message.
+        users = users.filter(is_staff=False, is_superuser=False)
+        if notification.audience == Notification.AUDIENCE_FARMERS:
+            users = users.filter(role="farmer")
+        elif notification.audience == Notification.AUDIENCE_BUYERS:
+            users = users.filter(role="buyer")
+        region = (notification.region or "").strip()
+        if region:
+            users = users.filter(region__iexact=region)
+    return list(users.values_list("email", flat=True).distinct())
+
+
+def email_notification(notification):
+    """Send a notification to its audience. Returns the number of recipients."""
+    recipients = email_recipients(notification)
+    if not recipients:
+        return 0
+    body = notification.message
+    if notification.link:
+        body = f"{body}\n\n{notification.link}"
+    message = EmailMessage(
+        subject=notification.title,
+        body=body,
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        to=[settings.DEFAULT_FROM_EMAIL],
+        bcc=recipients,
+    )
+    message.send(fail_silently=False)
+    return len(recipients)
 
 
 def notify_user(user, title, message, link=""):

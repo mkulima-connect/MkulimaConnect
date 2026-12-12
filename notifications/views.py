@@ -1,3 +1,5 @@
+import logging
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
@@ -7,7 +9,9 @@ from django.views.decorators.http import require_POST
 
 from .forms import NotificationForm
 from .models import Notification
-from .services import visible_notifications
+from .services import email_notification, visible_notifications
+
+logger = logging.getLogger(__name__)
 
 
 def _is_admin(user):
@@ -40,7 +44,12 @@ def notification_list(request):
     return render(
         request,
         "notifications/notification_list.html",
-        {"notifications": notifications, "form": form, "is_admin": _is_admin(request.user)},
+        {
+            "notifications": notifications,
+            "form": form,
+            "is_admin": _is_admin(request.user),
+            "is_superuser": request.user.is_superuser,
+        },
     )
 
 
@@ -54,4 +63,40 @@ def notification_delete(request, pk):
     notification = get_object_or_404(Notification, pk=pk)
     notification.delete()
     messages.success(request, _("Notification removed."))
+    return redirect("notifications:list")
+
+
+@login_required
+@require_POST
+def notification_email(request, pk):
+    if not request.user.is_superuser:
+        messages.error(request, _("You do not have permission to email users."))
+        return redirect("notifications:list")
+
+    notification = get_object_or_404(Notification, pk=pk)
+    if notification.emailed_at:
+        messages.info(request, _("This notification was already emailed to users."))
+        return redirect("notifications:list")
+
+    try:
+        delivered = email_notification(notification)
+    except Exception:
+        logger.exception("Notification email delivery failed for %s", notification.pk)
+        messages.error(
+            request,
+            _("Email delivery failed. Check the email settings and try again."),
+        )
+        return redirect("notifications:list")
+
+    if not delivered:
+        messages.error(request, _("No users with an email address match this notification."))
+        return redirect("notifications:list")
+
+    notification.emailed_at = timezone.now()
+    notification.emailed_count = delivered
+    notification.save(update_fields=["emailed_at", "emailed_count"])
+    messages.success(
+        request,
+        _("Emailed this notification to %(count)s users.") % {"count": delivered},
+    )
     return redirect("notifications:list")

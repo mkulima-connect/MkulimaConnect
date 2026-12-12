@@ -238,5 +238,6 @@ EMAIL_PORT = int(env_get("EMAIL_PORT", 587))
 EMAIL_USE_TLS = str(env_get("EMAIL_USE_TLS", "True")).lower() in {"1", "true", "yes", "on"}
 EMAIL_HOST_USER = env_get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = env_get("EMAIL_HOST_PASSWORD", "")
-DEFAULT_FROM_EMAIL = env_get("DEFAULT_FROM_EMAIL", "noreply@example.com")
+EMAIL_TIMEOUT = int(env_get("EMAIL_TIMEOUT", 20))
+DEFAULT_FROM_EMAIL = env_get("DEFAULT_FROM_EMAIL", "") or EMAIL_HOST_USER or "noreply@example.com"
 

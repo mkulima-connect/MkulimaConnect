@@ -53,6 +53,16 @@
           <button class="btn btn-danger" type="submit">{% trans "Remove" %}</button>
         </form>
         {% endif %}
+        {% if is_superuser %}
+          {% if n.emailed_at %}
+            <p class="muted">{% blocktrans with count=n.emailed_count when=n.emailed_at|date:"M d, Y H:i" %}Emailed to {{ count }} users on {{ when }}.{% endblocktrans %}</p>
+          {% else %}
+            <form class="notification-actions" method="post" action="{% url 'notifications:email' n.pk %}" onsubmit="return confirm('{% trans "Email this notification to all matching users?" %}');">
+              {% csrf_token %}
+              <button class="btn" type="submit">{% trans "Email users" %}</button>
+            </form>
+          {% endif %}
+        {% endif %}
       </article>
       {% empty %}
       <div class="card"><p class="muted">{% trans "No notifications yet." %}</p></div>

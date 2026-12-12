@@ -28,6 +28,20 @@ services:
         value: "31536000"
       - key: PAYMENT_GATEWAY_ENABLED
         value: "False"
+      # Gmail SMTP for notification emails. The address and App Password are
+      # entered in the Render dashboard and are never committed.
+      - key: EMAIL_BACKEND
+        value: "django.core.mail.backends.smtp.EmailBackend"
+      - key: EMAIL_HOST
+        value: "smtp.gmail.com"
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_USE_TLS
+        value: "True"
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
       - key: DATABASE_URL
         fromDatabase:
           name: mkulimaconnect-db
