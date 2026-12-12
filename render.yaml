@@ -28,19 +28,23 @@ services:
         value: "31536000"
       - key: PAYMENT_GATEWAY_ENABLED
         value: "False"
-      # Gmail SMTP for notification emails. The address and App Password are
-      # entered in the Render dashboard and are never committed.
+      # Render's free tier blocks outbound SMTP on ports 25, 465 and 587, so
+      # mail goes through Brevo's relay on port 2525. Set EMAIL_HOST_USER
+      # (Brevo SMTP login), EMAIL_HOST_PASSWORD (Brevo SMTP key) and
+      # DEFAULT_FROM_EMAIL (verified sender) in the Render dashboard.
       - key: EMAIL_BACKEND
         value: "django.core.mail.backends.smtp.EmailBackend"
       - key: EMAIL_HOST
-        value: "smtp.gmail.com"
+        value: "smtp-relay.brevo.com"
       - key: EMAIL_PORT
-        value: "587"
+        value: "2525"
       - key: EMAIL_USE_TLS
         value: "True"
       - key: EMAIL_HOST_USER
         sync: false
       - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
         sync: false
       - key: DATABASE_URL
         fromDatabase:

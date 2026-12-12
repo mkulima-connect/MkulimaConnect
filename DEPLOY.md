@@ -13,9 +13,27 @@ Repo is deploy-ready. No platform CLI is installed locally; deploy via a host da
    - `ALLOWED_HOSTS` = `mavunodigital-ucyl.onrender.com,mavunodigital.onrender.com,www.mavunodigital.co.tz,mavunodigital.co.tz,mkulimaconnect-ucyl.onrender.com`
    - `CSRF_TRUSTED_ORIGINS` = `https://mavunodigital-ucyl.onrender.com,https://mavunodigital.onrender.com,https://www.mavunodigital.co.tz,https://mavunodigital.co.tz,https://mkulimaconnect-ucyl.onrender.com`
    - `PAYMENT_GATEWAY_ENABLED` = `False`
+   - `EMAIL_HOST_USER` = Brevo SMTP login, `EMAIL_HOST_PASSWORD` = Brevo SMTP key,
+     `DEFAULT_FROM_EMAIL` = verified sender address (see below)
    - `REDIS_URL` = optional; set it when running multiple workers or instances
    - `AWS_STORAGE_BUCKET_NAME` + AWS credentials = optional; enables durable media uploads
 6. Deploy. App should be live at the Render URL.
+
+### Notification emails
+
+Render's free web services block outbound SMTP on ports 25, 465 and 587, so
+Gmail SMTP cannot connect (`OSError: [Errno 101] Network is unreachable`). The
+blueprint uses Brevo's relay on port 2525 instead:
+
+1. Create a free Brevo account (300 emails/day) and verify the sender address
+   under **Senders, Domains & IPs → Senders**.
+2. Under **SMTP & API → SMTP**, note the SMTP login and generate an SMTP key.
+3. Set these in the Render dashboard (all `sync: false`, never committed):
+   `EMAIL_HOST_USER` = SMTP login, `EMAIL_HOST_PASSWORD` = SMTP key,
+   `DEFAULT_FROM_EMAIL` = verified sender.
+4. Superusers get an **Email users** button on each notification. Recipients
+   follow the notification's audience and region; admins are not emailed their
+   own broadcasts, and the message is sent once (tracked by `emailed_at`).
 
 ### Changing the `onrender.com` URL
 
