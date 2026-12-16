@@ -3,6 +3,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from .models import Product, Review
+from .moderation import moderate_product_image
 
 
 class ProductForm(forms.ModelForm):
@@ -82,6 +83,12 @@ class ProductForm(forms.ModelForm):
         if available_until and available_until < timezone.localdate():
             raise forms.ValidationError(_("Available until cannot be in the past."))
         return available_until
+
+    def clean_image(self):
+        image = self.cleaned_data.get("image")
+        if image:
+            moderate_product_image(image)
+        return image
 
     def clean(self):
         cleaned_data = super().clean()

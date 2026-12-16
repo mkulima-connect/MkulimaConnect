@@ -51,6 +51,12 @@ services:
         sync: false
       - key: DEFAULT_FROM_EMAIL
         value: "ntapalahabibu@gmail.com"
+      # Product image moderation (OpenAI-compatible). OPENAI_API_KEY is entered in
+      # the Render dashboard. Required=True blocks uploads when review is down.
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: IMAGE_MODERATION_REQUIRED
+        value: "True"
       - key: DATABASE_URL
         fromDatabase:
           name: mkulimaconnect-db

@@ -217,6 +217,16 @@ PYTHON_GATEWAY_URL = env_get("PYTHON_GATEWAY_URL", "")
 PAYMENT_API_TOKEN = env_get("PAYMENT_API_TOKEN", "")
 PAYMENT_WEBHOOK_SECRET = env_get("PAYMENT_WEBHOOK_SECRET", "")
 
+# Product image moderation. When an OpenAI-compatible key is configured, uploads
+# are checked for unsafe content and for agriculture relevance before saving.
+# Set IMAGE_MODERATION_REQUIRED=True to reject uploads when review is unavailable.
+OPENAI_API_KEY = env_get("OPENAI_API_KEY", "") or env_get("IMAGE_MODERATION_API_KEY", "")
+OPENAI_BASE_URL = env_get("OPENAI_BASE_URL", "https://api.openai.com/v1")
+IMAGE_MODERATION_MODEL = env_get("IMAGE_MODERATION_MODEL", "omni-moderation-latest")
+IMAGE_CLASSIFICATION_MODEL = env_get("IMAGE_CLASSIFICATION_MODEL", "gpt-4.1-mini")
+IMAGE_MODERATION_REQUIRED = str(env_get("IMAGE_MODERATION_REQUIRED", "False")).lower() in {"1", "true", "yes", "on"}
+IMAGE_MODERATION_TIMEOUT = int(env_get("IMAGE_MODERATION_TIMEOUT", 20))
+
 REDIS_URL = env_get("REDIS_URL", "")
 if REDIS_URL:
     CHANNEL_LAYERS = {

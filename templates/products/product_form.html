@@ -10,6 +10,7 @@
   </div>
   <div class="dashboard-content">
     <div class="card">
+      <p class="muted">{% trans "Images are reviewed before posting. Upload clear agriculture-related photos only (crops, livestock, produce, or farm inputs). Sexual, political, religious, violent, or unrelated images are blocked." %}</p>
       <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
         {{ form.as_p }}
