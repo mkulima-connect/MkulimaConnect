@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% load i18n %}
 {% block title %}{% trans "Admin dashboard" %}{% endblock %}
 {% block content %}
@@ -22,6 +22,7 @@
     <div class="dashboard-actions">
       <a class="btn" href="{% url 'dashboards:reports' %}">{% trans "Analytics & reports" %}</a>
       <a class="btn" href="{% url 'admin:accounts_user_changelist' %}">{% trans "Manage users" %}</a>
+      <a class="btn" href="{% url 'accounts:manage_terms' %}">{% trans "Manage terms" %}</a>
       <a class="btn" href="{% url 'admin:notifications_notification_add' %}">{% trans "Publish notification" %}</a>
       <a class="btn" href="{% url 'chat:oversight' %}">{% trans "Review negotiations" %}</a>
     </div>
@@ -35,7 +36,7 @@
         {% for pending_user in pending_verifications %}
           <p class="dashboard-list-item">
             <a href="{% url 'admin:accounts_user_change' pending_user.id %}">{{ pending_user.username }}</a>
-            <span class="muted">{{ pending_user.get_role_display }}{% if pending_user.business_name %} · {{ pending_user.business_name }}{% endif %}</span>
+            <span class="muted">{{ pending_user.get_role_display }}{% if pending_user.business_name %} Â· {{ pending_user.business_name }}{% endif %}</span>
           </p>
         {% empty %}
           <p class="muted">{% trans "No pending verifications." %}</p>
@@ -49,8 +50,8 @@
         </div>
         {% for order in recent_orders %}
           <p class="dashboard-list-item">
-            <a href="{% url 'admin:orders_order_change' order.id %}">#{{ order.id }} · {{ order.product.name }}</a>
-            <span class="muted">{{ order.buyer.username }} → {{ order.farmer.username }} · {{ order.get_status_display }} · {{ order.total_price }} TZS</span>
+            <a href="{% url 'admin:orders_order_change' order.id %}">#{{ order.id }} Â· {{ order.product.name }}</a>
+            <span class="muted">{{ order.buyer.username }} â†’ {{ order.farmer.username }} Â· {{ order.get_status_display }} Â· {{ order.total_price }} TZS</span>
           </p>
         {% empty %}
           <p class="muted">{% trans "No orders yet." %}</p>
@@ -64,7 +65,7 @@
         <a class="text-link" href="{% url 'notifications:list' %}">{% trans "View all" %}</a>
       </div>
       {% for n in recent_notifications %}
-        <p class="dashboard-list-item"><strong>{{ n.title }}</strong><span class="muted">{{ n.get_audience_display }} · {{ n.created_at|date:"M d, Y" }}</span></p>
+        <p class="dashboard-list-item"><strong>{{ n.title }}</strong><span class="muted">{{ n.get_audience_display }} Â· {{ n.created_at|date:"M d, Y" }}</span></p>
       {% empty %}
         <p class="muted">{% trans "No notifications yet." %}</p>
       {% endfor %}
@@ -72,3 +73,4 @@
   </div>
 </section>
 {% endblock %}
+

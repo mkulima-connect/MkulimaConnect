@@ -10,4 +10,6 @@ urlpatterns = [
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('profile/', views.profile, name='profile'),
     path('profile/update/', views.profile_update, name='profile_update'),
+    path('terms/accept/', views.accept_terms, name='accept_terms'),
+    path('terms/manage/', views.manage_terms, name='manage_terms'),
 ]

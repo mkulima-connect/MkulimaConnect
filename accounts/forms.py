@@ -1,4 +1,4 @@
-from django import forms
+﻿from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.utils.translation import gettext_lazy as _
 
@@ -6,6 +6,12 @@ from .models import User
 
 
 class CustomUserCreationForm(UserCreationForm):
+    accept_terms = forms.BooleanField(
+        label=_("I have read, understood, and accept the Terms and Conditions."),
+        required=True,
+        error_messages={"required": _("You must accept the Terms and Conditions to create an account.")},
+    )
+
     class Meta(UserCreationForm.Meta):
         model = User
         fields = ("username", "email", "role", "business_name", "business_type")
@@ -50,14 +56,14 @@ class UserUpdateForm(forms.ModelForm):
             "contact_person": _("Contact person"),
             "business_name": _("Farm, cooperative, or company name"),
             "business_type": _("Business type"),
-            "registration_number": _("Registration/license number"),
+            "registration_number": _("Business registration number"),
             "bio": _("Bio"),
-            "crops_grown": _("Crops grown"),
-            "favorite_crops": _("Favorite crops"),
-            "farm_size": _("Farm size"),
+            "crops_grown": _("Crops Grown"),
+            "favorite_crops": _("Favorite Crops"),
+            "farm_size": _("Farm Size"),
             "region": _("Region"),
             "location": _("Location"),
-            "phone_number": _("Phone number"),
-            "profile_picture": _("Profile picture"),
+            "phone_number": _("Phone Number"),
+            "profile_picture": _("Profile Picture"),
             "verification_document": _("Verification document"),
         }

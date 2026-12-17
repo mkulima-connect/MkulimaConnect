@@ -1,0 +1,24 @@
+﻿{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Terms and Conditions" %}{% endblock %}
+{% block content %}
+<section class="dashboard-page">
+  <div class="dashboard-banner">
+    <span class="dashboard-kicker">{% trans "Mavuno Digital" %}</span>
+    <h1>{% trans "Terms and Conditions" %}</h1>
+    <p>{% trans "Please read and accept the Terms and Conditions to continue using the platform." %}</p>
+  </div>
+  <div class="dashboard-content">
+    <div class="card">
+      <div class="terms-body" style="white-space: pre-wrap; line-height: 1.6; margin-bottom: 1rem;">{{ terms.body }}</div>
+      <p class="muted">{% blocktrans with when=terms.effective_at|date:"F j, Y, H:i" %}Effective: {{ when }}{% endblocktrans %}</p>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {{ form.as_p }}
+        <button class="btn" type="submit">{% trans "Accept and continue" %}</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

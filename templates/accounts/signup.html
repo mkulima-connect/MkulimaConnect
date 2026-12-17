@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% load i18n static %}
 {% block title %}{% trans "Join Mavuno Digital" %}{% endblock %}
 {% block content %}
@@ -19,6 +19,13 @@
       <form method="post">
         {% csrf_token %}
         {{ form.as_p }}
+        {% if terms %}
+          <details class="terms-preview" style="margin: 0 0 1rem 0;">
+            <summary>{% trans "Read Terms and Conditions" %}</summary>
+            <div style="white-space: pre-wrap; margin-top: .75rem; max-height: 240px; overflow: auto;">{{ terms.body }}</div>
+            <p class="muted" style="margin-top:.5rem;">{% blocktrans with when=terms.effective_at|date:"F j, Y, H:i" %}Effective: {{ when }}{% endblocktrans %}</p>
+          </details>
+        {% endif %}
         <button class="btn" type="submit">{% trans "Sign up" %}</button>
       </form>
       <p class="muted">{% trans "Already have an account?" %} <a href="{% url 'accounts:login' %}">{% trans "Login" %}</a></p>

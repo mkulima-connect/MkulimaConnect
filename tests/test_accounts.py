@@ -13,6 +13,7 @@ class AccountsTests(ModelTestMixin):
             "role": "buyer",
             "password1": "StrongPass123!",
             "password2": "StrongPass123!",
+            "accept_terms": "on",
         })
         self.assertEqual(res.status_code, 302)
         self.assertTrue(User.objects.filter(username="newbuyer").exists())
@@ -26,6 +27,7 @@ class AccountsTests(ModelTestMixin):
             "business_type": "cooperative",
             "password1": "StrongPass123!",
             "password2": "StrongPass123!",
+            "accept_terms": "on",
         })
         self.assertEqual(res.status_code, 302)
         user = User.objects.get(username="newfarmer")

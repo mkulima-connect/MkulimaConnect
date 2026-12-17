@@ -1,0 +1,39 @@
+﻿{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Manage Terms and Conditions" %}{% endblock %}
+{% block content %}
+<section class="dashboard-page">
+  <div class="dashboard-banner">
+    <span class="dashboard-kicker">{% trans "Admin" %}</span>
+    <h1>{% trans "Terms and Conditions" %}</h1>
+    <p>{% trans "Update the platform Terms and Conditions. When you publish a new version, every user must accept it before continuing." %}</p>
+  </div>
+  <div class="dashboard-content">
+    <div class="card">
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn" type="submit">{% trans "Publish new terms" %}</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>{% trans "Version history" %}</h2>
+      {% if history %}
+        <ul>
+          {% for item in history %}
+            <li>
+              <strong>{% if item.is_active %}{% trans "Active" %}{% else %}{% trans "Inactive" %}{% endif %}</strong>
+              — {% blocktrans with when=item.updated_at|date:"F j, Y, H:i" %}updated {{ when }}{% endblocktrans %}
+              — {% blocktrans with eff=item.effective_at|date:"F j, Y, H:i" %}effective {{ eff }}{% endblocktrans %}
+              {% if item.created_by %}({{ item.created_by.username }}){% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">{% trans "No terms have been published yet." %}</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
