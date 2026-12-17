@@ -22,13 +22,18 @@
           {% get_current_language as CURRENT_LANGUAGE %}
           {% get_available_languages as AVAILABLE_LANGUAGES %}
           <label for="lang-select" class="sr-only">{% trans "Language" %}</label>
-          <select id="lang-select" name="language" class="lang-select" onchange="this.form.submit()">
+          <select id="lang-select" name="language" class="lang-select">
             {% for code, name in AVAILABLE_LANGUAGES %}
               <option value="{{ code }}"{% if code == CURRENT_LANGUAGE %} selected{% endif %}>
                 {% if code == "sw" %}Kiswahili{% else %}English{% endif %}
               </option>
             {% endfor %}
           </select>
+          <script nonce="{{ request.csp_nonce }}">
+            document.getElementById("lang-select").addEventListener("change", function () {
+              this.form.submit();
+            });
+          </script>
         </form>
         {% if request.resolver_match.url_name == "landing" %}
           {% if user.is_authenticated %}

@@ -10,7 +10,7 @@ services:
     # Render derives the onrender.com subdomain from the service name at
     # creation and never changes it on rename. Keeping this name at
     # "mavunodigital-ucyl" makes Render serve https://mavunodigital-ucyl.onrender.com.
-    # Other hosts stay allowed so old addresses keep resolving during a switch.
+    # Current and custom hosts only; stale addresses are intentionally removed.
     domains:
       - www.mavunodigital.co.tz
     envVars:
@@ -19,9 +19,19 @@ services:
       - key: DEBUG
         value: "False"
       - key: ALLOWED_HOSTS
-        value: "mavunodigital-ucyl.onrender.com,mavunodigital.onrender.com,www.mavunodigital.co.tz,mavunodigital.co.tz,mkulimaconnect-ucyl.onrender.com"
+        value: "mavunodigital-ucyl.onrender.com,mavunodigital.onrender.com,www.mavunodigital.co.tz,mavunodigital.co.tz"
       - key: CSRF_TRUSTED_ORIGINS
-        value: "https://mavunodigital-ucyl.onrender.com,https://mavunodigital.onrender.com,https://www.mavunodigital.co.tz,https://mavunodigital.co.tz,https://mkulimaconnect-ucyl.onrender.com"
+        value: "https://mavunodigital-ucyl.onrender.com,https://mavunodigital.onrender.com,https://www.mavunodigital.co.tz,https://mavunodigital.co.tz"
+      - key: SECURITY_CSP_ENABLED
+        value: "True"
+      - key: ADMIN_2FA_REQUIRED
+        value: "True"
+      - key: OTP_TOTP_ISSUER
+        value: "Mavuno Digital"
+      - key: AXES_FAILURE_LIMIT
+        value: "5"
+      - key: AXES_COOLOFF_MINUTES
+        value: "15"
       - key: DB_SSL_REQUIRE
         value: "True"
       - key: SECURE_HSTS_SECONDS
@@ -50,7 +60,7 @@ services:
       - key: EMAIL_HOST_PASSWORD
         sync: false
       - key: DEFAULT_FROM_EMAIL
-        value: "ntapalahabibu@gmail.com"
+        value: "Mavuno Digital <ntapalahabibu@gmail.com>"
       # Product image moderation (OpenAI-compatible). OPENAI_API_KEY is entered in
       # the Render dashboard. Required=True blocks uploads when review is down.
       - key: OPENAI_API_KEY

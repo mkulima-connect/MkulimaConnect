@@ -1,3 +1,4 @@
+from datetime import timedelta
 from pathlib import Path
 import os
 import sys
@@ -47,6 +48,9 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "axes",
+    "django_otp",
+    "django_otp.plugins.otp_totp",
     "channels",
     "accounts.apps.AccountsConfig",
     "products.apps.ProductsConfig",
@@ -60,13 +64,17 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "accounts.security_headers.SecurityHeadersMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "axes.middleware.AxesMiddleware",
+    "accounts.mfa_middleware.OTPDeviceMiddleware",
     "accounts.middleware.TermsAcceptanceMiddleware",
+    "accounts.mfa_middleware.AdminTwoFactorMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -198,6 +206,7 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 X_FRAME_OPTIONS = "DENY"
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
+SECURITY_CSP_ENABLED = _env_bool("SECURITY_CSP_ENABLED", "True")
 if not DEBUG:
     SECURE_SSL_REDIRECT = _env_bool("SECURE_SSL_REDIRECT", "True")
     SESSION_COOKIE_SECURE = True
@@ -212,6 +221,24 @@ LOGIN_REDIRECT_URL = "dashboards:home"
 LOGOUT_REDIRECT_URL = "accounts:login"
 LOGIN_URL = "accounts:login"
 AUTH_USER_MODEL = "accounts.User"
+
+# Login throttling. Axes records failures by username and client IP and locks
+# repeated attempts for a short cooldown period.
+AUTHENTICATION_BACKENDS = [
+    "accounts.auth_backends.RequestAwareAxesBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+AXES_FAILURE_LIMIT = int(env_get("AXES_FAILURE_LIMIT", "5"))
+AXES_COOLOFF_TIME = timedelta(minutes=int(env_get("AXES_COOLOFF_MINUTES", "15")))
+AXES_LOCKOUT_PARAMETERS = ["username", "ip_address"]
+AXES_RESET_ON_SUCCESS = True
+AXES_IPWARE_META_PRECEDENCE_ORDER = ("HTTP_CF_CONNECTING_IP", "REMOTE_ADDR")
+AXES_IPWARE_PROXY_COUNT = None
+AXES_LOCKOUT_URL = None
+
+# Django admin requires a verified TOTP device in addition to the password.
+ADMIN_2FA_REQUIRED = _env_bool("ADMIN_2FA_REQUIRED", "True")
+OTP_TOTP_ISSUER = env_get("OTP_TOTP_ISSUER", "Mavuno Digital")
 
 PAYMENT_GATEWAY_ENABLED = str(env_get("PAYMENT_GATEWAY_ENABLED", "False")).lower() in {"1","true","yes","on"}
 PYTHON_GATEWAY_URL = env_get("PYTHON_GATEWAY_URL", "")

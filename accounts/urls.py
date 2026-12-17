@@ -12,4 +12,6 @@ urlpatterns = [
     path('profile/update/', views.profile_update, name='profile_update'),
     path('terms/accept/', views.accept_terms, name='accept_terms'),
     path('terms/manage/', views.manage_terms, name='manage_terms'),
+    path('security/2fa/setup/', views.admin_2fa_setup, name='admin_2fa_setup'),
+    path('security/2fa/verify/', views.admin_2fa_verify, name='admin_2fa_verify'),
 ]

@@ -145,7 +145,7 @@
 {% endif %}
 
 {% if can_participate %}
-<script>
+<script nonce="{{ request.csp_nonce }}">
 (function () {
   const log = document.getElementById("log");
   const form = document.getElementById("message-form");

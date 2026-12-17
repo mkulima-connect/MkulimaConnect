@@ -1,13 +1,22 @@
-﻿from django.contrib import messages
+﻿import base64
+import io
+from urllib.parse import quote
+
+from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.signals import user_login_failed
 from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
+from django_otp import devices_for_user, user_has_device, verify_token
+from django_otp import login as otp_login
+from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from .forms import CustomUserCreationForm, UserUpdateForm
+from .mfa_forms import OtpTokenForm
 from .models import PlatformTerms, TermsAcceptance
 from .terms_forms import PlatformTermsForm, TermsAcceptanceForm
 
@@ -27,7 +36,11 @@ def signup(request):
             user = form.save()
             if terms:
                 TermsAcceptance.objects.get_or_create(user=user, terms=terms, defaults={'accepted_at': timezone.now()})
-            login(request, user)
+            login(
+                request,
+                user,
+                backend="django.contrib.auth.backends.ModelBackend",
+            )
             return redirect('dashboards:home')
     else:
         form = CustomUserCreationForm()
@@ -112,4 +125,108 @@ def manage_terms(request):
         'form': form,
         'current_terms': current,
         'history': history,
+    })
+
+
+def _qr_data_url(uri):
+    import qrcode
+
+    image = qrcode.make(uri)
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG")
+    return "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
+
+
+def _pending_totp_device(user):
+    for device in devices_for_user(user, confirmed=False):
+        return device
+    return TOTPDevice.objects.create(
+        user=user,
+        name="Mavuno Digital admin",
+        confirmed=False,
+    )
+
+
+def _record_otp_failure(request, user):
+    user_login_failed.send(
+        sender=__name__,
+        credentials={"username": user.get_username()},
+        request=request,
+    )
+
+
+@login_required
+def admin_2fa_setup(request):
+    """Enroll a superuser's authenticator app before admin access is allowed."""
+    user = request.user
+    if not user.is_superuser:
+        messages.error(request, _("You do not have permission to use admin security settings."))
+        return redirect("dashboards:home")
+
+    next_url = _safe_next(request, fallback="admin:index")
+    if user_has_device(user, confirmed=True):
+        verify_url = reverse("accounts:admin_2fa_verify")
+        return redirect(f"{verify_url}?next={quote(next_url)}")
+
+    device = _pending_totp_device(user)
+    form = OtpTokenForm(request.POST or None)
+
+    if request.method == "POST":
+        if "regenerate" in request.POST:
+            TOTPDevice.objects.filter(user=user, confirmed=False).delete()
+            device = _pending_totp_device(user)
+            form = OtpTokenForm()
+            messages.info(request, _("A new authentication key was generated. Scan it again."))
+        elif form.is_valid():
+            verified = verify_token(user, device.persistent_id, form.cleaned_data["otp_token"])
+            if verified:
+                verified.confirmed = True
+                verified.save(update_fields=["confirmed"])
+                otp_login(request, verified)
+                messages.success(request, _("Two-factor authentication is enabled."))
+                return redirect(next_url)
+            _record_otp_failure(request, user)
+            form.add_error(
+                "otp_token",
+                _("That code was not valid. Check the time on your device and try again."),
+            )
+
+    return render(request, "accounts/admin_2fa_setup.html", {
+        "form": form,
+        "next": next_url,
+        "secret": device.config_url.split("secret=")[1].split("&")[0],
+        "qr_data_url": _qr_data_url(device.config_url),
+    })
+
+
+@login_required
+def admin_2fa_verify(request):
+    """Ask for a TOTP code once per Django admin login session."""
+    user = request.user
+    if not user.is_superuser:
+        messages.error(request, _("You do not have permission to use admin security settings."))
+        return redirect("dashboards:home")
+
+    next_url = _safe_next(request, fallback="admin:index")
+    devices = list(devices_for_user(user, confirmed=True))
+    if not devices:
+        setup_url = reverse("accounts:admin_2fa_setup")
+        return redirect(f"{setup_url}?next={quote(next_url)}")
+
+    form = OtpTokenForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        token = form.cleaned_data["otp_token"]
+        for device in devices:
+            verified = verify_token(user, device.persistent_id, token)
+            if verified:
+                otp_login(request, verified)
+                messages.success(request, _("Admin access verified."))
+                return redirect(next_url)
+        _record_otp_failure(request, user)
+        form.add_error("otp_token", _("That code was not valid. Please try again."))
+
+    return render(request, "accounts/admin_2fa_verify.html", {
+        "form": form,
+        "next": next_url,
+        "device_count": len(devices),
     })

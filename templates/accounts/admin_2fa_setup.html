@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Set up two-factor authentication" %}{% endblock %}
+{% block content %}
+<section class="auth-page">
+  <div class="auth-card">
+    <div class="auth-intro">
+      <h1>{% trans "Secure the admin area" %}</h1>
+      <p>{% trans "Superusers must confirm their identity with an authenticator app before opening the Django admin." %}</p>
+      <ol>
+        <li>{% trans "Install an authenticator app such as Google Authenticator or FreeOTP." %}</li>
+        <li>{% trans "Scan the code below or enter the secret manually." %}</li>
+        <li>{% trans "Enter the six-digit code from the app to finish setup." %}</li>
+      </ol>
+    </div>
+    <div class="auth-form">
+      <h2>{% trans "Authenticator setup" %}</h2>
+      <img src="{{ qr_data_url }}" alt="{% trans 'Authenticator QR code' %}" class="auth-logo">
+      <p class="muted">{% trans "Manual secret" %}: <code>{{ secret }}</code></p>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {{ form.as_p }}
+        <button class="btn" type="submit">{% trans "Confirm and enable" %}</button>
+        <button class="btn btn-secondary" type="submit" name="regenerate" value="1">{% trans "Generate a new secret" %}</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

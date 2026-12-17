@@ -2,6 +2,8 @@ from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from common.upload_validation import validate_image_upload, validate_video_upload
+
 
 class Notification(models.Model):
     AUDIENCE_ALL = "all"
@@ -22,8 +24,20 @@ class Notification(models.Model):
         default="",
         help_text=_("Optional internal URL, for example /chat/1/."),
     )
-    image = models.ImageField(_("image"), upload_to="notifications/images/", blank=True, null=True)
-    video = models.FileField(_("video"), upload_to="notifications/videos/", blank=True, null=True)
+    image = models.ImageField(
+        _("image"),
+        upload_to="notifications/images/",
+        blank=True,
+        null=True,
+        validators=[validate_image_upload],
+    )
+    video = models.FileField(
+        _("video"),
+        upload_to="notifications/videos/",
+        blank=True,
+        null=True,
+        validators=[validate_video_upload],
+    )
     audience = models.CharField(_("audience"), max_length=20, choices=AUDIENCE_CHOICES, default=AUDIENCE_ALL)
     region = models.CharField(
         _("region"),

@@ -1,6 +1,8 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
+from common.upload_validation import validate_image_upload, validate_video_upload
+
 from .models import Notification
 
 
@@ -21,6 +23,12 @@ class NotificationForm(forms.ModelForm):
             "message": forms.Textarea(attrs={"rows": 4}),
             "region": forms.TextInput(attrs={"placeholder": _("All regions")}),
         }
+
+    def clean_image(self):
+        return validate_image_upload(self.cleaned_data.get("image"))
+
+    def clean_video(self):
+        return validate_video_upload(self.cleaned_data.get("video"))
 
     def clean(self):
         cleaned = super().clean()

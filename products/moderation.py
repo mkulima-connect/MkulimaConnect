@@ -18,6 +18,8 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 from PIL import Image, UnidentifiedImageError
 
+from common.upload_validation import validate_image_upload
+
 logger = logging.getLogger(__name__)
 
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
@@ -186,6 +188,7 @@ def moderate_product_image(uploaded_file) -> None:
     if not uploaded_file:
         return
 
+    validate_image_upload(uploaded_file)
     data = _read_image_bytes(uploaded_file)
     _validate_image_bytes(data)
 

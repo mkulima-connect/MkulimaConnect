@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Verify admin access" %}{% endblock %}
+{% block content %}
+<section class="auth-page">
+  <div class="auth-card">
+    <div class="auth-intro">
+      <h1>{% trans "One more step" %}</h1>
+      <p>{% trans "Enter the current code from your authenticator app to open the Django admin." %}</p>
+    </div>
+    <div class="auth-form">
+      <h2>{% trans "Verify admin access" %}</h2>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {{ form.as_p }}
+        <button class="btn" type="submit">{% trans "Verify" %}</button>
+      </form>
+      {% if device_count > 1 %}
+        <p class="muted">{% trans "A code from any of your registered authenticator devices will work." %}</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

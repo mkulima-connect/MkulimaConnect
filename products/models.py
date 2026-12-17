@@ -3,6 +3,8 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from common.upload_validation import validate_image_upload
+
 
 class Product(models.Model):
     UNIT_KG = "kg"
@@ -36,7 +38,13 @@ class Product(models.Model):
     name = models.CharField(_("name"), max_length=255)
     description = models.TextField(_("description"))
     price = models.DecimalField(_("price"), max_digits=10, decimal_places=2)
-    image = models.ImageField(_("image"), upload_to='products/', blank=True, null=True)
+    image = models.ImageField(
+        _("image"),
+        upload_to='products/',
+        blank=True,
+        null=True,
+        validators=[validate_image_upload],
+    )
     location = models.CharField(_("location"), max_length=255)
     category = models.CharField(_("category"), max_length=100, blank=True, default='')
     quantity = models.PositiveIntegerField(_("quantity"), default=1)

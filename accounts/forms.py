@@ -2,6 +2,8 @@
 from django.contrib.auth.forms import UserCreationForm
 from django.utils.translation import gettext_lazy as _
 
+from common.upload_validation import validate_document_upload, validate_image_upload
+
 from .models import User
 
 
@@ -67,3 +69,9 @@ class UserUpdateForm(forms.ModelForm):
             "profile_picture": _("Profile Picture"),
             "verification_document": _("Verification document"),
         }
+
+    def clean_profile_picture(self):
+        return validate_image_upload(self.cleaned_data.get("profile_picture"))
+
+    def clean_verification_document(self):
+        return validate_document_upload(self.cleaned_data.get("verification_document"))

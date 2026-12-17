@@ -4,6 +4,8 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from common.upload_validation import validate_document_upload, validate_image_upload
+
 
 class User(AbstractUser):
     ROLE_CHOICES = [
@@ -28,7 +30,14 @@ class User(AbstractUser):
     farm_size = models.CharField(_("farm size"), max_length=50, blank=True, null=True)
     location = models.CharField(_("location"), max_length=255, blank=True, null=True)
     phone_number = models.CharField(_("phone number"), max_length=15, blank=True, null=True)
-    profile_picture = models.ImageField(_("profile picture"), upload_to="profile_pics/", default="default-pics.png", blank=True, null=True)
+    profile_picture = models.ImageField(
+        _("profile picture"),
+        upload_to="profile_pics/",
+        default="default-pics.png",
+        blank=True,
+        null=True,
+        validators=[validate_image_upload],
+    )
 
     # B2B profile fields
     business_name = models.CharField(_("business name"), max_length=255, blank=True, default="")
@@ -36,7 +45,13 @@ class User(AbstractUser):
     region = models.CharField(_("region"), max_length=100, blank=True, default="")
     contact_person = models.CharField(_("contact person"), max_length=150, blank=True, default="")
     registration_number = models.CharField(_("registration/license number"), max_length=100, blank=True, default="")
-    verification_document = models.FileField(_("verification document"), upload_to="verification_docs/", blank=True, null=True)
+    verification_document = models.FileField(
+        _("verification document"),
+        upload_to="verification_docs/",
+        blank=True,
+        null=True,
+        validators=[validate_document_upload],
+    )
     is_verified = models.BooleanField(_("verified"), default=False)
 
     def __str__(self):
@@ -45,7 +60,13 @@ class User(AbstractUser):
 
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile")
-    image = models.ImageField(_("image"), upload_to="profile_pics/", blank=True, null=True)
+    image = models.ImageField(
+        _("image"),
+        upload_to="profile_pics/",
+        blank=True,
+        null=True,
+        validators=[validate_image_upload],
+    )
 
     def __str__(self):
         return f"Profile: {self.user.username}"
