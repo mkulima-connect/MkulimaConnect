@@ -25,6 +25,19 @@ class CustomUserCreationForm(UserCreationForm):
             "business_type": _("Business type"),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["email"].required = True
+        self.fields["email"].help_text = _("Enter an email you can access. We use it for password recovery.")
+
+    def clean_email(self):
+        email = (self.cleaned_data.get("email") or "").strip().lower()
+        if not email:
+            raise forms.ValidationError(_("Email is required."))
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(_("An account with this email already exists."))
+        return email
+
 
 class UserUpdateForm(forms.ModelForm):
     class Meta:
@@ -75,3 +88,12 @@ class UserUpdateForm(forms.ModelForm):
 
     def clean_verification_document(self):
         return validate_document_upload(self.cleaned_data.get("verification_document"))
+
+    def clean_email(self):
+        email = (self.cleaned_data.get("email") or "").strip().lower()
+        qs = User.objects.filter(email__iexact=email)
+        if self.instance.pk:
+            qs = qs.exclude(pk=self.instance.pk)
+        if email and qs.exists():
+            raise forms.ValidationError(_("An account with this email already exists."))
+        return email
