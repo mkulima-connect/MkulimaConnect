@@ -329,6 +329,24 @@ form p { margin-bottom: .8rem; }
 .auth-form form p { margin-bottom: 1rem; }
 .auth-form form p label { display: block; margin-bottom: .3rem; font-weight: 600; }
 .auth-form .btn { width: 100%; padding: .75rem 1rem; font-size: 1rem; }
+.password-wrap { position: relative; display: block; }
+.password-wrap input { padding-right: 4.75rem; }
+.password-toggle {
+  position: absolute;
+  right: .65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: none;
+  color: var(--green);
+  font-weight: 700;
+  font-size: .85rem;
+  cursor: pointer;
+  padding: .25rem;
+  width: auto;
+  line-height: 1;
+}
+.password-toggle:hover, .password-toggle:focus { color: var(--green-dark); text-decoration: underline; }
 .auth-form .muted { margin: 1.25rem 0 0; text-align: center; }
 .auth-form .muted a { color: var(--green); font-weight: 600; }
 

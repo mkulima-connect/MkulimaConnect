@@ -2321,3 +2321,15 @@ msgstr "Barua pepe inahitajika."
 
 msgid "An account with this email already exists."
 msgstr "Akaunti yenye barua pepe hii tayari ipo."
+
+msgid "Show"
+msgstr "Onyesha"
+
+msgid "Hide"
+msgstr "Ficha"
+
+msgid "Show password"
+msgstr "Onyesha nenosiri"
+
+msgid "Hide password"
+msgstr "Ficha nenosiri"

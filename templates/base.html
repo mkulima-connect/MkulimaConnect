@@ -65,5 +65,34 @@
     {% for message in messages %}<div class="msg {{ message.tags }}">{{ message }}</div>{% endfor %}
     {% block content %}{% endblock %}
   </main>
+  <script nonce="{{ request.csp_nonce }}">
+    (function () {
+      var showText = "{% trans 'Show' %}";
+      var hideText = "{% trans 'Hide' %}";
+      var showLabel = "{% trans 'Show password' %}";
+      var hideLabel = "{% trans 'Hide password' %}";
+      document.querySelectorAll('input[type="password"]').forEach(function (input) {
+        if (input.closest('.password-wrap')) return;
+        var wrap = document.createElement('div');
+        wrap.className = 'password-wrap';
+        input.parentNode.insertBefore(wrap, input);
+        wrap.appendChild(input);
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'password-toggle';
+        btn.textContent = showText;
+        btn.setAttribute('aria-label', showLabel);
+        btn.setAttribute('aria-pressed', 'false');
+        btn.addEventListener('click', function () {
+          var show = input.type === 'password';
+          input.type = show ? 'text' : 'password';
+          btn.textContent = show ? hideText : showText;
+          btn.setAttribute('aria-label', show ? hideLabel : showLabel);
+          btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+        });
+        wrap.appendChild(btn);
+      });
+    })();
+  </script>
 </body>
 </html>
