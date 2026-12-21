@@ -82,18 +82,11 @@ def notification_email(request, pk):
         delivered = email_notification(notification)
     except Exception as exc:
         logger.exception("Notification email delivery failed for %s", notification.pk)
-        detail = str(exc).strip()
-        if detail:
-            detail = detail[:240]
-            messages.error(
-                request,
-                _("Email delivery failed: %(detail)s") % {"detail": detail},
-            )
-        else:
-            messages.error(
-                request,
-                _("Email delivery failed. Check the email settings and try again."),
-            )
+        detail = f"{type(exc).__name__}: {exc}".strip()[:240]
+        messages.error(
+            request,
+            _("Email delivery failed: %(detail)s") % {"detail": detail},
+        )
         return redirect("notifications:list")
 
     if not delivered:
