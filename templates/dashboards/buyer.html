@@ -38,7 +38,7 @@
         {% for product in offers %}
           <p class="dashboard-list-item">
             <a href="{% url 'products:product_detail' product.pk %}">{{ product.name }}</a>
-            <span class="muted">{{ product.farmer.business_name|default:product.farmer.username }} · {{ product.location }} · {{ product.price }} TZS / {{ product.get_unit_display }} · {% trans "Minimum order" %} {{ product.min_order_quantity }}</span>
+            <span class="muted user-inline">{% include "includes/user_avatar.html" with avatar_user=product.farmer size="tiny" %}<span>{{ product.farmer.business_name|default:product.farmer.username }} · {{ product.location }} · {{ product.price }} TZS / {{ product.get_unit_display }} · {% trans "Minimum order" %} {{ product.min_order_quantity }}</span></span>
           </p>
         {% empty %}
           <p class="muted">{% trans "No farm offers are available yet." %}</p>
@@ -53,7 +53,7 @@
         {% for order in recent_orders %}
           <p class="dashboard-list-item">
             <a href="{% url 'orders:order_detail' order.id %}">#{{ order.id }} · {{ order.product.name }}</a>
-            <span class="muted">{{ order.farmer.username }} · {{ order.get_status_display }} · {{ order.total_price }} TZS</span>
+            <span class="muted user-inline">{% include "includes/user_avatar.html" with avatar_user=order.farmer size="tiny" %}<span>{{ order.farmer.username }} · {{ order.get_status_display }} · {{ order.total_price }} TZS</span></span>
           </p>
         {% empty %}
           <p class="muted">{% trans "You have not placed any orders yet." %}</p>

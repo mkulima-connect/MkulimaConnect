@@ -62,7 +62,7 @@
       {% for review in reviews %}
         <p class="dashboard-list-item">
           <strong>{{ review.product.name }}</strong> · {{ review.rating }}★ - {{ review.comment }}
-          <span class="muted">{{ review.user.username }} · {{ review.created_at|date:"M d, Y" }}</span>
+          <span class="muted user-inline">{% include "includes/user_avatar.html" with avatar_user=review.user size="tiny" %} {{ review.user.username }} · {{ review.created_at|date:"M d, Y" }}</span>
         </p>
       {% empty %}
         <p class="muted">{% trans "No reviews yet." %}</p>

@@ -86,7 +86,7 @@
         {% for order in incoming_orders %}
           <p class="dashboard-list-item">
             <a href="{% url 'orders:order_detail' order.id %}">#{{ order.id }} · {{ order.product.name }}</a>
-            <span class="muted">{{ order.buyer.username }} · {{ order.get_status_display }} · {{ order.total_price }} TZS</span>
+            <span class="muted user-inline">{% include "includes/user_avatar.html" with avatar_user=order.buyer size="tiny" %}<span>{{ order.buyer.username }} · {{ order.get_status_display }} · {{ order.total_price }} TZS</span></span>
           </p>
         {% empty %}
           <p class="muted">{% trans "No incoming orders yet." %}</p>
@@ -103,7 +103,7 @@
         <div class="fulfilment-row">
           <div>
             <a href="{% url 'orders:order_detail' order.id %}">#{{ order.id }} · {{ order.product.name }}</a>
-            <span class="muted">{{ order.buyer.username }} · {{ order.quantity }} {{ order.product.get_unit_display }} · {{ order.total_price }} TZS</span>
+            <span class="muted user-inline">{% include "includes/user_avatar.html" with avatar_user=order.buyer size="tiny" %}<span>{{ order.buyer.username }} · {{ order.quantity }} {{ order.product.get_unit_display }} · {{ order.total_price }} TZS</span></span>
           </div>
           <div class="fulfilment-row-actions">
             <span class="status-badge">{{ order.get_fulfilment_status_display }}</span>
@@ -131,7 +131,7 @@
         {% for order in recently_delivered %}
           <p class="dashboard-list-item">
             <a href="{% url 'orders:order_detail' order.id %}">#{{ order.id }} · {{ order.product.name }}</a>
-            <span class="muted">{{ order.buyer.username }} · {{ order.fulfilment_updated_at|date:"M d, Y" }}</span>
+            <span class="muted user-inline">{% include "includes/user_avatar.html" with avatar_user=order.buyer size="tiny" %}<span>{{ order.buyer.username }} · {{ order.fulfilment_updated_at|date:"M d, Y" }}</span></span>
           </p>
         {% empty %}
           <p class="muted">{% trans "No delivered orders yet." %}</p>

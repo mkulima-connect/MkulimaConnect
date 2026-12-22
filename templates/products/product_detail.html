@@ -106,7 +106,7 @@
     <p class="offer-rating">★ {{ average_rating|floatformat:1 }} · {{ review_count }} {% trans "reviews" %}</p>
   {% endif %}
   {% for review in reviews %}
-    <p><strong>{{ review.user.username }}</strong>: {{ review.rating }}★ - {{ review.comment }}</p>
+    <p class="user-inline">{% include "includes/user_avatar.html" with avatar_user=review.user size="tiny" %} <strong>{{ review.user.username }}</strong>: {{ review.rating }}★ - {{ review.comment }}</p>
   {% empty %}
     <p class="muted">{% trans "No reviews yet." %}</p>
   {% endfor %}

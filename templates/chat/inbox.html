@@ -16,11 +16,11 @@
     <article class="card negotiation-row">
       <div>
         <h2><a href="{% url 'chat:room' room.pk %}">{{ room.product.name|default:room.name }}</a></h2>
-        <p class="muted">
+        <p class="muted user-inline">
           {% if request.user.id == room.buyer_id %}
-            {% trans "Supplier" %}: {{ room.farmer.business_name|default:room.farmer.username }}
+            {% trans "Supplier" %}: {% include "includes/user_avatar.html" with avatar_user=room.farmer size="tiny" %} <span class="user-name">{{ room.farmer.business_name|default:room.farmer.username }}</span>
           {% else %}
-            {% trans "Buyer" %}: {{ room.buyer.business_name|default:room.buyer.username }}
+            {% trans "Buyer" %}: {% include "includes/user_avatar.html" with avatar_user=room.buyer size="tiny" %} <span class="user-name">{{ room.buyer.business_name|default:room.buyer.username }}</span>
           {% endif %}
           &middot; {{ room.updated_at|date:"M d, H:i" }}
         </p>

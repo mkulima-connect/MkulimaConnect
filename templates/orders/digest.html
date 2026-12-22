@@ -32,12 +32,10 @@
           <div class="dashboard-list-item">
             <span>
               <a href="{% url 'orders:order_detail' item.order.id %}">#{{ item.order.id }} · {{ item.order.product.name }}</a>
-              <span class="muted">
-                {{ item.order.farmer.business_name|default:item.order.farmer.username }} ·
+              <span class="muted user-inline">{% include "includes/user_avatar.html" with avatar_user=item.order.farmer size="tiny" %} <span>{{ item.order.farmer.business_name|default:item.order.farmer.username }} ·
                 {{ item.order.quantity }} {{ item.order.product.get_unit_display }} ·
                 {{ item.order.total_price }} TZS ·
-                {{ item.age_days }} {% trans "days" %}
-              </span>
+                {{ item.age_days }} {% trans "days" %}</span></span>
             </span>
             <span>
               {% if item.stale %}<span class="status-badge pending">{% trans "Overdue" %}</span>{% endif %}

@@ -1591,3 +1591,26 @@ button.text-link:disabled,
   opacity: .6;
   cursor: not-allowed;
 }
+
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid rgba(57, 91, 55, .16);
+  vertical-align: middle;
+}
+.user-avatar.small { width: 32px; height: 32px; font-size: .85rem; }
+.user-avatar.tiny { width: 24px; height: 24px; font-size: .7rem; border-width: 1px; }
+.user-avatar-fallback {
+  display: inline-grid;
+  place-items: center;
+  background: linear-gradient(160deg, var(--green), var(--green-dark));
+  color: var(--white);
+  font-weight: 700;
+}
+.user-inline { display: inline-flex; align-items: center; gap: .5rem; }
+.user-inline .user-name { line-height: 1.2; }
+.chat-meta { display: inline-flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
+.order-user { display: inline-flex; align-items: center; gap: .5rem; vertical-align: middle; }

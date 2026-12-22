@@ -1,0 +1,6 @@
+﻿{% load i18n %}
+{% if avatar_user.profile_picture and avatar_user.profile_picture.name != "default-pics.png" %}
+  <img src="{{ avatar_user.profile_picture.url }}" alt="{{ avatar_user.business_name|default:avatar_user.username }}" class="user-avatar {{ size|default:'' }}">
+{% else %}
+  <span class="user-avatar user-avatar-fallback {{ size|default:'' }}" aria-label="{% trans "No profile picture" %}">{{ avatar_user.business_name|default:avatar_user.username|first|upper }}</span>
+{% endif %}

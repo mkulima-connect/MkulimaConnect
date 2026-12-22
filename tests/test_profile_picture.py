@@ -51,3 +51,15 @@ class ProfilePictureTests(ModelTestMixin):
     def test_profile_placeholder_when_no_picture(self):
         response = self.client.get(reverse("accounts:profile"))
         self.assertContains(response, "profile-avatar-fallback")
+
+    def test_profile_picture_visible_to_other_users_on_supplier_profile(self):
+        self.user.role = "farmer"
+        self.user.save(update_fields=["role"])
+        self.user.profile_picture = self._image_upload()
+        self.user.save()
+
+        other = self.create_user("viewer", role="buyer")
+        self.client.force_login(other)
+        response = self.client.get(reverse("products:supplier_detail", args=[self.user.id]))
+        self.assertContains(response, self.user.profile_picture.url)
+        self.assertContains(response, "supplier-avatar")

@@ -12,10 +12,12 @@
         {{ room.name }}
       {% endif %}
     </h1>
-    <p class="muted">
-      {% trans "Buyer" %}: {{ room.buyer.business_name|default:room.buyer.username }}
+    <p class="muted user-inline">
+      {% trans "Buyer" %}:
+      <span class="user-inline">{% include "includes/user_avatar.html" with avatar_user=room.buyer size="tiny" %}<span class="user-name">{{ room.buyer.business_name|default:room.buyer.username }}</span></span>
       &middot;
-      {% trans "Supplier" %}: {{ room.farmer.business_name|default:room.farmer.username }}
+      {% trans "Supplier" %}:
+      <span class="user-inline">{% include "includes/user_avatar.html" with avatar_user=room.farmer size="tiny" %}<span class="user-name">{{ room.farmer.business_name|default:room.farmer.username }}</span></span>
     </p>
   </div>
   <div class="negotiation-actions">
@@ -45,7 +47,7 @@
     <div id="log" class="chat-log" data-room-name="{{ room.name }}">
       {% for m in chat_messages %}
         <p class="chat-line{% if m.sender_id == user.id %} mine{% endif %}">
-          <span class="chat-meta">{{ m.timestamp|date:"M d, H:i" }} &middot; {{ m.sender.business_name|default:m.sender.username }}</span>
+          <span class="chat-meta">{{ m.timestamp|date:"M d, H:i" }} &middot; {% include "includes/user_avatar.html" with avatar_user=m.sender size="tiny" %} {{ m.sender.business_name|default:m.sender.username }}</span>
           <span class="chat-body">{{ m.content }}</span>
         </p>
       {% empty %}
@@ -114,8 +116,8 @@
         <div>
           <strong>{{ offer.unit_price }} TZS</strong> &times; {{ offer.quantity }}
           <span class="muted">= {{ offer.total_price }} TZS</span>
-          <p class="muted">
-            {% trans "Proposed by" %} {{ offer.proposed_by.business_name|default:offer.proposed_by.username }}
+          <p class="muted user-inline">
+            {% trans "Proposed by" %} {% include "includes/user_avatar.html" with avatar_user=offer.proposed_by size="tiny" %} <span class="user-name">{{ offer.proposed_by.business_name|default:offer.proposed_by.username }}</span>
             &middot; {{ offer.created_at|date:"M d, H:i" }}
           </p>
           {% if offer.note %}<p>{{ offer.note }}</p>{% endif %}

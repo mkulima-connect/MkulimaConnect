@@ -94,7 +94,7 @@
       {% if product.packaging %}<div><dt>{% trans "Packaging" %}</dt><dd>{{ product.packaging }}</dd></div>{% endif %}
     </dl>
     <p class="supplier-line">
-      <a href="{% url 'products:supplier_detail' product.farmer.id %}">{{ product.farmer.business_name|default:product.farmer.username }}</a>
+      <a class="user-inline" href="{% url 'products:supplier_detail' product.farmer.id %}">{% include "includes/user_avatar.html" with avatar_user=product.farmer size="small" %}<span class="user-name">{{ product.farmer.business_name|default:product.farmer.username }}</span></a>
       {% if product.farmer.is_verified %}<span class="status-badge verified">{% trans "Verified" %}</span>{% endif %}
     </p>
   </article>
