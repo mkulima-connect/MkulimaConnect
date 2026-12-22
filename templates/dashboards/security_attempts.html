@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Security attempts" %}{% endblock %}
+{% block content %}
+<section class="dashboard-page">
+  <div class="dashboard-banner">
+    <span class="dashboard-kicker">{% trans "Platform security" %}</span>
+    <h1>{% trans "Security attempts" %}</h1>
+    <p>{% trans "Login failures and lockouts recorded by the platform (django-axes). This is not a full web-server scan log; use Render logs for all request traffic." %}</p>
+  </div>
+
+  <div class="dashboard-content">
+    <div class="dashboard-stat-grid">
+      <div class="dashboard-stat"><span>{% trans "Failed logins (24h)" %}</span><strong>{{ stats.failure_24h }}</strong></div>
+      <div class="dashboard-stat"><span>{% trans "Failed logins (7d)" %}</span><strong>{{ stats.failure_7d }}</strong></div>
+      <div class="dashboard-stat"><span>{% trans "Failed logins (30d)" %}</span><strong>{{ stats.failure_30d }}</strong></div>
+      <div class="dashboard-stat"><span>{% trans "Lockouts (30d)" %}</span><strong>{{ stats.locked_30d }}</strong></div>
+      <div class="dashboard-stat"><span>{% trans "Active lockouts" %}</span><strong>{{ stats.active_lockouts }}</strong></div>
+      <div class="dashboard-stat"><span>{% trans "Unique IPs (30d)" %}</span><strong>{{ stats.unique_ips_30d }}</strong></div>
+      <div class="dashboard-stat"><span>{% trans "Total failures" %}</span><strong>{{ stats.failure_total }}</strong></div>
+      <div class="dashboard-stat"><span>{% trans "Unique IPs (all)" %}</span><strong>{{ stats.unique_ips }}</strong></div>
+    </div>
+
+    <div class="dashboard-actions">
+      <a class="btn" href="{% url 'dashboards:admin' %}">{% trans "Back to admin dashboard" %}</a>
+      <a class="btn" href="{% url 'dashboards:reports' %}">{% trans "Analytics & reports" %}</a>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="card">
+        <div class="card-heading"><h2>{% trans "Top source IPs" %}</h2><span class="muted">{% trans "By failed login count" %}</span></div>
+        {% for row in top_ips %}
+          <p class="dashboard-list-item"><span>{{ row.ip_address }}</span><span class="muted">{{ row.count }} {% trans "failures" %}{% if row.locked %} ? {{ row.locked }} {% trans "lockouts" %}{% endif %} ? {{ row.last_seen|date:"M d, Y H:i" }}</span></p>
+        {% empty %}
+          <p class="muted">{% trans "No failed login attempts recorded." %}</p>
+        {% endfor %}
+      </div>
+
+      <div class="card">
+        <div class="card-heading"><h2>{% trans "Top usernames targeted" %}</h2><span class="muted">{% trans "By failed login count" %}</span></div>
+        {% for row in top_usernames %}
+          <p class="dashboard-list-item"><span>{{ row.username }}</span><span class="muted">{{ row.count }} {% trans "failures" %}{% if row.locked %} ? {{ row.locked }} {% trans "lockouts" %}{% endif %} ? {{ row.last_seen|date:"M d, Y H:i" }}</span></p>
+        {% empty %}
+          <p class="muted">{% trans "No failed login attempts recorded." %}</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1rem;">
+      <div class="card-heading"><h2>{% trans "Recent failed login attempts" %}</h2><span class="muted">{% trans "Latest 25" %}</span></div>
+      {% for row in recent_failures %}
+        <p class="dashboard-list-item">
+          <span>{{ row.username|default:"-" }} ? {{ row.ip_address|default:"-" }}</span>
+          <span class="muted">{{ row.attempt_time|date:"M d, Y H:i" }}{% if row.locked_out %} ? {% trans "locked out" %}{% endif %}</span>
+        </p>
+      {% empty %}
+        <p class="muted">{% trans "No failed login attempts recorded." %}</p>
+      {% endfor %}
+    </div>
+
+    <div class="card" style="margin-top:1rem;">
+      <div class="card-heading"><h2>{% trans "Active lockout records" %}</h2><span class="muted">{% trans "Current axes attempt records" %}</span></div>
+      {% for row in active_attempts %}
+        <p class="dashboard-list-item">
+          <span>{{ row.username|default:"-" }} ? {{ row.ip_address|default:"-" }}</span>
+          <span class="muted">{{ row.failures_since_start }} {% trans "failures" %} ? {{ row.attempt_time|date:"M d, Y H:i" }}</span>
+        </p>
+      {% empty %}
+        <p class="muted">{% trans "No active lockouts." %}</p>
+      {% endfor %}
+    </div>
+
+    <p class="muted" style="margin-top:1rem;">{% trans "Generated at" %}: {{ generated_at|date:"M d, Y H:i" }} UTC</p>
+  </div>
+</section>
+{% endblock %}

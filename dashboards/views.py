@@ -6,13 +6,14 @@ from functools import wraps
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, Max, Q, Sum
 from django.db.models.functions import TruncDate
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from accounts.decorators import role_required
+from axes.models import AccessAttempt, AccessFailureLog
 from chat.models import ChatRoom
 from notifications.models import Notification
 from notifications.services import visible_notifications
@@ -307,3 +308,54 @@ def order_report_csv(request):
             ]
         )
     return response
+
+
+@login_required
+@_admin_only
+def security_attempts(request):
+    now = timezone.now()
+    windows = [
+        ("24h", now - timedelta(hours=24)),
+        ("7d", now - timedelta(days=7)),
+        ("30d", now - timedelta(days=30)),
+    ]
+    failures = AccessFailureLog.objects.all()
+    attempts = AccessAttempt.objects.all()
+
+    stats = {
+        "failure_total": failures.count(),
+        "locked_total": failures.filter(locked_out=True).count(),
+        "active_lockouts": attempts.count(),
+        "unique_ips": failures.exclude(ip_address="").values("ip_address").distinct().count(),
+        "unique_usernames": failures.exclude(username="").values("username").distinct().count(),
+    }
+    for key, since in windows:
+        window = failures.filter(attempt_time__gte=since)
+        stats[f"failure_{key}"] = window.count()
+        stats[f"locked_{key}"] = window.filter(locked_out=True).count()
+        stats[f"unique_ips_{key}"] = window.exclude(ip_address="").values("ip_address").distinct().count()
+
+    top_ips = (
+        failures.exclude(ip_address="")
+        .values("ip_address")
+        .annotate(count=Count("id"), locked=Count("id", filter=Q(locked_out=True)), last_seen=Max("attempt_time"))
+        .order_by("-count", "-last_seen")[:15]
+    )
+    top_usernames = (
+        failures.exclude(username="")
+        .values("username")
+        .annotate(count=Count("id"), locked=Count("id", filter=Q(locked_out=True)), last_seen=Max("attempt_time"))
+        .order_by("-count", "-last_seen")[:15]
+    )
+    recent_failures = failures.order_by("-attempt_time")[:25]
+    active_attempts = attempts.order_by("-attempt_time")[:25]
+
+    context = {
+        "stats": stats,
+        "top_ips": top_ips,
+        "top_usernames": top_usernames,
+        "recent_failures": recent_failures,
+        "active_attempts": active_attempts,
+        "generated_at": now,
+    }
+    return render(request, "dashboards/security_attempts.html", context)

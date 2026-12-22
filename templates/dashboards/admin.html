@@ -21,6 +21,7 @@
 
     <div class="dashboard-actions">
       <a class="btn" href="{% url 'dashboards:reports' %}">{% trans "Analytics & reports" %}</a>
+      <a class="btn" href="{% url 'dashboards:security_attempts' %}">{% trans "Security attempts" %}</a>
       <a class="btn" href="{% url 'admin:accounts_user_changelist' %}">{% trans "Manage users" %}</a>
       <a class="btn" href="{% url 'accounts:manage_terms' %}">{% trans "Manage terms" %}</a>
       <a class="btn" href="{% url 'accounts:admin_2fa_setup' %}">{% trans "Admin two-factor setup" %}</a>

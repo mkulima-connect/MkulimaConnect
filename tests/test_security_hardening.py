@@ -110,6 +110,28 @@ class LoginThrottlingTests(ModelTestMixin):
         self.assertIn(response.status_code, (200, 403, 429))
         self.assertNotIn("_auth_user_id", self.client.session)
 
+    @override_settings(AXES_FAILURE_LIMIT=3, AXES_COOLOFF_TIME=timedelta(minutes=15))
+    def test_admin_security_attempts_report_shows_failures(self):
+        user = self.create_user("probeuser", password="CorrectHorse9")
+        for _ in range(2):
+            self.client.post(
+                reverse("accounts:login"),
+                {"username": user.username, "password": "WrongPass9"},
+                REMOTE_ADDR="198.51.100.44",
+            )
+
+        admin = self.create_user("secreportadmin")
+        admin.is_staff = True
+        admin.is_superuser = True
+        admin.save()
+        self.client.force_login(admin)
+        with override_settings(ADMIN_2FA_REQUIRED=False):
+            response = self.client.get(reverse("dashboards:security_attempts"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "198.51.100.44")
+        self.assertContains(response, "probeuser")
+        self.assertContains(response, "Security attempts")
+
 
 class UploadValidationTests(ModelTestMixin):
     def test_profile_document_must_match_its_extension(self):

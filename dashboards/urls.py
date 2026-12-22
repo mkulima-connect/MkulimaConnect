@@ -11,4 +11,5 @@ urlpatterns = [
     path("admin/", views.admin_dashboard, name="admin"),
     path("reports/", views.reports, name="reports"),
     path("reports/orders.csv", views.order_report_csv, name="order_report_csv"),
+    path("security/", views.security_attempts, name="security_attempts"),
 ]
