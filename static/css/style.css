@@ -355,9 +355,8 @@ form p { margin-bottom: .8rem; }
   margin: -1.5rem -1.5rem 0;
   padding: 2.5rem 1.5rem 4rem;
   background:
-    radial-gradient(ellipse 55% 35% at 85% 72%, rgba(76, 175, 80, .10), transparent 70%),
-    radial-gradient(ellipse 35% 25% at 8% 88%, rgba(27, 94, 32, .06), transparent 70%),
-    linear-gradient(180deg, #edf5ee 0%, var(--bg) 42%, #f4f7f2 100%);
+    linear-gradient(180deg, rgba(244, 248, 242, .90) 0%, rgba(244, 247, 242, .94) 45%, rgba(238, 245, 238, .96) 100%),
+    url("../images/post-product-background.png") center/cover no-repeat;
   overflow: hidden;
 }
 
@@ -365,12 +364,10 @@ form p { margin-bottom: .8rem; }
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  height: 640px;
+  height: 660px;
   background:
-    radial-gradient(ellipse 520px 340px at 12% 18%, rgba(129, 199, 132, .20), transparent 70%),
-    radial-gradient(ellipse 420px 280px at 82% 55%, rgba(255, 255, 255, .08), transparent 70%),
-    radial-gradient(circle 200px at 72% 12%, rgba(200, 230, 201, .10), transparent 70%),
-    linear-gradient(135deg, #113a20 0%, var(--green-dark) 42%, #1e5a33 100%);
+    linear-gradient(115deg, rgba(10, 38, 20, .88) 0%, rgba(20, 72, 38, .74) 48%, rgba(18, 58, 34, .62) 100%),
+    url("../images/home-template.png") center/cover no-repeat;
   clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%);
   z-index: 0;
   pointer-events: none;
@@ -379,12 +376,12 @@ form p { margin-bottom: .8rem; }
 .b2b-landing::after {
   content: "";
   position: absolute;
-  top: 500px;
-  right: -100px;
-  width: 340px;
-  height: 340px;
+  top: 560px;
+  right: -80px;
+  width: 320px;
+  height: 320px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, rgba(76, 175, 80, .14), rgba(76, 175, 80, .02) 72%);
+  background: radial-gradient(circle at 35% 35%, rgba(76, 175, 80, .18), rgba(76, 175, 80, .03) 72%);
   z-index: 0;
   pointer-events: none;
 }
