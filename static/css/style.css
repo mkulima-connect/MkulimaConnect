@@ -252,8 +252,8 @@ form p { margin-bottom: .8rem; }
 
 .auth-page.login-page {
   background-image:
-    linear-gradient(135deg, rgba(12, 42, 24, .90), rgba(12, 42, 24, .42)),
-    url("../images/login-background.png");
+    linear-gradient(135deg, rgba(12, 42, 24, .58), rgba(12, 42, 24, .28)),
+    url("../images/farm-market-background.jpg");
 }
 
 .auth-card {
