@@ -354,7 +354,10 @@ form p { margin-bottom: .8rem; }
   position: relative;
   margin: -1.5rem -1.5rem 0;
   padding: 2.5rem 1.5rem 4rem;
-  background: var(--bg);
+  background:
+    radial-gradient(ellipse 55% 35% at 85% 72%, rgba(76, 175, 80, .10), transparent 70%),
+    radial-gradient(ellipse 35% 25% at 8% 88%, rgba(27, 94, 32, .06), transparent 70%),
+    linear-gradient(180deg, #edf5ee 0%, var(--bg) 42%, #f4f7f2 100%);
   overflow: hidden;
 }
 
@@ -362,9 +365,28 @@ form p { margin-bottom: .8rem; }
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  height: 600px;
-  background: linear-gradient(135deg, var(--green-dark), #173d26);
+  height: 640px;
+  background:
+    radial-gradient(ellipse 520px 340px at 12% 18%, rgba(129, 199, 132, .20), transparent 70%),
+    radial-gradient(ellipse 420px 280px at 82% 55%, rgba(255, 255, 255, .08), transparent 70%),
+    radial-gradient(circle 200px at 72% 12%, rgba(200, 230, 201, .10), transparent 70%),
+    linear-gradient(135deg, #113a20 0%, var(--green-dark) 42%, #1e5a33 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%);
   z-index: 0;
+  pointer-events: none;
+}
+
+.b2b-landing::after {
+  content: "";
+  position: absolute;
+  top: 500px;
+  right: -100px;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(76, 175, 80, .14), rgba(76, 175, 80, .02) 72%);
+  z-index: 0;
+  pointer-events: none;
 }
 
 .b2b-shell {
@@ -1050,12 +1072,13 @@ form p { margin-bottom: .8rem; }
 @media (max-width: 960px) {
   .b2b-hero,
   .b2b-features { grid-template-columns: 1fr; }
-  .b2b-landing::before { height: 700px; }
+  .b2b-landing::before { height: 760px; clip-path: polygon(0 0, 100% 0, 100% 92%, 0 100%); }
   .b2b-hero-visual img { min-height: 280px; max-height: 340px; }
 }
 
 @media (max-width: 820px) {
   .b2b-landing { padding: 2rem 1rem 3rem; }
+  .b2b-landing::after { width: 220px; height: 220px; top: 620px; right: -60px; }
   .b2b-hero { padding-top: .5rem; }
   .b2b-steps,
   .b2b-feature-panel,
