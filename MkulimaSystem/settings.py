@@ -270,21 +270,22 @@ else:
         "default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}
     }
 
-EMAIL_BACKEND = env_get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
-EMAIL_HOST = env_get("EMAIL_HOST", "")
+EMAIL_BACKEND = str(env_get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")).strip()
+EMAIL_HOST = str(env_get("EMAIL_HOST", "")).strip()
 EMAIL_PORT = int(env_get("EMAIL_PORT", 587))
-EMAIL_USE_TLS = str(env_get("EMAIL_USE_TLS", "True")).lower() in {"1", "true", "yes", "on"}
-EMAIL_HOST_USER = env_get("EMAIL_HOST_USER", "")
-EMAIL_HOST_PASSWORD = env_get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = str(env_get("EMAIL_USE_TLS", "True")).strip().lower() in {"1", "true", "yes", "on"}
+EMAIL_USE_SSL = str(env_get("EMAIL_USE_SSL", "False")).strip().lower() in {"1", "true", "yes", "on"}
+EMAIL_HOST_USER = str(env_get("EMAIL_HOST_USER", "")).strip()
+EMAIL_HOST_PASSWORD = str(env_get("EMAIL_HOST_PASSWORD", "")).strip()
 EMAIL_TIMEOUT = int(env_get("EMAIL_TIMEOUT", 20))
-DEFAULT_FROM_EMAIL = env_get("DEFAULT_FROM_EMAIL", "") or EMAIL_HOST_USER or "noreply@example.com"
+DEFAULT_FROM_EMAIL = str(env_get("DEFAULT_FROM_EMAIL", "")).strip() or EMAIL_HOST_USER or "noreply@example.com"
 
 # Render's free tier blocks outbound SMTP, so mail can be relayed through a
 # Google Apps Script webhook over HTTPS instead. Setting EMAIL_WEBHOOK_URL
 # switches the backend automatically; SMTP settings stay as a fallback.
-EMAIL_WEBHOOK_URL = env_get("EMAIL_WEBHOOK_URL", "")
-EMAIL_WEBHOOK_TOKEN = env_get("EMAIL_WEBHOOK_TOKEN", "")
-EMAIL_WEBHOOK_FROM_NAME = env_get("EMAIL_WEBHOOK_FROM_NAME", "Mavuno Digital")
+EMAIL_WEBHOOK_URL = str(env_get("EMAIL_WEBHOOK_URL", "")).strip()
+EMAIL_WEBHOOK_TOKEN = str(env_get("EMAIL_WEBHOOK_TOKEN", "")).strip()
+EMAIL_WEBHOOK_FROM_NAME = str(env_get("EMAIL_WEBHOOK_FROM_NAME", "Mavuno Digital")).strip() or "Mavuno Digital"
 if EMAIL_WEBHOOK_URL:
     EMAIL_BACKEND = "notifications.email_backend.WebhookEmailBackend"
 

@@ -1,5 +1,6 @@
 import logging
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
@@ -81,7 +82,18 @@ def notification_email(request, pk):
     try:
         delivered = email_notification(notification)
     except Exception as exc:
-        logger.exception("Notification email delivery failed for %s", notification.pk)
+        logger.exception(
+            "Notification email delivery failed for %s (backend=%s host=%s port=%s user=%s from=%s tls=%s ssl=%s webhook=%s)",
+            notification.pk,
+            settings.EMAIL_BACKEND,
+            settings.EMAIL_HOST,
+            settings.EMAIL_PORT,
+            settings.EMAIL_HOST_USER,
+            settings.DEFAULT_FROM_EMAIL,
+            settings.EMAIL_USE_TLS,
+            settings.EMAIL_USE_SSL,
+            bool(settings.EMAIL_WEBHOOK_URL),
+        )
         detail = f"{type(exc).__name__}: {exc}".strip()[:240]
         messages.error(
             request,
