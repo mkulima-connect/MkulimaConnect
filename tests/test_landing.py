@@ -18,11 +18,12 @@ class LandingTests(SimpleTestCase):
         self.assertContains(response, '<span class="brand"')
         self.assertNotContains(response, '<a class="brand"')
 
-    def test_landing_page_has_signup_only_for_anonymous(self):
+    def test_landing_page_has_signup_and_login_for_anonymous(self):
         res = self.client.get("/")
         self.assertContains(res, 'href="/accounts/signup/"')
         self.assertContains(res, "Sign Up")
-        self.assertNotContains(res, 'href="/accounts/login/"')
+        self.assertContains(res, 'href="/accounts/login/"')
+        self.assertContains(res, "Log In")
         self.assertNotContains(res, 'href="/orders/"')
         self.assertNotContains(res, 'href="/payments/"')
         self.assertNotContains(res, 'href="/subscriptions/"')

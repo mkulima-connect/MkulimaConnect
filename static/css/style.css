@@ -436,6 +436,17 @@ form p { margin-bottom: .8rem; }
 .b2b-hero .btn:hover,
 .b2b-cta-card .btn:hover { background: #eef7ee; }
 
+.b2b-hero .btn.btn-outline-light {
+  background: transparent;
+  color: var(--white);
+  border: 2px solid rgba(255, 255, 255, .9);
+}
+
+.b2b-hero .btn.btn-outline-light:hover {
+  background: rgba(255, 255, 255, .12);
+  color: var(--white);
+}
+
 .b2b-hero-visual {
   position: relative;
   border-radius: 18px;

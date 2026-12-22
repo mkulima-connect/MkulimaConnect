@@ -40,6 +40,7 @@
             <a href="{% url 'dashboards:home' %}">{% trans "Dashboard" %}</a>
             <form action="{% url 'accounts:logout' %}" method="post" class="logout-form">{% csrf_token %}<button class="btn" type="submit">{% trans "Logout" %}</button></form>
           {% else %}
+            <a href="{% url 'accounts:login' %}">{% trans "Log In" %}</a>
             <a href="{% url 'accounts:signup' %}">{% trans "Sign Up" %}</a>
           {% endif %}
         {% elif user.is_authenticated %}
@@ -56,6 +57,7 @@
           <a href="{% url 'accounts:profile' %}">{% trans "Profile" %}</a>
           <form action="{% url 'accounts:logout' %}" method="post" class="logout-form">{% csrf_token %}<button class="btn" type="submit">{% trans "Logout" %}</button></form>
         {% else %}
+          <a href="{% url 'accounts:login' %}">{% trans "Log In" %}</a>
           <a href="{% url 'accounts:signup' %}">{% trans "Sign Up" %}</a>
         {% endif %}
       </div>
