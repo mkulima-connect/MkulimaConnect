@@ -13,34 +13,54 @@ Repo is deploy-ready. No platform CLI is installed locally; deploy via a host da
    - `ALLOWED_HOSTS` = `mavunodigital-ucyl.onrender.com,mavunodigital.onrender.com,www.mavunodigital.co.tz,mavunodigital.co.tz,mkulimaconnect-ucyl.onrender.com`
    - `CSRF_TRUSTED_ORIGINS` = `https://mavunodigital-ucyl.onrender.com,https://mavunodigital.onrender.com,https://www.mavunodigital.co.tz,https://mavunodigital.co.tz,https://mkulimaconnect-ucyl.onrender.com`
    - `PAYMENT_GATEWAY_ENABLED` = `False`
+   - `BREVO_API_KEY` = Brevo API key (preferred HTTPS relay; see below)
    - `EMAIL_HOST_USER` = Brevo login email, `EMAIL_HOST_PASSWORD` = Brevo SMTP key
-     (the Starter plan allows SMTP; see below)
+     (SMTP fallback; see below)
    - `REDIS_URL` = optional; set it when running multiple workers or instances
    - `AWS_STORAGE_BUCKET_NAME` + AWS credentials = optional; enables durable media uploads
 6. Deploy. App should be live at the Render URL.
 
 ### Notification emails
 
-The service runs on Render's **Starter** plan, which allows outbound SMTP.
-Notification mail is sent through **Brevo** (`smtp-relay.brevo.com:587`):
+The service runs on Render's **Starter** plan, which allows outbound SMTP, but
+Brevo may still reject SMTP connections from Render's shared outbound IPs with:
 
-1. Create a free Brevo account and verify the sender address/domain under
-   **Senders, Domains & Dedicated IPs** (`ntapalahabibu@gmail.com` must be a
-   verified sender).
-2. In Brevo go to **SMTP & API** (`https://app.brevo.com/settings/keys/smtp`)
-   and create/copy an **SMTP key** (it starts with `xsmtpsib-...`). Your SMTP
-   login is shown on the same page (your Brevo account email).
+`SMTPAuthenticationError: (525, b'5.7.1 Unauthorized IP address')`
+
+That means the SMTP credentials are accepted, but Brevo's **IP access /
+allowlist policy** blocks the connecting IP. To fix it, choose one:
+
+**Option A (recommended): use Brevo's HTTPS API instead of SMTP.**
+HTTPS API calls avoid SMTP port blocks and SMTP IP restrictions:
+
+1. Create/verify a Brevo account and verify the sender under **Senders, Domains
+   & Dedicated IPs** (`ntapalahabibu@gmail.com` must be a verified sender).
+2. In Brevo go to **SMTP & API > API keys**
+   (`https://app.brevo.com/settings/keys/api`) and create an API key (starts
+   with `xkeysib-...`). Give it transactional email access.
 3. In the Render dashboard (Environment) set:
-   - `EMAIL_BACKEND` = `django.core.mail.backends.smtp.EmailBackend`
-   - `EMAIL_HOST` = `smtp-relay.brevo.com`
-   - `EMAIL_PORT` = `587`
-   - `EMAIL_USE_TLS` = `True`
-   - `EMAIL_HOST_USER` = your Brevo SMTP login (Brevo account email)
-   - `EMAIL_HOST_PASSWORD` = the Brevo SMTP key (paste the key value; do not commit it)
-   - `DEFAULT_FROM_EMAIL` = `Mavuno Digital <ntapalahabibu@gmail.com>` (must be verified in Brevo)
-   - clear `EMAIL_WEBHOOK_URL` / `EMAIL_WEBHOOK_TOKEN` (webhook overrides SMTP when set)
-4. Redeploy/save env changes, then use the superuser **Email users** button on
-   notification id `2` once. Do not resend after `emailed_at` is set.
+   - `BREVO_API_KEY` = the Brevo API key (do not commit it)
+   - `DEFAULT_FROM_EMAIL` = `Mavuno Digital <ntapalahabibu@gmail.com>`
+   - clear `EMAIL_WEBHOOK_URL` / `EMAIL_WEBHOOK_TOKEN` (webhook takes precedence)
+4. Save/redeploy. The app automatically selects
+   `notifications.email_backend.BrevoApiEmailBackend` when `BREVO_API_KEY` is
+   set; then use the superuser **Email users** button on notification id `2`
+   once. Do not resend after `emailed_at` is set.
+
+**Option B: keep SMTP and allow Render's outbound IP in Brevo.**
+
+- In Brevo, remove/disable the SMTP IP restriction, or add the static outbound
+  IP assigned to the Render service (Render Dashboard > Outbound IPs) to
+  Brevo's allowed IPs (Settings > Security / SMTP key IP restrictions).
+- Keep `EMAIL_BACKEND` = `django.core.mail.backends.smtp.EmailBackend`,
+  `EMAIL_HOST` = `smtp-relay.brevo.com`, `EMAIL_PORT` = `587`,
+  `EMAIL_USE_TLS` = `True`, `EMAIL_HOST_USER` = Brevo SMTP login,
+  `EMAIL_HOST_PASSWORD` = Brevo SMTP key (`xsmtpsib-...`), and
+  `DEFAULT_FROM_EMAIL` = `Mavuno Digital <ntapalahabibu@gmail.com>`.
+- Clear `BREVO_API_KEY`, `EMAIL_WEBHOOK_URL`, and `EMAIL_WEBHOOK_TOKEN`.
+- Save/redeploy, then click **Email users** once for notification id `2`.
+
+Backend precedence: `EMAIL_WEBHOOK_URL` > `BREVO_API_KEY` > SMTP.
 
 Render's **free** web services block outbound SMTP on ports 25, 465 and 587
 (`OSError: [Errno 101] Network is unreachable`). On a free instance, relay mail

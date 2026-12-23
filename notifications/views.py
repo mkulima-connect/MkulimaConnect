@@ -83,7 +83,7 @@ def notification_email(request, pk):
         delivered = email_notification(notification)
     except Exception as exc:
         logger.exception(
-            "Notification email delivery failed for %s (backend=%s host=%s port=%s user=%s from=%s tls=%s ssl=%s webhook=%s)",
+            "Notification email delivery failed for %s (backend=%s host=%s port=%s user=%s from=%s tls=%s ssl=%s brevo_api=%s webhook=%s)",
             notification.pk,
             settings.EMAIL_BACKEND,
             settings.EMAIL_HOST,
@@ -92,6 +92,7 @@ def notification_email(request, pk):
             settings.DEFAULT_FROM_EMAIL,
             settings.EMAIL_USE_TLS,
             settings.EMAIL_USE_SSL,
+            bool(getattr(settings, "BREVO_API_KEY", "")),
             bool(settings.EMAIL_WEBHOOK_URL),
         )
         detail = f"{type(exc).__name__}: {exc}".strip()[:240]

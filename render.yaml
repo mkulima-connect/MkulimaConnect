@@ -38,11 +38,12 @@ services:
         value: "31536000"
       - key: PAYMENT_GATEWAY_ENABLED
         value: "False"
-      # Brevo SMTP for notification email. Starter instances allow outbound
-      # SMTP (free ones block ports 25/465/587). Set EMAIL_HOST_USER to your
-      # Brevo login email and EMAIL_HOST_PASSWORD to the Brevo SMTP key in the
-      # Render dashboard. EMAIL_WEBHOOK_URL/TOKEN can override this with an Apps
-      # Script relay instead (see DEPLOY.md).
+      # Notification email. BREVO_API_KEY (HTTPS API) is preferred: it avoids
+      # SMTP port blocks and Brevo's "525 5.7.1 Unauthorized IP address"
+      # allowlist errors. If left empty, Brevo SMTP is used; EMAIL_WEBHOOK_URL
+      # can override both with a Google Apps Script HTTPS relay (see DEPLOY.md).
+      - key: BREVO_API_KEY
+        sync: false
       - key: EMAIL_WEBHOOK_URL
         sync: false
       - key: EMAIL_WEBHOOK_TOKEN

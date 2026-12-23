@@ -280,12 +280,17 @@ EMAIL_HOST_PASSWORD = str(env_get("EMAIL_HOST_PASSWORD", "")).strip()
 EMAIL_TIMEOUT = int(env_get("EMAIL_TIMEOUT", 20))
 DEFAULT_FROM_EMAIL = str(env_get("DEFAULT_FROM_EMAIL", "")).strip() or EMAIL_HOST_USER or "noreply@example.com"
 
-# Render's free tier blocks outbound SMTP, so mail can be relayed through a
-# Google Apps Script webhook over HTTPS instead. Setting EMAIL_WEBHOOK_URL
-# switches the backend automatically; SMTP settings stay as a fallback.
+# HTTPS email relays avoid SMTP port blocks and Brevo's SMTP IP allowlist
+# errors (525 5.7.1 Unauthorized IP address). Precedence: Apps Script
+# webhook (EMAIL_WEBHOOK_URL) > Brevo API (BREVO_API_KEY) > SMTP.
 EMAIL_WEBHOOK_URL = str(env_get("EMAIL_WEBHOOK_URL", "")).strip()
 EMAIL_WEBHOOK_TOKEN = str(env_get("EMAIL_WEBHOOK_TOKEN", "")).strip()
 EMAIL_WEBHOOK_FROM_NAME = str(env_get("EMAIL_WEBHOOK_FROM_NAME", "Mavuno Digital")).strip() or "Mavuno Digital"
+BREVO_API_KEY = str(env_get("BREVO_API_KEY", "")).strip()
+BREVO_API_URL = str(env_get("BREVO_API_URL", "https://api.brevo.com/v3/smtp/email")).strip()
+BREVO_API_TIMEOUT = int(env_get("BREVO_API_TIMEOUT", 30))
 if EMAIL_WEBHOOK_URL:
     EMAIL_BACKEND = "notifications.email_backend.WebhookEmailBackend"
+elif BREVO_API_KEY:
+    EMAIL_BACKEND = "notifications.email_backend.BrevoApiEmailBackend"
 
