@@ -55,3 +55,13 @@ class AccountsTests(ModelTestMixin):
         })
         self.assertEqual(res.status_code, 302)
         self.assertTrue(self.client.session.get_expire_at_browser_close())
+
+    def test_profile_update_hides_farmer_only_fields(self):
+        user = self.create_user("profilebuyer", role="buyer")
+        self.client.force_login(user)
+        res = self.client.get(reverse("accounts:profile_update"))
+        self.assertEqual(res.status_code, 200)
+        self.assertNotContains(res, 'name="crops_grown"')
+        self.assertNotContains(res, 'name="farm_size"')
+        self.assertNotContains(res, "Crops Grown")
+        self.assertNotContains(res, "Farm Size")
