@@ -770,7 +770,10 @@ msgid "verified"
 msgstr "imethibitishwa"
 
 msgid "Farm, cooperative, or company name"
-msgstr "Jina la shamba, chama cha ushirika, au kampuni"
+msgstr "Jina la biashara, chama cha ushirika, au kampuni"
+
+msgid "Business, cooperative, or company name"
+msgstr "Jina la biashara, chama cha ushirika, au kampuni"
 
 msgid "Business type"
 msgstr "Aina ya biashara"

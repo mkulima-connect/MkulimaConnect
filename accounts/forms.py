@@ -21,7 +21,7 @@ class CustomUserCreationForm(UserCreationForm):
             "username": _("Username"),
             "email": _("Email"),
             "role": _("Role"),
-            "business_name": _("Farm, cooperative, or company name"),
+            "business_name": _("Business, cooperative, or company name"),
             "business_type": _("Business type"),
         }
 
@@ -69,7 +69,7 @@ class UserUpdateForm(forms.ModelForm):
             "username": _("Username"),
             "email": _("Email"),
             "contact_person": _("Contact person"),
-            "business_name": _("Farm, cooperative, or company name"),
+            "business_name": _("Business, cooperative, or company name"),
             "business_type": _("Business type"),
             "registration_number": _("Business registration number"),
             "bio": _("Bio"),
