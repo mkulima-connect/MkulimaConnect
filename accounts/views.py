@@ -1,14 +1,17 @@
 ﻿import base64
 import io
+import logging
 from urllib.parse import quote
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.signals import user_login_failed
 from django.contrib.auth.views import LoginView as DjangoLoginView
+from django.contrib.auth.views import PasswordResetView as DjangoPasswordResetView
 from django.shortcuts import render, redirect
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
@@ -16,7 +19,7 @@ from django_otp import devices_for_user, user_has_device, verify_token
 from django_otp import login as otp_login
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
-from .forms import CustomUserCreationForm, LoginForm, UserUpdateForm
+from .forms import CustomUserCreationForm, LoginForm, PlatformPasswordResetForm, UserUpdateForm
 from .mfa_forms import OtpTokenForm
 from .models import PlatformTerms, TermsAcceptance
 from .terms_forms import PlatformTermsForm, TermsAcceptanceForm
@@ -32,6 +35,9 @@ def _safe_next(request, fallback='dashboards:home'):
     return reverse(fallback)
 
 
+logger = logging.getLogger(__name__)
+
+
 class RememberLoginView(DjangoLoginView):
     template_name = "accounts/login.html"
     authentication_form = LoginForm
@@ -44,6 +50,31 @@ class RememberLoginView(DjangoLoginView):
         else:
             self.request.session.set_expiry(0)  # expire on browser close
         return response
+
+
+class PlatformPasswordResetView(DjangoPasswordResetView):
+    """Password recovery email sent through the active email backend (Brevo)."""
+
+    form_class = PlatformPasswordResetForm
+    template_name = "accounts/password_reset_form.html"
+    email_template_name = "accounts/password_reset_email.txt"
+    subject_template_name = "accounts/password_reset_subject.txt"
+    success_url = reverse_lazy("accounts:password_reset_done")
+
+    def form_valid(self, form):
+        try:
+            return super().form_valid(form)
+        except Exception:
+            logger.exception(
+                "Password reset email delivery failed (backend=%s, brevo_api=%s)",
+                settings.EMAIL_BACKEND,
+                bool(getattr(settings, "BREVO_API_KEY", "")),
+            )
+            messages.error(
+                self.request,
+                _("We could not send the password reset email right now. Please try again later."),
+            )
+            return self.form_invalid(form)
 
 
 def signup(request):

@@ -62,6 +62,16 @@ HTTPS API calls avoid SMTP port blocks and SMTP IP restrictions:
 
 Backend precedence: `EMAIL_WEBHOOK_URL` > `BREVO_API_KEY` > SMTP.
 
+### Password recovery via Brevo
+
+Password reset links also use the active email backend above (Brevo HTTPS API
+when `BREVO_API_KEY` is set). Users click **Forgot password?** on
+`/accounts/login/`, enter the email used at signup, and receive a reset link
+from the verified `DEFAULT_FROM_EMAIL` sender
+(`Mavuno Digital <ntapalahabibu@gmail.com>`). If Brevo rejects a reset email,
+the form now displays a friendly error instead of silently pretending to send
+it, so check `BREVO_API_KEY`, sender verification, and Render logs.
+
 Render's **free** web services block outbound SMTP on ports 25, 465 and 587
 (`OSError: [Errno 101] Network is unreachable`). On a free instance, relay mail
 through a tiny Google Apps Script web app over HTTPS instead:

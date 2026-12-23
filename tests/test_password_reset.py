@@ -1,3 +1,6 @@
+from unittest.mock import Mock, patch
+
+import requests
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.test import TestCase, override_settings
@@ -91,3 +94,55 @@ class PasswordResetTests(ModelTestMixin, TestCase):
         )
         self.assertRedirects(response, reverse("accounts:password_reset_done"))
         self.assertEqual(len(mail.outbox), 0)
+
+    @override_settings(
+        EMAIL_BACKEND="notifications.email_backend.BrevoApiEmailBackend",
+        BREVO_API_KEY="xkeysib-test-key",
+        DEFAULT_FROM_EMAIL="Mavuno Digital <ntapalahabibu@gmail.com>",
+    )
+    def test_password_reset_email_is_sent_through_brevo_api(self):
+        user = self.create_user("brevo_reset", role="buyer", password="OldPass123!")
+        user.email = "brevo_reset@example.com"
+        user.save(update_fields=["email"])
+        response = Mock()
+        response.raise_for_status.return_value = None
+
+        with patch("notifications.email_backend.requests.post", return_value=response) as post:
+            res = self.client.post(
+                reverse("accounts:password_reset"),
+                {"email": "brevo_reset@example.com"},
+            )
+
+        self.assertRedirects(res, reverse("accounts:password_reset_done"))
+        self.assertEqual(post.call_count, 1)
+        payload = post.call_args.kwargs["json"]
+        self.assertEqual(post.call_args.kwargs["headers"]["api-key"], "xkeysib-test-key")
+        self.assertEqual(payload["sender"], {
+            "name": "Mavuno Digital",
+            "email": "ntapalahabibu@gmail.com",
+        })
+        self.assertEqual(payload["to"], [{"email": "brevo_reset@example.com"}])
+        self.assertIn("Reset your Mavuno Digital password", payload["subject"])
+        self.assertIn("/reset/", payload["textContent"])
+
+    @override_settings(
+        EMAIL_BACKEND="notifications.email_backend.BrevoApiEmailBackend",
+        BREVO_API_KEY="xkeysib-test-key",
+        DEFAULT_FROM_EMAIL="Mavuno Digital <ntapalahabibu@gmail.com>",
+    )
+    def test_brevo_delivery_failure_shows_friendly_error(self):
+        user = self.create_user("brevo_fail", role="buyer", password="OldPass123!")
+        user.email = "brevo_fail@example.com"
+        user.save(update_fields=["email"])
+
+        with patch(
+            "notifications.email_backend.requests.post",
+            side_effect=requests.RequestException("401"),
+        ):
+            res = self.client.post(
+                reverse("accounts:password_reset"),
+                {"email": "brevo_fail@example.com"},
+            )
+
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, "We could not send the password reset email right now.")

@@ -1,10 +1,36 @@
 ﻿from django import forms
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm as DjangoPasswordResetForm, UserCreationForm
+from django.core.mail import EmailMultiAlternatives
+from django.template import loader
 from django.utils.translation import gettext_lazy as _
 
 from common.upload_validation import validate_document_upload, validate_image_upload
 
 from .models import User
+
+
+class PlatformPasswordResetForm(DjangoPasswordResetForm):
+    """Surface email delivery errors instead of Django's silent swallow."""
+
+    def send_mail(
+        self,
+        subject_template_name,
+        email_template_name,
+        context,
+        from_email,
+        to_email,
+        html_email_template_name=None,
+    ):
+        subject = loader.render_to_string(subject_template_name, context)
+        subject = "".join(subject.splitlines())
+        body = loader.render_to_string(email_template_name, context)
+        email_message = EmailMultiAlternatives(subject, body, from_email, [to_email])
+        if html_email_template_name is not None:
+            email_message.attach_alternative(
+                loader.render_to_string(html_email_template_name, context),
+                "text/html",
+            )
+        email_message.send(fail_silently=False)
 
 
 class LoginForm(AuthenticationForm):
