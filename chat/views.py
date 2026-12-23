@@ -8,6 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
+from accounts.decorators import role_required
 from products.models import Product
 
 from . import services
@@ -42,6 +43,7 @@ def _add_form_errors(request, form):
 
 
 @login_required
+@role_required(["buyer"])
 def start(request, product_id):
     product = get_object_or_404(Product.objects.select_related("farmer"), pk=product_id)
     try:

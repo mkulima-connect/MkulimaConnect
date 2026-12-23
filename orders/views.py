@@ -12,6 +12,7 @@ from .models import Order
 
 
 @login_required
+@role_required(["buyer"])
 @require_POST
 def place_order(request, pk):
     get_object_or_404(Product, pk=pk)
@@ -35,8 +36,15 @@ def order_detail(request, order_id):
 
 @login_required
 def order_list(request):
-    bought = Order.objects.filter(buyer=request.user).select_related("product", "farmer")
-    sold = Order.objects.filter(farmer=request.user).select_related("product", "buyer")
+    bought = []
+    sold = []
+    if getattr(request.user, "role", "") == "buyer":
+        bought = Order.objects.filter(buyer=request.user).select_related("product", "farmer")
+    if getattr(request.user, "role", "") == "farmer":
+        sold = Order.objects.filter(farmer=request.user).select_related("product", "buyer")
+    if request.user.is_superuser:
+        bought = Order.objects.filter(buyer=request.user).select_related("product", "farmer")
+        sold = Order.objects.filter(farmer=request.user).select_related("product", "buyer")
     return render(request, "orders/order_list.html", {"bought_orders": bought, "sold_orders": sold})
 
 

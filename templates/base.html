@@ -50,7 +50,8 @@
           <a href="{% url 'orders:order_list' %}">{% trans "Orders" %}</a>
           {% if user.role == "farmer" %}
             <a href="{% url 'products:product_create' %}">{% trans "Post Product" %}</a>
-          {% else %}
+            <a href="{% url 'products:market_prices' %}">{% trans "Market Prices" %}</a>
+          {% elif user.role == "buyer" %}
             <a href="{% url 'products:product_list' %}">{% trans "Marketplace" %}</a>
           {% endif %}
           {% if user.is_superuser %}<a href="{% url 'dashboards:admin' %}">{% trans "Admin" %}</a>{% endif %}

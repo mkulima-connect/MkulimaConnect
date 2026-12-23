@@ -131,7 +131,7 @@ class ChatTests(ModelTestMixin):
     def test_farmer_cannot_start_negotiation_on_own_offer(self):
         self.client.force_login(self.farmer)
         res = self.client.get(reverse("chat:start", args=[self.product.id]))
-        self.assertRedirects(res, reverse("products:product_detail", args=[self.product.id]))
+        self.assertEqual(res.status_code, 403)
         self.assertEqual(ChatRoom.objects.count(), 0)
 
     def test_create_offer_persists_terms(self):
