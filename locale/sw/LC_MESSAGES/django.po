@@ -2336,3 +2336,7 @@ msgstr "Onyesha nenosiri"
 
 msgid "Hide password"
 msgstr "Ficha nenosiri"
+
+msgid "Remember me on this device"
+msgstr "Nikumbuke kwenye kifaa hiki"
+

@@ -36,3 +36,22 @@ class AccountsTests(ModelTestMixin):
         res = self.client.get(reverse("accounts:profile"))
         self.assertEqual(res.status_code, 302)
         self.assertIn("/accounts/login/", res.url)
+
+    def test_login_remember_me_sets_long_session(self):
+        self.create_user("remembered", password="StrongPass123!")
+        res = self.client.post(reverse("accounts:login"), {
+            "username": "remembered",
+            "password": "StrongPass123!",
+            "remember_me": "on",
+        })
+        self.assertEqual(res.status_code, 302)
+        self.assertGreaterEqual(self.client.session.get_expiry_age(), 60 * 60 * 24 * 29)
+
+    def test_login_without_remember_me_expires_on_browser_close(self):
+        self.create_user("shortsession", password="StrongPass123!")
+        res = self.client.post(reverse("accounts:login"), {
+            "username": "shortsession",
+            "password": "StrongPass123!",
+        })
+        self.assertEqual(res.status_code, 302)
+        self.assertTrue(self.client.session.get_expire_at_browser_close())

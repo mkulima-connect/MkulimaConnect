@@ -1,10 +1,32 @@
 ﻿from django import forms
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.utils.translation import gettext_lazy as _
 
 from common.upload_validation import validate_document_upload, validate_image_upload
 
 from .models import User
+
+
+class LoginForm(AuthenticationForm):
+    remember_me = forms.BooleanField(
+        label=_("Remember me on this device"),
+        required=False,
+        initial=True,
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].widget.attrs.update({
+            "autocomplete": "username",
+            "autocapitalize": "none",
+            "spellcheck": "false",
+        })
+        self.fields["password"].widget.attrs.update({
+            "autocomplete": "current-password",
+        })
+        # Render remember-me after password for a natural login flow.
+        remember = self.fields.pop("remember_me")
+        self.fields["remember_me"] = remember
 
 
 class CustomUserCreationForm(UserCreationForm):

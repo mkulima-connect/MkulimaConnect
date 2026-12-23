@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.signals import user_login_failed
+from django.contrib.auth.views import LoginView as DjangoLoginView
 from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.utils import timezone
@@ -15,10 +16,13 @@ from django_otp import devices_for_user, user_has_device, verify_token
 from django_otp import login as otp_login
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
-from .forms import CustomUserCreationForm, UserUpdateForm
+from .forms import CustomUserCreationForm, LoginForm, UserUpdateForm
 from .mfa_forms import OtpTokenForm
 from .models import PlatformTerms, TermsAcceptance
 from .terms_forms import PlatformTermsForm, TermsAcceptanceForm
+
+
+REMEMBER_ME_SESSION_AGE = 60 * 60 * 24 * 30  # 30 days
 
 
 def _safe_next(request, fallback='dashboards:home'):
@@ -26,6 +30,20 @@ def _safe_next(request, fallback='dashboards:home'):
     if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
         return next_url
     return reverse(fallback)
+
+
+class RememberLoginView(DjangoLoginView):
+    template_name = "accounts/login.html"
+    authentication_form = LoginForm
+    redirect_authenticated_user = True
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        if form.cleaned_data.get("remember_me"):
+            self.request.session.set_expiry(REMEMBER_ME_SESSION_AGE)
+        else:
+            self.request.session.set_expiry(0)  # expire on browser close
+        return response
 
 
 def signup(request):
