@@ -164,10 +164,13 @@ def _agriculture_review(data: bytes, uploaded_file) -> ModerationDecision:
     ]
 
     # Modern OpenAI chat models (GPT-5/6 and newer) require max_completion_tokens
-    # and reject a custom temperature unless reasoning effort is "none".
+    # and reject a custom temperature unless reasoning effort is "none". Disabling
+    # reasoning keeps responses fast and prevents reasoning tokens from consuming
+    # the entire completion budget on a one-word classification.
     payload = {
         "model": model,
-        "max_completion_tokens": 256,
+        "reasoning_effort": "none",
+        "max_completion_tokens": 64,
         "messages": messages,
     }
     try:
@@ -176,17 +179,33 @@ def _agriculture_review(data: bytes, uploaded_file) -> ModerationDecision:
         status = getattr(getattr(exc, "response", None), "status_code", None)
         if status != 400:
             raise
-        # Legacy or self-hosted OpenAI-compatible endpoints expect max_tokens.
-        body = _request_json(
-            url,
-            api_key,
-            {
-                "model": model,
-                "temperature": 0,
-                "max_tokens": 16,
-                "messages": messages,
-            },
-        )
+        # Endpoints that reject reasoning_effort still get max_completion_tokens
+        # with enough headroom for reasoning tokens.
+        try:
+            body = _request_json(
+                url,
+                api_key,
+                {
+                    "model": model,
+                    "max_completion_tokens": 1024,
+                    "messages": messages,
+                },
+            )
+        except requests.HTTPError as exc2:
+            status2 = getattr(getattr(exc2, "response", None), "status_code", None)
+            if status2 != 400:
+                raise
+            # Legacy or self-hosted OpenAI-compatible endpoints expect max_tokens.
+            body = _request_json(
+                url,
+                api_key,
+                {
+                    "model": model,
+                    "temperature": 0,
+                    "max_tokens": 16,
+                    "messages": messages,
+                },
+            )
 
     choices = body.get("choices") or []
     message = ((choices[0] or {}).get("message") or {}) if choices else {}
@@ -198,10 +217,11 @@ def _agriculture_review(data: bytes, uploaded_file) -> ModerationDecision:
     else:
         content_text = str(raw_content or "")
     content = content_text.strip().upper()
-    if "AGRICULTURE" in content:
-        return ModerationDecision(True)
-    if "BLOCKED" in content:
+    normalized = content.strip("\"'`.,:; \n\r\t")
+    if "BLOCKED" in normalized:
         return ModerationDecision(False, "not_agriculture")
+    if normalized == "AGRICULTURE":
+        return ModerationDecision(True)
     # Unclear response: fail closed only in strict mode.
     return ModerationDecision(not bool(_setting("IMAGE_MODERATION_REQUIRED", False)), "unclear")
 

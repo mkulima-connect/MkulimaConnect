@@ -79,25 +79,51 @@ class ImageModerationTests(TestCase):
             moderate_product_image(self._upload())
         chat_payload = post.call_args_list[1].kwargs['json']
         self.assertEqual(chat_payload['model'], 'gpt-6-luna')
+        self.assertEqual(chat_payload.get('reasoning_effort'), 'none')
         self.assertIn('max_completion_tokens', chat_payload)
         self.assertNotIn('max_tokens', chat_payload)
         self.assertNotIn('temperature', chat_payload)
 
     @override_settings(OPENAI_API_KEY='test-key', IMAGE_MODERATION_REQUIRED=True)
-    def test_classification_falls_back_to_max_tokens_on_http_400(self):
+    def test_classification_falls_back_when_reasoning_effort_rejected(self):
         import requests
         mod = Mock(); mod.raise_for_status = Mock(); mod.json.return_value = {'results': [{'flagged': False, 'categories': {}}]}
         bad = Mock()
         err = requests.HTTPError('bad request')
-        bad_response = Mock(status_code=400)
-        err.response = bad_response
+        err.response = Mock(status_code=400)
         bad.raise_for_status.side_effect = err
         chat = Mock(); chat.raise_for_status = Mock(); chat.json.return_value = {'choices': [{'message': {'content': 'AGRICULTURE'}}]}
         with patch('products.moderation.requests.post', side_effect=[mod, bad, chat]) as post:
             moderate_product_image(self._upload())
         fallback_payload = post.call_args_list[2].kwargs['json']
+        self.assertNotIn('reasoning_effort', fallback_payload)
+        self.assertIn('max_completion_tokens', fallback_payload)
+
+    @override_settings(OPENAI_API_KEY='test-key', IMAGE_MODERATION_REQUIRED=True)
+    def test_classification_falls_back_to_max_tokens_on_legacy_400(self):
+        import requests
+        mod = Mock(); mod.raise_for_status = Mock(); mod.json.return_value = {'results': [{'flagged': False, 'categories': {}}]}
+        def bad_400(*args, **kwargs):
+            m = Mock()
+            err = requests.HTTPError('bad request')
+            err.response = Mock(status_code=400)
+            m.raise_for_status.side_effect = err
+            return m
+        chat = Mock(); chat.raise_for_status = Mock(); chat.json.return_value = {'choices': [{'message': {'content': 'AGRICULTURE'}}]}
+        with patch('products.moderation.requests.post', side_effect=[mod, bad_400(), bad_400(), chat]) as post:
+            moderate_product_image(self._upload())
+        fallback_payload = post.call_args_list[3].kwargs['json']
         self.assertIn('max_tokens', fallback_payload)
         self.assertNotIn('max_completion_tokens', fallback_payload)
+
+    @override_settings(OPENAI_API_KEY='test-key', IMAGE_MODERATION_REQUIRED=True)
+    def test_not_agriculture_phrase_is_not_treated_as_allowed(self):
+        mod = Mock(); mod.raise_for_status = Mock(); mod.json.return_value = {'results': [{'flagged': False, 'categories': {}}]}
+        chat = Mock(); chat.raise_for_status = Mock(); chat.json.return_value = {'choices': [{'message': {'content': 'NOT AGRICULTURE'}}]}
+        with patch('products.moderation.requests.post', side_effect=[mod, chat]):
+            with self.assertRaises(Exception) as ctx:
+                moderate_product_image(self._upload())
+        self.assertIn('not clearly related to agriculture', str(ctx.exception).lower())
 
     @override_settings(OPENAI_API_KEY='test-key', IMAGE_MODERATION_REQUIRED=True)
     def test_classification_does_not_retry_auth_error(self):
