@@ -150,31 +150,54 @@ def _agriculture_review(data: bytes, uploaded_file) -> ModerationDecision:
         return ModerationDecision(True)
 
     base_url = (_setting("OPENAI_BASE_URL", "https://api.openai.com/v1") or "https://api.openai.com/v1").rstrip("/")
-    model = _setting("IMAGE_CLASSIFICATION_MODEL", "gpt-4.1-mini")
+    model = _setting("IMAGE_CLASSIFICATION_MODEL", "gpt-6-luna")
     image_url = _data_url(uploaded_file, data)
-
-    body = _request_json(
-        f"{base_url}/chat/completions",
-        api_key,
+    url = f"{base_url}/chat/completions"
+    messages = [
         {
-            "model": model,
-            "temperature": 0,
-            "max_tokens": 5,
-            "messages": [
-                {
-                    "role": "user",
-                    "content": [
-                        {"type": "text", "text": AGRICULTURE_REVIEW_PROMPT},
-                        {"type": "image_url", "image_url": {"url": image_url}},
-                    ],
-                }
+            "role": "user",
+            "content": [
+                {"type": "text", "text": AGRICULTURE_REVIEW_PROMPT},
+                {"type": "image_url", "image_url": {"url": image_url}},
             ],
-        },
-    )
+        }
+    ]
+
+    # Modern OpenAI chat models (GPT-5/6 and newer) require max_completion_tokens
+    # and reject a custom temperature unless reasoning effort is "none".
+    payload = {
+        "model": model,
+        "max_completion_tokens": 256,
+        "messages": messages,
+    }
+    try:
+        body = _request_json(url, api_key, payload)
+    except requests.HTTPError as exc:
+        status = getattr(getattr(exc, "response", None), "status_code", None)
+        if status != 400:
+            raise
+        # Legacy or self-hosted OpenAI-compatible endpoints expect max_tokens.
+        body = _request_json(
+            url,
+            api_key,
+            {
+                "model": model,
+                "temperature": 0,
+                "max_tokens": 16,
+                "messages": messages,
+            },
+        )
 
     choices = body.get("choices") or []
-    message = (choices[0] or {}).get("message") or {}
-    content = str(message.get("content") or "").strip().upper()
+    message = ((choices[0] or {}).get("message") or {}) if choices else {}
+    raw_content = message.get("content")
+    if isinstance(raw_content, list):
+        content_text = " ".join(
+            str(part.get("text", "")) for part in raw_content if isinstance(part, dict)
+        )
+    else:
+        content_text = str(raw_content or "")
+    content = content_text.strip().upper()
     if "AGRICULTURE" in content:
         return ModerationDecision(True)
     if "BLOCKED" in content:

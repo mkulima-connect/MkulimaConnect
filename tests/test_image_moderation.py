@@ -66,3 +66,49 @@ class ImageModerationTests(TestCase):
             with self.assertRaises(Exception) as ctx:
                 moderate_product_image(self._upload())
         self.assertIn('could not be completed', str(ctx.exception).lower())
+
+    def test_default_classification_model_is_gpt6_luna(self):
+        from django.conf import settings
+        self.assertEqual(settings.IMAGE_CLASSIFICATION_MODEL, 'gpt-6-luna')
+
+    @override_settings(OPENAI_API_KEY='test-key', IMAGE_MODERATION_REQUIRED=True)
+    def test_classification_payload_uses_max_completion_tokens(self):
+        mod = Mock(); mod.raise_for_status = Mock(); mod.json.return_value = {'results': [{'flagged': False, 'categories': {}}]}
+        chat = Mock(); chat.raise_for_status = Mock(); chat.json.return_value = {'choices': [{'message': {'content': 'AGRICULTURE'}}]}
+        with patch('products.moderation.requests.post', side_effect=[mod, chat]) as post:
+            moderate_product_image(self._upload())
+        chat_payload = post.call_args_list[1].kwargs['json']
+        self.assertEqual(chat_payload['model'], 'gpt-6-luna')
+        self.assertIn('max_completion_tokens', chat_payload)
+        self.assertNotIn('max_tokens', chat_payload)
+        self.assertNotIn('temperature', chat_payload)
+
+    @override_settings(OPENAI_API_KEY='test-key', IMAGE_MODERATION_REQUIRED=True)
+    def test_classification_falls_back_to_max_tokens_on_http_400(self):
+        import requests
+        mod = Mock(); mod.raise_for_status = Mock(); mod.json.return_value = {'results': [{'flagged': False, 'categories': {}}]}
+        bad = Mock()
+        err = requests.HTTPError('bad request')
+        bad_response = Mock(status_code=400)
+        err.response = bad_response
+        bad.raise_for_status.side_effect = err
+        chat = Mock(); chat.raise_for_status = Mock(); chat.json.return_value = {'choices': [{'message': {'content': 'AGRICULTURE'}}]}
+        with patch('products.moderation.requests.post', side_effect=[mod, bad, chat]) as post:
+            moderate_product_image(self._upload())
+        fallback_payload = post.call_args_list[2].kwargs['json']
+        self.assertIn('max_tokens', fallback_payload)
+        self.assertNotIn('max_completion_tokens', fallback_payload)
+
+    @override_settings(OPENAI_API_KEY='test-key', IMAGE_MODERATION_REQUIRED=True)
+    def test_classification_does_not_retry_auth_error(self):
+        import requests
+        mod = Mock(); mod.raise_for_status = Mock(); mod.json.return_value = {'results': [{'flagged': False, 'categories': {}}]}
+        unauth = Mock()
+        err = requests.HTTPError('unauthorized')
+        err.response = Mock(status_code=401)
+        unauth.raise_for_status.side_effect = err
+        with patch('products.moderation.requests.post', side_effect=[mod, unauth]) as post:
+            with self.assertRaises(Exception) as ctx:
+                moderate_product_image(self._upload())
+        self.assertIn('could not be completed', str(ctx.exception).lower())
+        self.assertEqual(post.call_count, 2)

@@ -145,6 +145,41 @@ Render URL works without it. Render automatically redirects the root domain
    when auto-sync is enabled; otherwise update them on the service's
    *Environment* page and deploy manually.
 
+### Product image moderation (OpenAI)
+
+Farmer product images are reviewed before posting in two passes:
+
+1. `omni-moderation-latest` via `POST /v1/moderations` (free on OpenAI) blocks
+   sexual content, violence, self-harm, hate, etc.
+2. A vision classifier via `POST /v1/chat/completions` (default
+   `IMAGE_CLASSIFICATION_MODEL=gpt-6-luna`, chosen because `gpt-4.1-mini` shuts
+   down on 14 Jan 2027) blocks political, religious, non-agriculture, or
+   Tanzania social-media-law-violating content.
+
+`gpt-6-luna` costs about $0.10 per 1M input tokens and $0.50 per 1M output
+tokens (~$0.0001 per image), so $5 of credit covers roughly 50,000 images.
+
+Setup on Render:
+
+1. Sign in at https://platform.openai.com and create a key at
+   https://platform.openai.com/api-keys (`sk-...` or `sk-proj-...`).
+   **Note:** OpenAI API billing is separate from a ChatGPT Plus subscription.
+   Add a small prepaid credit balance at
+   https://platform.openai.com/settings/organization/billing/overview.
+2. In Render Dashboard > `mavunodigital-ucyl` > **Environment**, set:
+   - `OPENAI_API_KEY` = the OpenAI API key (secret; never commit it)
+   - `IMAGE_MODERATION_REQUIRED` = `True`
+   - `IMAGE_CLASSIFICATION_MODEL` = `gpt-6-luna` (or leave unset to use default)
+   - `OPENAI_BASE_URL` = leave unset unless using an OpenAI-compatible proxy
+3. Save (Render redeploys automatically). Verify by logging in as a farmer:
+   - an agriculture photo (e.g. tomatoes/maize) should be accepted;
+   - a non-agriculture or political/religious/sexual image should be rejected
+     with a clear error message.
+
+If `OPENAI_API_KEY` is empty or OpenAI is unreachable while
+`IMAGE_MODERATION_REQUIRED=True`, uploads fail closed (users are asked to try
+again later) rather than letting unreviewed images through.
+
 ### Media storage
 Render's local filesystem is ephemeral. To keep profile pictures, product images,
 and notification uploads after a redeploy, configure an S3-compatible bucket:
