@@ -25,6 +25,7 @@ class ProfilePictureTests(ModelTestMixin):
         shutil.rmtree(cls._media_dir, ignore_errors=True)
 
     def setUp(self):
+        super().setUp()
         self.user = self.create_user("avataruser", role="buyer")
         self.client.force_login(self.user)
 

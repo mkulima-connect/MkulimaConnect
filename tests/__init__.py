@@ -1,9 +1,11 @@
 ﻿from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 User = get_user_model()
 
 
+# Platform default is Kiswahili; feature tests asserting English labels run in English.
+@override_settings(LANGUAGE_CODE="en")
 class ModelTestMixin(TestCase):
     def setUp(self):
         super().setUp()

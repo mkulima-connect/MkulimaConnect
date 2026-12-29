@@ -10,6 +10,7 @@ from tests import ModelTestMixin
 
 class DashboardTests(ModelTestMixin):
     def setUp(self):
+        super().setUp()
         self.farmer = self.create_user("farmer1", role="farmer")
         self.buyer = self.create_user("buyer1", role="buyer")
         self.staff = self.create_user("staff1", role="buyer")

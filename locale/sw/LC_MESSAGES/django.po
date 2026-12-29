@@ -2340,3 +2340,326 @@ msgstr "Ficha nenosiri"
 msgid "Remember me on this device"
 msgstr "Nikumbuke kwenye kifaa hiki"
 
+#: templates\subscriptions\subscribe.html
+msgid "%(plan)s — expires %(when)s"
+msgstr "%(plan)s — inaisha %(when)s"
+
+#: templates\accounts\accept_terms.html
+msgid "Accept and continue"
+msgstr "Kubali na uendelee"
+
+#: templates\accounts\manage_terms.html
+msgid "Active"
+msgstr "Inatumika"
+
+#: templates\dashboards\security_attempts.html
+msgid "Active lockout records"
+msgstr "Rekodi za kuzuiliwa zinazotumika"
+
+#: templates\dashboards\security_attempts.html
+msgid "Active lockouts"
+msgstr "Kuzuiliwa kunakotumika"
+
+#: templates\dashboards\security_attempts.html
+msgid "Back to admin dashboard"
+msgstr "Rudi kwenye dashibodi ya msimamizi"
+
+#: templates\subscriptions\subscribe.html
+msgid "Basic — 30 days"
+msgstr "Msingi — siku 30"
+
+#: templates\dashboards\security_attempts.html
+msgid "By failed login count"
+msgstr "Kwa idadi ya kushindwa kuingia"
+
+#: templates\products\market_prices.html
+msgid "Crop"
+msgstr "Zao"
+
+#: templates\dashboards\security_attempts.html
+msgid "Current axes attempt records"
+msgstr "Rekodi za majaribio ya sasa (axes)"
+
+#: templates\accounts\accept_terms.html
+msgid "Effective: %(when)s"
+msgstr "Inaanza kutumika: %(when)s"
+
+#: notifications\views.py
+msgid "Email delivery failed: %(detail)s"
+msgstr "Kutuma barua pepe kumeshindikana: %(detail)s"
+
+#: templates\notifications\notification_list.html
+msgid "Email this notification to all matching users?"
+msgstr "Tuma barua pepe ya arifa hii kwa watumiaji wote wanaolingana?"
+
+#: templates\notifications\notification_list.html
+msgid "Email users"
+msgstr "Tuma barua pepe kwa watumiaji"
+
+#: notifications\views.py
+msgid "Emailed this notification to %(count)s users."
+msgstr "Arifa hii imetumwa kwa barua pepe kwa watumiaji %(count)s."
+
+#: templates\notifications\notification_list.html
+msgid "Emailed to %(count)s users on %(when)s."
+msgstr "Imetumwa kwa barua pepe kwa watumiaji %(count)s tarehe %(when)s."
+
+#: templates\dashboards\security_attempts.html
+msgid "Failed logins (24h)"
+msgstr "Kushindwa kuingia (saa 24)"
+
+#: templates\dashboards\security_attempts.html
+msgid "Failed logins (30d)"
+msgstr "Kushindwa kuingia (siku 30)"
+
+#: templates\dashboards\security_attempts.html
+msgid "Failed logins (7d)"
+msgstr "Kushindwa kuingia (siku 7)"
+
+#: templates\dashboards\security_attempts.html
+msgid "Generated at"
+msgstr "Imetengenezwa saa"
+
+#: common\upload_validation.py
+msgid "Image is too large. Please upload an image smaller than 8 MB."
+msgstr "Picha ni kubwa mno. Tafadhali weka picha yenye ukubwa chini ya MB 8."
+
+#: products\moderation.py
+msgid ""
+"Image review could not be completed. Please try a different image or try "
+"again later."
+msgstr ""
+"Ukaguzi wa picha haukuweza kukamilika. Tafadhali jaribu picha nyingine au "
+"jaribu tena baadaye."
+
+#: products\moderation.py
+msgid "Image review is temporarily unavailable. Please try again later."
+msgstr "Ukaguzi wa picha haupatikani kwa sasa. Tafadhali jaribu tena baadaye."
+
+#: templates\products\product_form.html
+msgid ""
+"Images are reviewed before posting. Upload clear agriculture-related photos "
+"only (crops, livestock, produce, or farm inputs). Sexual, political, "
+"religious, violent, or unrelated images are blocked."
+msgstr ""
+"Picha hukaguliwa kabla ya kuchapishwa. Weka picha wazi za kilimo pekee "
+"(mazao, mifugo, mazao yaliyovunwa, au pembejeo za kilimo). Picha za ngono, "
+"siasa, dini, vurugu, au zisizohusiana na kilimo zinazuiwa."
+
+#: templates\accounts\manage_terms.html
+msgid "Inactive"
+msgstr "Haitumiki"
+
+#: MkulimaSystem\settings.py
+msgid "Kiswahili"
+msgstr "Kiswahili"
+
+#: templates\dashboards\security_attempts.html
+msgid "Latest 25"
+msgstr "25 za mwisho"
+
+#: templates\dashboards\security_attempts.html
+msgid "Lockouts (30d)"
+msgstr "Kuzuiliwa (siku 30)"
+
+#: templates\base.html
+msgid "Log In"
+msgstr "Ingia"
+
+#: templates\dashboards\security_attempts.html
+msgid ""
+"Login failures and lockouts recorded by the platform (django-axes). This is "
+"not a full web-server scan log; use Render logs for all request traffic."
+msgstr ""
+"Majaribio yasiyofanikiwa ya kuingia na kuzuiliwa yaliyorekodiwa na jukwaa "
+"(django-axes). Hii si kumbukumbu kamili ya seva; tumia kumbukumbu za Render "
+"kwa trafiki yote."
+
+#: templates\accounts\manage_terms.html
+msgid "Manage Terms and Conditions"
+msgstr "Simamia Vigezo na Masharti"
+
+#: templates\dashboards\admin.html
+msgid "Manage terms"
+msgstr "Simamia vigezo"
+
+#: templates\base.html
+msgid "Market Prices"
+msgstr "Bei za Masoko"
+
+#: templates\accounts\accept_terms.html
+msgid "Mavuno Digital"
+msgstr "Mavuno Digital"
+
+#: templates\dashboards\security_attempts.html
+msgid "No active lockouts."
+msgstr "Hakuna kuzuiliwa kunakotumika."
+
+#: templates\dashboards\security_attempts.html
+msgid "No failed login attempts recorded."
+msgstr "Hakuna majaribio yasiyofanikiwa ya kuingia yaliyorekodiwa."
+
+#: templates\accounts\manage_terms.html
+msgid "No terms have been published yet."
+msgstr "Vigezo havijachapishwa bado."
+
+#: notifications\views.py
+msgid "No users with an email address match this notification."
+msgstr "Hakuna watumiaji wenye barua pepe wanaolingana na arifa hii."
+
+#: templates\products\product_detail.html
+msgid "Only buyer accounts can place orders or negotiate for offers."
+msgstr ""
+"Ni akaunti za wanunuzi pekee zinazoweza kuweka oda au kujadiliana kuhusu "
+"matoleo."
+
+#: templates\dashboards\security_attempts.html
+msgid "Platform security"
+msgstr "Usalama wa jukwaa"
+
+#: templates\accounts\accept_terms.html
+msgid ""
+"Please read and accept the Terms and Conditions to continue using the "
+"platform."
+msgstr ""
+"Tafadhali soma na ukubali Vigezo na Masharti ili kuendelea kutumia jukwaa."
+
+#: products\moderation.py
+msgid "Please upload a product image."
+msgstr "Tafadhali weka picha ya bidhaa."
+
+#: templates\subscriptions\subscribe.html
+msgid "Premium — 30 days"
+msgstr "Premium — siku 30"
+
+#: templates\accounts\manage_terms.html
+msgid "Publish new terms"
+msgstr "Chapisha vigezo vipya"
+
+#: templates\accounts\signup.html
+msgid "Read Terms and Conditions"
+msgstr "Soma Vigezo na Masharti"
+
+#: templates\dashboards\security_attempts.html
+msgid "Recent failed login attempts"
+msgstr "Majaribio ya hivi karibuni yasiyofanikiwa ya kuingia"
+
+#: templates\dashboards\admin.html
+msgid "Security attempts"
+msgstr "Majaribio ya usalama"
+
+#: templates\accounts\accept_terms.html
+msgid "Terms and Conditions"
+msgstr "Vigezo na Masharti"
+
+#: products\moderation.py
+msgid ""
+"This image cannot be posted because it is not clearly related to "
+"agriculture. Please upload a photo of farm produce, crops, livestock, or "
+"farm inputs."
+msgstr ""
+"Picha hii haiwezi kuchapishwa kwa sababu haina uhusiano wazi na kilimo. "
+"Tafadhali weka picha ya mazao ya shambani, mazao, mifugo, au pembejeo za "
+"kilimo."
+
+#: products\moderation.py
+msgid ""
+"This image cannot be posted. Upload an agriculture-related image that "
+"follows Tanzania social media laws and does not contain sexual, political, "
+"religious, violent, or other harmful content."
+msgstr ""
+"Picha hii haiwezi kuchapishwa. Weka picha inayohusiana na kilimo "
+"inayozingatia sheria za mitandao ya kijamii za Tanzania na isiyokuwa na "
+"maudhui ya ngono, siasa, dini, vurugu, au maudhui mengine hatari."
+
+#: notifications\views.py
+msgid "This notification was already emailed to users."
+msgstr "Arifa hii tayari imewahi kutumwa kwa watumiaji kwa barua pepe."
+
+#: templates\dashboards\security_attempts.html
+msgid "Top source IPs"
+msgstr "Anwani za IP zinazotokea mara nyingi"
+
+#: templates\dashboards\security_attempts.html
+msgid "Top usernames targeted"
+msgstr "Majina ya watumiaji yaliyolengwa zaidi"
+
+#: templates\dashboards\security_attempts.html
+msgid "Total failures"
+msgstr "Jumla ya kushindikana"
+
+#: templates\orders\order_list.html
+msgid "Track your orders in one place."
+msgstr "Fuatilia oda zako mahali pamoja."
+
+#: templates\orders\order_list.html
+msgid "Track your purchases in one place."
+msgstr "Fuatilia manunuzi yako mahali pamoja."
+
+#: templates\orders\order_list.html
+msgid "Track your sales in one place."
+msgstr "Fuatilia mauzo yako mahali pamoja."
+
+#: templates\dashboards\security_attempts.html
+msgid "Unique IPs (30d)"
+msgstr "Anwani tofauti za IP (siku 30)"
+
+#: templates\dashboards\security_attempts.html
+msgid "Unique IPs (all)"
+msgstr "Anwani tofauti za IP (zote)"
+
+#: common\upload_validation.py
+msgid "Unsupported image format. Use JPG, PNG, WEBP, or GIF."
+msgstr "Aina ya picha hairuhusiwi. Tumia JPG, PNG, WEBP, au GIF."
+
+#: templates\accounts\manage_terms.html
+msgid ""
+"Update the platform Terms and Conditions. When you publish a new version, "
+"every user must accept it before continuing."
+msgstr ""
+"Sasisha Vigezo na Masharti ya jukwaa. Unapochapisha toleo jipya, kila "
+"mtumiaji lazima akubali kabla ya kuendelea."
+
+#: common\upload_validation.py
+msgid "Upload a valid image file."
+msgstr "Weka faili halali ya picha."
+
+#: templates\accounts\manage_terms.html
+msgid "Version history"
+msgstr "Historia ya toleo"
+
+#: notifications\views.py
+msgid "You do not have permission to email users."
+msgstr "Huna ruhusa ya kutuma barua pepe kwa watumiaji."
+
+#: templates\accounts\manage_terms.html
+msgid "effective %(eff)s"
+msgstr "kuanzia %(eff)s"
+
+#: notifications\models.py
+msgid "emailed at"
+msgstr "barua pepe iliyotumwa"
+
+#: notifications\models.py
+msgid "emailed count"
+msgstr "idadi iliyotumwa kwa barua pepe"
+
+#: templates\dashboards\security_attempts.html
+msgid "failures"
+msgstr "kushindikana"
+
+#: templates\dashboards\security_attempts.html
+msgid "locked out"
+msgstr "wamezuiliwa"
+
+#: templates\dashboards\security_attempts.html
+msgid "lockouts"
+msgstr "kuzuiliwa"
+
+#: templates\dashboards\buyer.html
+msgid "overdue"
+msgstr "imepita muda"
+
+#: templates\accounts\manage_terms.html
+msgid "updated %(when)s"
+msgstr "imesasishwa %(when)s"

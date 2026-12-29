@@ -19,6 +19,7 @@ User = get_user_model()
 
 class ChatTests(ModelTestMixin):
     def setUp(self):
+        super().setUp()
         self.farmer = self.create_user("chatfarmer", role="farmer")
         self.buyer = self.create_user("chatbuyer", role="buyer")
         self.other = self.create_user("chatother", role="buyer")

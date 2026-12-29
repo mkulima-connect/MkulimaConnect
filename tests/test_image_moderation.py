@@ -13,6 +13,7 @@ def _img_bytes(fmt='PNG', color='green'):
     return buf.getvalue()
 
 
+@override_settings(LANGUAGE_CODE="en")
 class ImageModerationTests(TestCase):
     def _upload(self, name='crop.png', content=None, content_type='image/png'):
         return SimpleUploadedFile(name, content or _img_bytes(), content_type=content_type)

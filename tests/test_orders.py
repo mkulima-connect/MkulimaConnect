@@ -13,6 +13,7 @@ from tests import ModelTestMixin
 
 class OrderTests(ModelTestMixin):
     def setUp(self):
+        super().setUp()
         self.farmer = self.create_user("farmer2", role="farmer")
         self.buyer = self.create_user("buyer2", role="buyer")
         self.product = Product.objects.create(

@@ -1,12 +1,13 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from products.models import Product
 from tests import ModelTestMixin
 
 
+@override_settings(LANGUAGE_CODE="en")
 class ProtectedTabAccessTests(TestCase):
     protected_urls = [
         "orders:order_list",

@@ -1,8 +1,31 @@
-﻿from django.shortcuts import redirect
+﻿from django.conf import settings
+from django.middleware.locale import LocaleMiddleware
+from django.shortcuts import redirect
 from django.urls import resolve, reverse
+from django.utils import translation
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import check_for_language
 
 from .models import PlatformTerms, TermsAcceptance
+
+
+class DefaultLocaleMiddleware(LocaleMiddleware):
+    """Use Kiswahili by default unless the user explicitly picked a language.
+
+    Browser Accept-Language headers (commonly English) are ignored so first-time
+    visitors always land on Kiswahili. Choosing SW or EN in the selector stores
+    a language cookie via Django's set_language view, which is honored here.
+    """
+
+    def process_request(self, request):
+        lang_code = request.COOKIES.get(settings.LANGUAGE_COOKIE_NAME)
+        allowed = {code for code, _label in settings.LANGUAGES}
+        if lang_code and lang_code in allowed and check_for_language(lang_code):
+            language = lang_code
+        else:
+            language = settings.LANGUAGE_CODE
+        translation.activate(language)
+        request.LANGUAGE_CODE = translation.get_language()
 
 
 EXEMPT_PREFIXES = (

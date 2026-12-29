@@ -9,6 +9,7 @@ from django.test import override_settings
 
 class PaymentTests(ModelTestMixin):
     def setUp(self):
+        super().setUp()
         self.farmer = self.create_user("farmer3", role="farmer")
         self.buyer = self.create_user("buyer3", role="buyer")
         self.product = Product.objects.create(
